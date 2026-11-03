@@ -65,6 +65,11 @@ namespace DeftHands.Runtime
                 lines.Add(scroll + " push / pull");
             }
 
+            KeyCode resetKey = ModConfig.ResetOrientationKey.Value.MainKey;
+            if (resetKey != KeyCode.None)
+                lines.Add((ModConfig.ResetOrientationWithModifierKey.Value ? NameOf(modifierKey) + " + " : "")
+                    + NameOf(resetKey) + " reset");
+
             return string.Join("\n", lines);
         }
 

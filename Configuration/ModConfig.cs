@@ -11,6 +11,7 @@ namespace DeftHands.Configuration
         private const string HeldItemFeaturesSection = "Held Item Features";
         private const string WallAttachmentFeaturesSection = "Wall Attachment Features";
         private const string HeldItemConfigurationSection = "Held Item Configuration";
+        private const string WallAttachmentConfigurationSection = "Wall Attachment Configuration";
         private const string ItemRotationConfigurationSection = "Item Rotation Configuration";
         private const string KeysSection = "Keys";
         private const string AxisInversionSection = "Axis Inversion";
@@ -19,7 +20,9 @@ namespace DeftHands.Configuration
         public static ConfigEntry<bool> MouseRotationEnabled { get; private set; }
         public static ConfigEntry<PushPullMode> PushPullControl { get; private set; }
         public static ConfigEntry<bool> LegacyRotationEnabled { get; private set; }
+        public static ConfigEntry<bool> EasyWallHanging { get; private set; }
         public static ConfigEntry<bool> WallAttachmentRotationEnabled { get; private set; }
+        public static ConfigEntry<float> WallAttachmentReach { get; private set; }
         public static ConfigEntry<bool> HorizontalStabilization { get; private set; }
         public static ConfigEntry<bool> HeadingStabilization { get; private set; }
         public static ConfigEntry<float> RotationSensitivity { get; private set; }
@@ -50,6 +53,7 @@ namespace DeftHands.Configuration
             BindHeldItemFeatures(config);
             BindWallAttachmentFeatures(config);
             BindHeldItemConfiguration(config);
+            BindWallAttachmentConfiguration(config);
             BindItemRotationConfiguration(config);
             BindKeys(config);
             BindAxisInversion(config);
@@ -85,6 +89,14 @@ namespace DeftHands.Configuration
 
         private static void BindWallAttachmentFeatures(ConfigFile config)
         {
+            EasyWallHanging = config.Bind(
+                WallAttachmentFeaturesSection,
+                "Easy wall hanging",
+                true,
+                new ConfigDescription(
+                    "The item in your hand moves to the lower right of your view so it doesn't cover the spot, and " +
+                    "items hang exactly at the point where you look."));
+
             WallAttachmentRotationEnabled = config.Bind(
                 WallAttachmentFeaturesSection,
                 "Wall attachment rotation",
@@ -111,6 +123,19 @@ namespace DeftHands.Configuration
                 new ConfigDescription(
                     "Items you carry keep facing the same way when you turn around, in the world or on the deck of " +
                     "your boat."));
+        }
+
+        private static void BindWallAttachmentConfiguration(ConfigFile config)
+        {
+            WallAttachmentReach = config.Bind(
+                WallAttachmentConfigurationSection,
+                "Wall attachment reach",
+                1.1f,
+                new ConfigDescription(
+                    "Distance in meters from the held item to a wall to activate the wall attachment mechanic. You " +
+                    "can increase the reach by moving the item farther from you. The game's default is 1.3 m. " +
+                    "Needs \"Easy wall hanging\" turned on.",
+                    new AcceptableValueRange<float>(0.3f, 1.8f)));
         }
 
         private static void BindItemRotationConfiguration(ConfigFile config)

@@ -2,9 +2,13 @@
 
 ### Added
 
-- **Easy wall hanging:** the item in your hand moves to the lower right of your view so it no longer covers the spot, and items hang exactly at the point where you look (can be turned off with the new "Easy wall hanging" option)
+- **Extended small items rotation:** turn, push or pull a small item to switch it to the extended state, where it gets full freedom of movement, like big items (can be turned off with the new "Extended small items rotation" option, *needs "Mouse rotation control" enabled*)
+  - A small item goes back into your hand after a few seconds without rotation; "Keep extended state" turns off this automatic return
+- **Easy wall hanging:** the item in your hand moves to the lower right of your view so it no longer covers the spot, and items hang exactly at the point where you look ("Easy wall hanging")
   - The ability to change the distance for wall attachment mode activation ("Wall attachment reach")
-- **New MMB hotkey to reset the item state:** the new "Reset orientation key" lets you reset the orientation of the held item
+- **New Alt + LMB/F key combination:** hold the modifier key while picking up an item to keep its pose
+  - The ability to pick up small items like big ones: right where they lie, keeping their rotation
+- **New MMB hotkey to reset the item state:** the new "Reset orientation key" lets you reset the orientation of the held item; a small item returns to its vanilla state in your hand
   - Option "Reset orientation with modifier key" to make the reset key work only while you hold the modifier key
 - Controls hints for the mod's features
 - "Item Rotation Configuration" config section:
@@ -20,12 +24,12 @@
 
 - **Reworked item holding system:** by default only horizontal stabilization is on, which keeps the held item facing the same way when you look up or down, in the world or relative to the deck on a boat ("Horizontal stabilization"); keeping its facing when you turn around stays off by default ("Heading stabilization")
 - **New axis orientation for more predictable item rotation:** items now turn, roll and tilt around level axes, following the deck on a boat, instead of depending on your view; turn off the new "Keep turning level", "Keep rolling level" and "Keep tilting level" options for the old behaviour
-- Configuration file is reorganized: the main options now sit in the "Held Item Features" and "Wall Attachment Features" sections, and their settings in the matching "Configuration" sections; options that moved start from their defaults, so if you changed them, set them again
+- Configuration file is reorganized: the main options now sit in the "Held Item Features", "Small Item Features" and "Wall Attachment Features" sections, and their settings in the matching "Configuration" sections; options that moved start from their defaults, so if you changed them, set them again
 - "Mouse rotation control" now affects only items in your hand: items you hang on walls turn with their own options
 - "Legacy rotation control" turned off now blocks the game's own rotation only where mouse rotation is enabled and available, so with "Mouse rotation control" off the game's rotation stays under your control
 - "Push/pull on scroll wheel" is now "Push/pull control" with "Off", "Scroll" and "Scroll With Modifier Key Only" options; "Scroll" also needs the modifier key while mouse rotation is off and legacy rotation is on, so plain scroll is available for vanilla rotation
-- "Alternative rotation axis" is now called "Switch turn/roll axes" and affects only big items, so hooks, maps and other small wall-attachable items roll with left/right mouse movement however it is set
-- Turning big items on the alternative axis now goes the other way by default
+- "Alternative rotation axis" is now called "Switch turn/roll axes" and affects only the held item, so hooks, maps and other small wall-attachable items roll with left/right mouse movement however it is set
+- Turning the held item on the alternative axis now goes the other way by default
 - Mouse rotation now starts a moment after you press the modifier key, so the item no longer turns the wrong way when you press the axis swap key just after it
 - "Rotation activation key" is now called "Rotation modifier key"; if you changed it, set it again
 

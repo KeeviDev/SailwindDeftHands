@@ -9,8 +9,10 @@ namespace DeftHands.Configuration
     internal static class ModConfig
     {
         private const string HeldItemFeaturesSection = "Held Item Features";
+        private const string SmallItemFeaturesSection = "Small Item Features";
         private const string WallAttachmentFeaturesSection = "Wall Attachment Features";
         private const string HeldItemConfigurationSection = "Held Item Configuration";
+        private const string SmallItemConfigurationSection = "Small Item Configuration";
         private const string WallAttachmentConfigurationSection = "Wall Attachment Configuration";
         private const string ItemRotationConfigurationSection = "Item Rotation Configuration";
         private const string KeysSection = "Keys";
@@ -20,6 +22,8 @@ namespace DeftHands.Configuration
         public static ConfigEntry<bool> MouseRotationEnabled { get; private set; }
         public static ConfigEntry<PushPullMode> PushPullControl { get; private set; }
         public static ConfigEntry<bool> LegacyRotationEnabled { get; private set; }
+        public static ConfigEntry<bool> ExtendedSmallItemsRotation { get; private set; }
+        public static ConfigEntry<bool> KeepExtendedState { get; private set; }
         public static ConfigEntry<bool> EasyWallHanging { get; private set; }
         public static ConfigEntry<bool> WallAttachmentRotationEnabled { get; private set; }
         public static ConfigEntry<float> WallAttachmentReach { get; private set; }
@@ -45,19 +49,43 @@ namespace DeftHands.Configuration
         public static bool PushPullEnabled => PushPullControl.Value != PushPullMode.Off;
 
         /// <summary>
-        /// Binds every setting to <paramref name="config"/>, section by section in the order Configuration Manager shows
-        /// the sections.
+        /// Binds every setting to <paramref name="config"/>, section by section in the order Configuration Manager
+        /// shows the sections, and keeps Extended Small Items Rotation off while Mouse Rotation Control is off.
         /// </summary>
         public static void Bind(ConfigFile config)
         {
             BindHeldItemFeatures(config);
+            BindSmallItemFeatures(config);
             BindWallAttachmentFeatures(config);
             BindHeldItemConfiguration(config);
+            BindSmallItemConfiguration(config);
             BindWallAttachmentConfiguration(config);
             BindItemRotationConfiguration(config);
             BindKeys(config);
             BindAxisInversion(config);
             BindWeightSimulation(config);
+            TieExtendedRotationToMouseRotation();
+        }
+
+        /// <summary>
+        /// Turns Extended Small Items Rotation off now and whenever Mouse Rotation Control is turned off, and turns
+        /// Mouse Rotation Control on whenever Extended Small Items Rotation is turned on.
+        /// </summary>
+        private static void TieExtendedRotationToMouseRotation()
+        {
+            TurnExtendedRotationOffWithoutMouseRotation();
+            MouseRotationEnabled.SettingChanged += (sender, args) => TurnExtendedRotationOffWithoutMouseRotation();
+            ExtendedSmallItemsRotation.SettingChanged += (sender, args) =>
+            {
+                if (ExtendedSmallItemsRotation.Value)
+                    MouseRotationEnabled.Value = true;
+            };
+        }
+
+        private static void TurnExtendedRotationOffWithoutMouseRotation()
+        {
+            if (!MouseRotationEnabled.Value)
+                ExtendedSmallItemsRotation.Value = false;
         }
 
         private static void BindHeldItemFeatures(ConfigFile config)
@@ -85,6 +113,17 @@ namespace DeftHands.Configuration
                 new ConfigDescription(
                     "This checkbox allows you to disable the game's original scroll-wheel rotation (plain scroll, " +
                     "plus the Q axis) and NANDTweaks' third axis, to rotate items with the mouse-drag method only."));
+        }
+
+        private static void BindSmallItemFeatures(ConfigFile config)
+        {
+            ExtendedSmallItemsRotation = config.Bind(
+                SmallItemFeaturesSection,
+                "Extended small items rotation",
+                true,
+                new ConfigDescription(
+                    "Turn, push or pull a small item to switch it to the extended state, where it gets full freedom " +
+                    "of movement, like big items. Needs \"Mouse rotation control\" turned on."));
         }
 
         private static void BindWallAttachmentFeatures(ConfigFile config)
@@ -123,6 +162,17 @@ namespace DeftHands.Configuration
                 new ConfigDescription(
                     "Items you carry keep facing the same way when you turn around, in the world or on the deck of " +
                     "your boat."));
+        }
+
+        private static void BindSmallItemConfiguration(ConfigFile config)
+        {
+            KeepExtendedState = config.Bind(
+                SmallItemConfigurationSection,
+                "Keep extended state",
+                false,
+                new ConfigDescription(
+                    "A small item in the extended state no longer goes back into your hand after a while without " +
+                    "rotation. Needs \"Extended small items rotation\" turned on."));
         }
 
         private static void BindWallAttachmentConfiguration(ConfigFile config)

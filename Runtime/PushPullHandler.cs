@@ -1,4 +1,7 @@
+using DeftHands.Configuration;
 using DeftHands.Utils;
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace DeftHands.Runtime
@@ -65,12 +68,51 @@ namespace DeftHands.Runtime
 
         private bool overridesPushOut;
 
+        /// <summary>Holds the hold distance each item had before a push or pull in the hand first changed it.</summary>
+        private readonly Dictionary<PickupableItem, float> handDistancesBeforePush =
+            new Dictionary<PickupableItem, float>();
+
+        /// <summary>Gets whether a push or pull is still easing the held item to its new distance.</summary>
+        public bool IsMoving => requestedOffset != appliedOffset;
+
         public static PushPullHandler GetInstance()
         {
             if (instance == null)
                 instance = PersistentObject.Create<PushPullHandler>();
 
             return instance;
+        }
+
+        private void Awake()
+        {
+            ModConfig.ExtendedSmallItemsRotation.SettingChanged += OnExtendedRotationChanged;
+        }
+
+        private void OnDestroy()
+        {
+            ModConfig.ExtendedSmallItemsRotation.SettingChanged -= OnExtendedRotationChanged;
+        }
+
+        private void OnExtendedRotationChanged(object sender, EventArgs args)
+        {
+            if (ModConfig.ExtendedSmallItemsRotation.Value)
+                RestoreHandDistances();
+        }
+
+        /// <summary>
+        /// Gives every item a push or pull moved in the hand back the hold distance it had before, and drops any push
+        /// or pull still easing the held item.
+        /// </summary>
+        private void RestoreHandDistances()
+        {
+            Stop();
+            foreach (KeyValuePair<PickupableItem, float> entry in handDistancesBeforePush)
+            {
+                if (entry.Key != null)
+                    entry.Key.holdDistance = entry.Value;
+            }
+
+            handDistancesBeforePush.Clear();
         }
 
         /// <summary>
@@ -112,6 +154,14 @@ namespace DeftHands.Runtime
         public void SetCurrentItem(PickupableItem item)
         {
             currentItem = item;
+            ResetSmoothing();
+        }
+
+        /// <summary>
+        /// Drops any push or pull still easing the held item to its new distance.
+        /// </summary>
+        public void Stop()
+        {
             ResetSmoothing();
         }
 
@@ -164,25 +214,29 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
-        /// Moves the held item closer or farther, within the distance limits for its kind of item.
+        /// Moves the held item closer or farther, within the distance limits for its kind of item, holding a small item
+        /// like a big item first when it can be.
         /// </summary>
         /// <param name="step">Distance to add; positive moves the item farther away.</param>
         /// <returns>False if a distance limit cut the move short.</returns>
         private bool MoveHeldItem(float step)
         {
+            if (GoPointerFields.BigItemLocalPos != null && GoPointerFields.DecolLocalPos != null
+                && ExtendedHold.GetInstance().TryHoldLikeBig(currentItem))
+                return MoveBigItem(step);
+
+            if (!handDistancesBeforePush.ContainsKey(currentItem))
+                handDistancesBeforePush[currentItem] = currentItem.holdDistance;
+
             float requestedHoldDistance = currentItem.holdDistance + step;
-            currentItem.holdDistance = ClampTowardRange(currentItem.holdDistance, requestedHoldDistance, MinHoldDistance, MaxHoldDistance);
-            bool isWithinLimits = currentItem.holdDistance == requestedHoldDistance;
-
-            if (currentItem.big && GoPointerFields.BigItemLocalPos != null && GoPointerFields.DecolLocalPos != null)
-                isWithinLimits = MoveBigItem(step);
-
-            return isWithinLimits;
+            currentItem.holdDistance = ClampTowardRange(
+                currentItem.holdDistance, requestedHoldDistance, MinHoldDistance, MaxHoldDistance);
+            return currentItem.holdDistance == requestedHoldDistance;
         }
 
         /// <summary>
-        /// Moves a big item's actual position (the holding GoPointer's decolLocalPos) and brings its
-        /// intended position (bigItemLocalPos) to the same depth.
+        /// Moves the actual position of an item held like a big item (the holding GoPointer's decolLocalPos) and brings
+        /// its intended position (bigItemLocalPos) to the same depth, within the distance limits for its kind of item.
         /// </summary>
         /// <param name="step">Distance to add to the depth.</param>
         /// <returns>False if a distance limit cut the move short.</returns>
@@ -190,7 +244,9 @@ namespace DeftHands.Runtime
         {
             ref Vector3 actual = ref GoPointerFields.DecolLocalPos(currentItem.held);
             float requestedDepth = actual.z + step;
-            actual.z = ClampTowardRange(actual.z, requestedDepth, MinBigItemDistance, MaxBigItemDistance);
+            actual.z = currentItem.big
+                ? ClampTowardRange(actual.z, requestedDepth, MinBigItemDistance, MaxBigItemDistance)
+                : ClampTowardRange(actual.z, requestedDepth, MinHoldDistance, MaxHoldDistance);
             GoPointerFields.BigItemLocalPos(currentItem.held).z = actual.z;
 
             return actual.z == requestedDepth;

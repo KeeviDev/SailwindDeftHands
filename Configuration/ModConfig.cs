@@ -26,6 +26,7 @@ namespace DeftHands.Configuration
         public static ConfigEntry<bool> KeepExtendedState { get; private set; }
         public static ConfigEntry<bool> NeatItemPlacement { get; private set; }
         public static ConfigEntry<float> PlacementReach { get; private set; }
+        public static ConfigEntry<bool> CompassCourseAlignment { get; private set; }
         public static ConfigEntry<bool> EasyWallHanging { get; private set; }
         public static ConfigEntry<bool> WallAttachmentRotationEnabled { get; private set; }
         public static ConfigEntry<float> WallAttachmentReach { get; private set; }
@@ -126,6 +127,14 @@ namespace DeftHands.Configuration
                 new ConfigDescription(
                     "Turn, push or pull a small item to switch it to the extended state, where it gets full freedom " +
                     "of movement, like big items. Needs \"Mouse rotation control\" turned on."));
+
+            CompassCourseAlignment = config.Bind(
+                SmallItemFeaturesSection,
+                "Compass course alignment",
+                true,
+                new ConfigDescription(
+                    "Right-click a compass you hold to keep it on the boat's course, or right-click a compass lying " +
+                    "on deck to turn it to the boat's course."));
 
             NeatItemPlacement = config.Bind(
                 SmallItemFeaturesSection,

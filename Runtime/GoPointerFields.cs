@@ -31,5 +31,13 @@ namespace DeftHands.Runtime
         /// <summary>The button or item the holder points at, or null if it points at none.</summary>
         public static readonly AccessTools.FieldRef<GoPointer, GoPointerButton> PointedAtButton =
             ReflectionUtils.FindFieldRef<GoPointer, GoPointerButton>("pointedAtButton");
+
+        /// <summary>How far the button or item the holder points at lies along its look ray.</summary>
+        public static readonly AccessTools.FieldRef<GoPointer, float> CurrentLookDistance =
+            ReflectionUtils.FindFieldRef<GoPointer, float>("currentLookDistance");
+
+        /// <summary>Where the holder's look ray last hit, with no collider if it hit nothing.</summary>
+        public static readonly AccessTools.FieldRef<GoPointer, RaycastHit> Hit =
+            ReflectionUtils.FindFieldRef<GoPointer, RaycastHit>("hit");
     }
 }

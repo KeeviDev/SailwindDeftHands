@@ -24,6 +24,8 @@ namespace DeftHands.Configuration
         public static ConfigEntry<bool> LegacyRotationEnabled { get; private set; }
         public static ConfigEntry<bool> ExtendedSmallItemsRotation { get; private set; }
         public static ConfigEntry<bool> KeepExtendedState { get; private set; }
+        public static ConfigEntry<bool> NeatItemPlacement { get; private set; }
+        public static ConfigEntry<float> PlacementReach { get; private set; }
         public static ConfigEntry<bool> EasyWallHanging { get; private set; }
         public static ConfigEntry<bool> WallAttachmentRotationEnabled { get; private set; }
         public static ConfigEntry<float> WallAttachmentReach { get; private set; }
@@ -124,6 +126,14 @@ namespace DeftHands.Configuration
                 new ConfigDescription(
                     "Turn, push or pull a small item to switch it to the extended state, where it gets full freedom " +
                     "of movement, like big items. Needs \"Mouse rotation control\" turned on."));
+
+            NeatItemPlacement = config.Bind(
+                SmallItemFeaturesSection,
+                "Neat item placement",
+                true,
+                new ConfigDescription(
+                    "Turns on a reworked, more precise way to place items on tables, shelves and other furniture, " +
+                    "with extended rotation."));
         }
 
         private static void BindWallAttachmentFeatures(ConfigFile config)
@@ -173,6 +183,15 @@ namespace DeftHands.Configuration
                 new ConfigDescription(
                     "A small item in the extended state no longer goes back into your hand after a while without " +
                     "rotation. Needs \"Extended small items rotation\" turned on."));
+
+            PlacementReach = config.Bind(
+                SmallItemConfigurationSection,
+                "Placement reach",
+                1.8f,
+                new ConfigDescription(
+                    "Distance in meters from you to furniture to place an item on it. The game's default is 1.8 m. " +
+                    "Needs \"Neat item placement\" turned on.",
+                    new AcceptableValueRange<float>(1.2f, 1.8f)));
         }
 
         private static void BindWallAttachmentConfiguration(ConfigFile config)
@@ -262,7 +281,8 @@ namespace DeftHands.Configuration
                 "Reset orientation key",
                 new KeyboardShortcut(KeyCode.Mouse2),
                 new ConfigDescription(
-                    "Press it to reset the orientation of the held item."));
+                    "Press it to reset the orientation of the held item, including while placing it on furniture or " +
+                    "hanging it on a wall; a small item returns to its vanilla state in your hand."));
 
             ResetOrientationWithModifierKey = config.Bind(
                 KeysSection,

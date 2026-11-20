@@ -5,7 +5,7 @@ namespace DeftHands.Runtime
 {
     /// <summary>
     /// Finds the spot a held wall-attachable item attaches to along its holder's line of sight instead of the item's
-    /// own forward axis, while <see cref="ModConfig.EasyWallHanging"/> is on.
+    /// own forward axis, while <see cref="ModConfig.EasyWallHanging"/> is on and runs.
     /// </summary>
     internal static class WallAttachmentAim
     {
@@ -23,7 +23,7 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Casts the ray that finds where <paramref name="item"/> attaches and returns whether it hit a surface. While
-        /// <see cref="ModConfig.EasyWallHanging"/> is on, it hits nothing while the holder points at a button,
+        /// <see cref="ModConfig.EasyWallHanging"/> is on and runs, it hits nothing while the holder points at a button,
         /// and otherwise the ray is the holder's <see cref="LineOfSight"/> in attachment space, reaches
         /// <see cref="ModConfig.WallAttachmentReach"/> beyond the item's <see cref="HoldDepth"/>, passes through the
         /// item itself and trigger colliders and hits only <see cref="GameLayers.HangingSurfaces"/>; otherwise it is
@@ -31,7 +31,7 @@ namespace DeftHands.Runtime
         /// </summary>
         public static bool Raycast(Ray itemRay, out RaycastHit hit, float maxDistance, ShipItem item)
         {
-            if (!ModConfig.EasyWallHanging.Value || item.held == null)
+            if (!FeatureGuard.IsOn(ModConfig.EasyWallHanging) || item.held == null)
                 return Physics.Raycast(itemRay, out hit, maxDistance);
 
             if (PointsAtButton(item.held))

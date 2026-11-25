@@ -23,10 +23,19 @@ namespace DeftHands.Runtime
         public static bool CanBePutOnSurfacesForItems(ShipItem item) => !item.big;
 
         /// <summary>
-        /// Returns whether the held small <paramref name="item"/> is aimed at a table or other surface for items, where
-        /// its holder draws it where it would set it down instead of in the hand.
+        /// Returns whether the held small <paramref name="item"/> is aimed at a table or other surface for items to be
+        /// set down there: its holder points at one, and <see cref="ToolAtFurniture"/> doesn't keep it off the surface.
         /// </summary>
         public static bool IsAimedAtSurfaceForItems(ShipItem item)
+        {
+            return IsPointedAtSurfaceForItems(item) && !ToolAtFurniture.IsKeptOffSurface(item);
+        }
+
+        /// <summary>
+        /// Returns whether the holder of the held small <paramref name="item"/> points at a table or other surface for
+        /// items.
+        /// </summary>
+        public static bool IsPointedAtSurfaceForItems(ShipItem item)
         {
             if (item == null
                 || item.held == null
@@ -44,15 +53,24 @@ namespace DeftHands.Runtime
         /// </summary>
         public static void LeaveSurfaceOutOfReach(GoPointer holder, float reach)
         {
-            if (GoPointerFields.CurrentLookDistance == null || !(holder.GetHeldItem() is ShipItem item))
-                return;
-
-            if (!IsAimedAtSurfaceForItems(item) || GoPointerFields.CurrentLookDistance(holder) <= reach)
+            if (!(holder.GetHeldItem() is ShipItem item)
+                || !IsAimedAtSurfaceForItems(item)
+                || IsWithinReach(holder, reach))
                 return;
 
             GoPointerFields.PointedAtButton(holder).ForceUnlook();
             GoPointerFields.PointedAtButton(holder) = null;
             GoPointerFields.CurrentLookDistance(holder) = 0f;
+        }
+
+        /// <summary>
+        /// Returns whether what <paramref name="holder"/> points at lies no farther along its look ray than
+        /// <paramref name="reach"/>; always true when the game's look distance can't be read.
+        /// </summary>
+        public static bool IsWithinReach(GoPointer holder, float reach)
+        {
+            return GoPointerFields.CurrentLookDistance == null
+                || GoPointerFields.CurrentLookDistance(holder) <= reach;
         }
 
         /// <summary>

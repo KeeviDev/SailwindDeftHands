@@ -3,6 +3,7 @@ using DeftHands.Runtime;
 using HarmonyLib;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 
@@ -54,14 +55,16 @@ namespace DeftHands.Patches
     }
 
     /// <summary>
-    /// Poses the held item through <see cref="FurniturePlacement"/> right after GoPointer places it for the frame.
+    /// Poses the held item through <see cref="FurniturePlacement"/>, or a tool <see cref="ToolAtFurniture"/> keeps in
+    /// the hand through <see cref="ToolPreviewClearance"/> or <see cref="ToolHandPose"/>, right after GoPointer places
+    /// it for the frame.
     /// </summary>
     [HarmonyPatch(typeof(GoPointer), "LateUpdate")]
     public static class PlacementPosePatch
     {
         [HarmonyPostfix]
         [HarmonyPriority(Priority.Low)]
-        private static void Postfix()
+        private static void Postfix(GoPointer __instance)
         {
             if (!FeatureGuard.IsRunning(ModConfig.NeatItemPlacement))
                 return;
@@ -69,6 +72,101 @@ namespace DeftHands.Patches
             try
             {
                 FurniturePlacement.GetInstance().PlaceHeldItem();
+                ToolPreviewClearance.PoseHeldTool(__instance);
+                ToolHandPose.PoseHeldTool(__instance);
+            }
+            catch (Exception error)
+            {
+                FeatureGuard.ReportError(ModConfig.NeatItemPlacement, error);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Updates <see cref="ToolAtFurniture"/> before GoPointer places the held item for the frame.
+    /// </summary>
+    [HarmonyPatch(typeof(GoPointer), "LateUpdate")]
+    public static class ToolAtFurniturePatch
+    {
+        [HarmonyPrefix]
+        private static void Prefix(GoPointer __instance)
+        {
+            if (!FeatureGuard.IsRunning(ModConfig.NeatItemPlacement))
+                return;
+
+            try
+            {
+                ToolAtFurniture.Update(__instance);
+            }
+            catch (Exception error)
+            {
+                FeatureGuard.ReportError(ModConfig.NeatItemPlacement, error);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Stops placing a hammer, hatchet or fishing rod while the player uses it: holds the alt button with it, or reels
+    /// the rod's line.
+    /// </summary>
+    [HarmonyPatch]
+    public static class ToolUsePatch
+    {
+        private static IEnumerable<MethodBase> TargetMethods()
+        {
+            return new[]
+            {
+                AccessTools.DeclaredMethod(typeof(ShipItemHammer), nameof(ShipItemHammer.OnAltHeld), new Type[0]),
+                AccessTools.DeclaredMethod(typeof(ShipItemAxe), nameof(ShipItemAxe.OnAltHeld), new Type[0]),
+                AccessTools.DeclaredMethod(
+                    typeof(ShipItemFishingRod), nameof(ShipItemFishingRod.OnAltHeld), new Type[0]),
+                AccessTools.DeclaredMethod(typeof(ShipItemFishingRod), nameof(ShipItemFishingRod.OnScroll)),
+            }.Where(method => method != null);
+        }
+
+        [HarmonyPostfix]
+        private static void Postfix(ShipItem __instance)
+        {
+            if (!FeatureGuard.IsRunning(ModConfig.NeatItemPlacement))
+                return;
+
+            try
+            {
+                ToolAtFurniture.StopPlacing(__instance);
+            }
+            catch (Exception error)
+            {
+                FeatureGuard.ReportError(ModConfig.NeatItemPlacement, error);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Makes a hammer or hatchet placed on a table or other surface for items take aim only at tables and other
+    /// surfaces for items, as other small items do, except while <see cref="ToolAtFurniture.IsAskingAboutWork"/>.
+    /// </summary>
+    [HarmonyPatch]
+    public static class PlacedToolAimPatch
+    {
+        private static IEnumerable<MethodBase> TargetMethods()
+        {
+            return new[]
+            {
+                AccessTools.DeclaredMethod(typeof(ShipItemHammer), nameof(ShipItemHammer.AllowOnItemClick)),
+                AccessTools.DeclaredMethod(typeof(ShipItemAxe), nameof(ShipItemAxe.AllowOnItemClick)),
+            }.Where(method => method != null);
+        }
+
+        [HarmonyPostfix]
+        private static void Postfix(ShipItem __instance, GoPointerButton lookedAtButton, ref bool __result)
+        {
+            if (!FeatureGuard.IsRunning(ModConfig.NeatItemPlacement))
+                return;
+
+            try
+            {
+                if (FurniturePlacement.IsPlacing(__instance) && !ToolAtFurniture.IsAskingAboutWork)
+                    __result = SurfaceAim.CanBePutOnSurfacesForItems(__instance) && lookedAtButton.allowPlacingItems;
             }
             catch (Exception error)
             {
@@ -79,7 +177,7 @@ namespace DeftHands.Patches
 
     /// <summary>
     /// Lets a surface for items take the held item only where <see cref="FurniturePlacement"/> allows it to be put
-    /// down.
+    /// down, and makes a click with a tool <see cref="ToolAtFurniture"/> keeps in the hand start placing it instead.
     /// </summary>
     [HarmonyPatch(typeof(GoPointer), "LateUpdate")]
     public static class PlacementClickPatch
@@ -117,7 +215,27 @@ namespace DeftHands.Patches
         /// </summary>
         private static bool ClickWithItem(GoPointerButton button, PickupableItem heldItem)
         {
-            return button.OnItemClick(heldItem) && TryPlace(heldItem);
+            return button.OnItemClick(heldItem) && !TryStartPlacingTool(heldItem) && TryPlace(heldItem);
+        }
+
+        /// <summary>
+        /// Starts placing <paramref name="heldItem"/> through <see cref="ToolAtFurniture.TryStartPlacing"/> and
+        /// returns whether it did, keeping the item in the hand.
+        /// </summary>
+        private static bool TryStartPlacingTool(PickupableItem heldItem)
+        {
+            if (!FeatureGuard.IsRunning(ModConfig.NeatItemPlacement))
+                return false;
+
+            try
+            {
+                return ToolAtFurniture.TryStartPlacing(heldItem);
+            }
+            catch (Exception error)
+            {
+                FeatureGuard.ReportError(ModConfig.NeatItemPlacement, error);
+                return false;
+            }
         }
 
         private static bool TryPlace(PickupableItem heldItem)

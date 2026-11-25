@@ -142,6 +142,10 @@
     <Compile Include="Runtime\FurniturePlacement.cs" />
     <Compile Include="Runtime\ItemShape.cs" />
     <Compile Include="Runtime\SurfaceAim.cs" />
+    <Compile Include="Runtime\ToolAtFurniture.cs" />
+    <Compile Include="Runtime\ToolControlsHint.cs" />
+    <Compile Include="Runtime\ToolHandPose.cs" />
+    <Compile Include="Runtime\ToolPreviewClearance.cs" />
     <Compile Include="Runtime\PickupSurface.cs" />
     <Compile Include="Runtime\PickupRotationMemory.cs" />
     <Compile Include="Runtime\QuadrantInspection.cs" />

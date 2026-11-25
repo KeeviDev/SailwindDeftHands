@@ -31,7 +31,10 @@ namespace DeftHands.Runtime
 
         private float rotationStartTime;
 
-        /// <summary>Whether the current rotation started while the item was placed on a surface for items.</summary>
+        /// <summary>
+        /// Holds whether the current rotation started while the item was placed on or shown at a surface for items
+        /// (<see cref="IsAtSurface"/>).
+        /// </summary>
         private bool rotatesOnSurface;
 
         /// <summary>
@@ -64,14 +67,14 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Returns whether mouse movement with the rotation modifier key turns the held <paramref name="item"/> where
-        /// it is now: always on a surface for items it is placed on; on its wall while
-        /// <see cref="WallPlacement.TurnsOnWall"/>, with Wall Attachment Rotation on or
+        /// it is now: always on a surface for items it is placed on or shown at (<see cref="IsAtSurface"/>); on its
+        /// wall while <see cref="WallPlacement.TurnsOnWall"/>, with Wall Attachment Rotation on or
         /// <see cref="WallAttachmentAdjustment.TakesTiltInput"/>; in the hand while Mouse Rotation Control is on, or
         /// for an item being hung while <see cref="WallAttachmentRoll.IsActive"/>.
         /// </summary>
         private static bool TakesMouseRotation(PickupableItem item)
         {
-            if (FurniturePlacement.IsPlacing(item))
+            if (IsAtSurface(item))
                 return true;
 
             if (WallPlacement.TurnsOnWall(item))
@@ -122,7 +125,8 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Resets the held item's orientation when the reset key is pressed, and turns the item by this frame's mouse
-        /// movement while <see cref="IsRotating"/>.
+        /// movement while <see cref="IsRotating"/>; a tool that <see cref="ToolAtFurniture.CanStartPlacing"/> starts
+        /// being placed at the rotation it is shown at instead.
         /// </summary>
         private void ResetOrRotate()
         {
@@ -153,6 +157,10 @@ namespace DeftHands.Runtime
             {
                 TurnOnSurface(input.x, input.y);
             }
+            else if (ToolAtFurniture.CanStartPlacing(currentItem))
+            {
+                ToolAtFurniture.StartPlacingAsShown(currentItem);
+            }
             else if (!rotatesOnSurface)
             {
                 FurniturePlacement.GetInstance().ForgetRotation();
@@ -174,7 +182,16 @@ namespace DeftHands.Runtime
         {
             wasRotating = true;
             rotationStartTime = Time.unscaledTime;
-            rotatesOnSurface = FurniturePlacement.IsPlacing(currentItem);
+            rotatesOnSurface = IsAtSurface(currentItem);
+        }
+
+        /// <summary>
+        /// Returns whether <paramref name="item"/> is placed on a table or other surface for items, or shown at one
+        /// where turning it with the mouse starts placing it (<see cref="ToolAtFurniture.CanStartPlacing"/>).
+        /// </summary>
+        private static bool IsAtSurface(PickupableItem item)
+        {
+            return FurniturePlacement.IsPlacing(item) || ToolAtFurniture.CanStartPlacing(item);
         }
 
         private void EndRotation()

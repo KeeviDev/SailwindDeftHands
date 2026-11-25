@@ -72,6 +72,12 @@ namespace DeftHands.Runtime
         /// </summary>
         private readonly PickupRotationMemory pickupRotation = new PickupRotationMemory();
 
+        /// <summary>
+        /// Holds the rotation, in the visible world, the held item starts at on the surface it is placed on this frame,
+        /// if any.
+        /// </summary>
+        private Quaternion? startingRotation;
+
         /// <summary>Whether the player turned or reset the item on the surface it is placed on.</summary>
         private bool isRotationChanged;
 
@@ -160,14 +166,13 @@ namespace DeftHands.Runtime
         public static bool IsPlacingHeldItem => instance != null && instance.CanPlace(instance.currentItem);
 
         /// <summary>
-        /// Returns whether the game itself shows the held <paramref name="item"/> where it would set it down on the
-        /// table or other surface for items it is aimed at: the item is held as a small item and not
-        /// <see cref="IsPlacing"/>.
+        /// Returns whether the game itself shows the held <paramref name="item"/> at the table or other surface for
+        /// items its holder points at: the item is held as a small item and not <see cref="IsPlacing"/>.
         /// </summary>
         public static bool IsShownByGame(PickupableItem item)
         {
             return item is ShipItem shipItem
-                && SurfaceAim.IsAimedAtSurfaceForItems(shipItem)
+                && SurfaceAim.IsPointedAtSurfaceForItems(shipItem)
                 && !ExtendedHold.IsHeldLikeBig(item)
                 && !IsPlacing(item);
         }
@@ -190,9 +195,19 @@ namespace DeftHands.Runtime
             isPlacing = false;
             remembersRotation = false;
             remembersCourse = false;
+            startingRotation = null;
             overlaps = false;
             placedItem = null;
             pickupRotation.OnPickup(currentItem, currentShape, wasHung);
+        }
+
+        /// <summary>
+        /// Makes the held item start at <paramref name="rotation"/>, given in the visible world, when it starts being
+        /// placed on a surface this frame.
+        /// </summary>
+        public void StartPlacingAt(Quaternion rotation)
+        {
+            startingRotation = rotation;
         }
 
         /// <summary>
@@ -408,14 +423,21 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
-        /// Starts placing the current item on a surface framed by <paramref name="frame"/>: at the rotation it lay at
-        /// when picked up while that is remembered and the item is held as a small item; else at its rotation on the
-        /// last surface, locked to the course again when it was locked there, when that was within
+        /// Starts placing the current item on a surface framed by <paramref name="frame"/>: at the rotation given to
+        /// <see cref="StartPlacingAt"/> this frame, forgetting the rotation it lay at when picked up; else at the
+        /// rotation it lay at when picked up while that is remembered and the item is held as a small item; else at its
+        /// rotation on the last surface, locked to the course again when it was locked there, when that was within
         /// <see cref="MemoryTime"/> seconds; or else at <see cref="GetStartingRotation"/>.
         /// </summary>
         private void EnterSurface(Quaternion frame)
         {
-            if (!ExtendedHold.IsHeldLikeBig(currentItem) && pickupRotation.TryGet(out Quaternion rotationAtPickup))
+            if (startingRotation.HasValue)
+            {
+                rotationOnSurface = Quaternion.Inverse(frame) * startingRotation.Value;
+                startingRotation = null;
+                pickupRotation.Forget();
+            }
+            else if (!ExtendedHold.IsHeldLikeBig(currentItem) && pickupRotation.TryGet(out Quaternion rotationAtPickup))
                 rotationOnSurface = Quaternion.Inverse(frame)
                     * AttachmentSpace.ToVisibleWorld(currentItem, rotationAtPickup);
             else if (!remembersRotation || Time.time - leftSurfaceTime > MemoryTime)
@@ -436,6 +458,7 @@ namespace DeftHands.Runtime
         private void LeaveSurface()
         {
             overlaps = false;
+            startingRotation = null;
             if (!isPlacing)
                 return;
 

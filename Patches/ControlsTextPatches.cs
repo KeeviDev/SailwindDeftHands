@@ -37,7 +37,8 @@ namespace DeftHands.Patches
 
         /// <summary>
         /// Adds the compass course line and the line for picking an item up as it hangs to the controls text of the
-        /// item looked at, then <see cref="RotationControlsHint"/> for a held item placed on the surface looked at.
+        /// item looked at, matches it to the held tool through <see cref="ToolControlsHint"/>, then adds
+        /// <see cref="RotationControlsHint"/> for a held item placed on the surface looked at.
         /// </summary>
         [HarmonyPostfix]
         [HarmonyPatch(typeof(LookUI), nameof(LookUI.ShowLookText))]
@@ -54,6 +55,7 @@ namespace DeftHands.Patches
             {
                 CompassCourseHint.AddToLookText(__instance, ___controlsText, button);
                 HungPickupHint.AddToLookText(__instance, ___controlsText, ___pointer, button);
+                ToolControlsHint.MatchLookText(__instance, ___controlsText, ___pointer, button);
                 if (___pointer != null)
                     RotationControlsHint.AddOnSurfaceTo(___controlsText, ___pointer.GetHeldItem());
             }

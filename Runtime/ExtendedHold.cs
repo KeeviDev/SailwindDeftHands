@@ -88,7 +88,8 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Returns whether the held small <paramref name="item"/> can be held like a big item: <see cref="IsEnabled"/>,
-        /// and the item doesn't attach to walls, draws something and isn't drawn on a table or other surface for items.
+        /// and the item doesn't attach to walls, draws something, isn't drawn on a table or other surface for items,
+        /// and doesn't start being placed there when turned (<see cref="ToolAtFurniture.CanStartPlacing"/>).
         /// </summary>
         public static bool CanHoldLikeBig(PickupableItem item)
         {
@@ -103,7 +104,8 @@ namespace DeftHands.Runtime
                 && !shipItem.wallAttachment
                 && shipItem.held != null
                 && !HeldItemVisibility.IsHidden(shipItem)
-                && !SurfaceAim.IsAimedAtSurfaceForItems(shipItem);
+                && !SurfaceAim.IsAimedAtSurfaceForItems(shipItem)
+                && !ToolAtFurniture.CanStartPlacing(shipItem);
         }
 
         /// <summary>

@@ -4,7 +4,8 @@ using UnityEngine;
 namespace DeftHands.Runtime
 {
     /// <summary>
-    /// Measures how far in front of its holder a held item is kept, at a depth that turning the item leaves alone.
+    /// Measures how far in front of its holder a held item is kept: at the point it turns around, or at the point its
+    /// hold distance places.
     /// </summary>
     internal static class HoldDepth
     {
@@ -28,6 +29,28 @@ namespace DeftHands.Runtime
             Quaternion rotationInHand = Quaternion.AngleAxis(item.heldRotationOffset, Vector3.right)
                 * GoPointerFields.BigItemLocalRot(holder);
             return (pivot + rotationInHand * pivotToCenter).z;
+        }
+
+        /// <summary>
+        /// Gets how far in front of its holder the pivot of the held <paramref name="item"/> is, the point its hold
+        /// distance places: for an item held like a big item, the depth of its point in the hand, and its hold distance
+        /// otherwise.
+        /// </summary>
+        /// <returns>False when the item isn't held, or is held like a big item and that depth can't be read.</returns>
+        public static bool TryGetPivotDepth(PickupableItem item, out float depth)
+        {
+            depth = item.holdDistance;
+            if (item.held == null)
+                return false;
+
+            if (!ExtendedHold.IsHeldLikeBig(item))
+                return true;
+
+            if (GoPointerFields.BigItemLocalPos == null)
+                return false;
+
+            depth = GoPointerFields.BigItemLocalPos(item.held).z;
+            return true;
         }
     }
 }

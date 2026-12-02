@@ -124,6 +124,7 @@
     <Compile Include="Runtime\ExtendedHold.cs" />
     <Compile Include="Runtime\HeldItemVisibility.cs" />
     <Compile Include="Runtime\CompassAlignment.cs" />
+    <Compile Include="Runtime\CloseUpHold.cs" />
     <Compile Include="Runtime\CompassCourseHint.cs" />
     <Compile Include="Runtime\WallAttachmentRoll.cs" />
     <Compile Include="Runtime\WallAttachmentAdjustment.cs" />

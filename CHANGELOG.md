@@ -19,6 +19,7 @@
 - **New MMB hotkey to reset the item state:** the new "Reset orientation key" lets you reset the orientation of the held item, including while placing it on furniture or hanging it on a wall; a small item returns to its vanilla state in your hand
   - Option "Reset orientation with modifier key" to make the reset key work only while you hold the modifier key
 - **Wall attachment top arrow:** while you aim an item at a wall, an arrow beside the preview shows which way its top faces ("Wall attachment top arrow")
+- Compasses, including the sun compass, can be pulled right up to your face, so it is easier to determine local noon
 - Controls hints for the mod's features
 - Protection against errors: a feature that keeps running into errors for several seconds turns off until you restart the game, so the rest of the mod and the game keep working
 - "Item Rotation Configuration" config section:

@@ -54,15 +54,34 @@ namespace DeftHands.Utils
         /// </summary>
         public static float GetPrefabHeldRotationOffset(PickupableItem item)
         {
+            return TryGetPrefabItem(item, out PickupableItem prefabItem) ? prefabItem.heldRotationOffset : 0f;
+        }
+
+        /// <summary>
+        /// Returns the hold distance the item's prefab gives it, or the item's current hold distance for an item that
+        /// has no prefab.
+        /// </summary>
+        public static float GetPrefabHoldDistance(PickupableItem item)
+        {
+            return TryGetPrefabItem(item, out PickupableItem prefabItem) ? prefabItem.holdDistance : item.holdDistance;
+        }
+
+        /// <summary>
+        /// Gets the PickupableItem of the prefab <paramref name="item"/> was made from.
+        /// </summary>
+        /// <returns>False when the item has no prefab in the game's prefab directory.</returns>
+        private static bool TryGetPrefabItem(PickupableItem item, out PickupableItem prefabItem)
+        {
+            prefabItem = null;
             SaveablePrefab saveable = item.GetComponent<SaveablePrefab>();
             GameObject[] prefabs = PrefabsDirectory.instance != null ? PrefabsDirectory.instance.directory : null;
             if (saveable == null || prefabs == null
                 || saveable.prefabIndex < 0 || saveable.prefabIndex >= prefabs.Length)
-                return 0f;
+                return false;
 
             GameObject prefab = prefabs[saveable.prefabIndex];
-            PickupableItem prefabItem = prefab != null ? prefab.GetComponent<PickupableItem>() : null;
-            return prefabItem != null ? prefabItem.heldRotationOffset : 0f;
+            prefabItem = prefab != null ? prefab.GetComponent<PickupableItem>() : null;
+            return prefabItem != null;
         }
 
         /// <summary>

@@ -42,6 +42,7 @@ namespace DeftHands.Runtime
         private const float PushOutOverrideStopRate = 0.45f;
 
         private const float MinHoldDistance = 0.5f;
+
         private const float MaxHoldDistance = 2f;
         private const float MinBigItemDistance = 1f;
         private const float MaxBigItemDistance = 3f;
@@ -74,6 +75,15 @@ namespace DeftHands.Runtime
 
         /// <summary>Gets whether a push or pull is still easing the held item to its new distance.</summary>
         public bool IsMoving => requestedOffset != appliedOffset;
+
+        /// <summary>
+        /// Returns the distance a push or pull still has to move the held <paramref name="item"/>, positive farther
+        /// away, or 0 when none is easing it.
+        /// </summary>
+        public float GetPendingOffset(PickupableItem item)
+        {
+            return item != null && item == currentItem ? requestedOffset - appliedOffset : 0f;
+        }
 
         public static PushPullHandler GetInstance()
         {
@@ -270,7 +280,7 @@ namespace DeftHands.Runtime
 
             float requestedHoldDistance = currentItem.holdDistance + step;
             currentItem.holdDistance = ClampTowardRange(
-                currentItem.holdDistance, requestedHoldDistance, MinHoldDistance, MaxHoldDistance);
+                currentItem.holdDistance, requestedHoldDistance, MinSmallItemDistance(currentItem), MaxHoldDistance);
             return currentItem.holdDistance == requestedHoldDistance;
         }
 
@@ -286,10 +296,19 @@ namespace DeftHands.Runtime
             float requestedDepth = actual.z + step;
             actual.z = currentItem.big
                 ? ClampTowardRange(actual.z, requestedDepth, MinBigItemDistance, MaxBigItemDistance)
-                : ClampTowardRange(actual.z, requestedDepth, MinHoldDistance, MaxHoldDistance);
+                : ClampTowardRange(actual.z, requestedDepth, MinSmallItemDistance(currentItem), MaxHoldDistance);
             GoPointerFields.BigItemLocalPos(currentItem.held).z = actual.z;
 
             return actual.z == requestedDepth;
+        }
+
+        /// <summary>
+        /// Returns the closest distance, in metres, the small <paramref name="item"/> is pulled to in the hand or held
+        /// like a big item.
+        /// </summary>
+        private static float MinSmallItemDistance(PickupableItem item)
+        {
+            return CloseUpHold.CanHoldCloseUp(item) ? CloseUpHold.MinDistance : MinHoldDistance;
         }
 
         /// <summary>

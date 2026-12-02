@@ -14,7 +14,8 @@ namespace DeftHands.Patches
     {
         /// <summary>
         /// Hides the keys of <see cref="HungPickupHint"/>, then adds the compass course line and
-        /// <see cref="RotationControlsHint"/> above the held item's controls text.
+        /// <see cref="RotationControlsHint"/> above the held item's controls text, or clears the whole text while the
+        /// held item is closer than its initial hold distance or a pull is taking it there.
         /// </summary>
         [HarmonyPostfix]
         [HarmonyPatch(typeof(LookUI), nameof(LookUI.ShowHoldText))]
@@ -26,6 +27,12 @@ namespace DeftHands.Patches
             try
             {
                 HungPickupHint.Hide(__instance);
+                if (CloseUpHold.IsCloserThanInitialDistance(item))
+                {
+                    __instance.ClearText();
+                    return;
+                }
+
                 CompassCourseHint.AddToHoldText(__instance, ___controlsText, item);
                 RotationControlsHint.AddTo(___controlsText, item);
             }

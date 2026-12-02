@@ -8,8 +8,9 @@ namespace DeftHands.Runtime
     /// <summary>
     /// Holds a small item the way the game holds big items once the player rotates, pushes or pulls it, until it is
     /// left alone for <see cref="IdleTime"/> seconds (unless Keep Extended State is on), used, or aimed at furniture
-    /// the game places it on itself. While it is held this way, it keeps the rotation its holder gives it, whatever its
-    /// own per-frame code does to it.
+    /// the game places it on itself; an item held close up no farther than its initial hold distance is never left
+    /// alone. While it is held this way, it keeps the rotation its holder gives it, whatever its own per-frame code
+    /// does to it.
     /// </summary>
     [DefaultExecutionOrder(10000)]
     public class ExtendedHold : MonoBehaviour
@@ -201,7 +202,8 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Ends holding the item like a big item once it is let go, can no longer be held that way, or, unless Keep
-        /// Extended State is on, was left alone for <see cref="IdleTime"/> seconds.
+        /// Extended State is on, was left alone for <see cref="IdleTime"/> seconds, counted from the last frame an
+        /// item held close up was no farther than its initial hold distance.
         /// </summary>
         private void KeepOrEndHold()
         {
@@ -223,7 +225,8 @@ namespace DeftHands.Runtime
 
             bool isActive = RotationHandler.GetInstance().IsRotating
                 || PushPullHandler.GetInstance().IsMoving
-                || CompassAlignment.IsLockedToCourse(currentItem);
+                || CompassAlignment.IsLockedToCourse(currentItem)
+                || CloseUpHold.IsWithinInitialDistance(currentItem);
             if (FurniturePlacement.IsPlacing(currentItem))
             {
                 lastActivityTime = isActive ? Time.time : lastActivityTime + Time.deltaTime;

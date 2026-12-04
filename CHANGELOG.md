@@ -35,6 +35,7 @@
 
 - **Reworked item holding system:** by default only horizontal stabilization is on, which keeps the held item facing the same way when you look up or down, in the world or relative to the deck on a boat ("Horizontal stabilization"); keeping its facing when you turn around stays off by default ("Heading stabilization")
 - **New axis orientation for more predictable item rotation:** items now turn, roll and tilt around level axes, following the deck on a boat, instead of depending on your view; turn off the new "Keep turning level", "Keep rolling level" and "Keep tilting level" options for the old behaviour
+- Items you take out of the cart are now in the reset state, relative to the horizon or your boat's deck instead of your view
 - Configuration file is reorganized: the main options now sit in the "Held Item Features", "Small Item Features" and "Wall Attachment Features" sections, and their settings in the matching "Configuration" sections; options that moved start from their defaults, so if you changed them, set them again
 - The 180° turn limit of HooksHangMore hooks is lifted when the new wall item rotation is enabled
 - Items that already hung when you loaded the game now keep their hanging offset only when you pick them up with the modifier key held

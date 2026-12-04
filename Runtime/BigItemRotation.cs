@@ -86,10 +86,10 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
-        /// Sets the big item's rotation to the one its holding GoPointer gives it this frame, with
-        /// <see cref="BigItemFacing"/> applied first.
+        /// Sets the held big <paramref name="item"/>'s rotation to the one its holding GoPointer gives it this frame,
+        /// with <see cref="BigItemFacing"/> applied first.
         /// </summary>
-        private static void TurnToHolderPose(PickupableItem item)
+        public static void TurnToHolderPose(PickupableItem item)
         {
             if (GoPointerFields.BigItemLocalRot == null)
                 return;

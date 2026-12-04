@@ -114,6 +114,19 @@ namespace DeftHands.Runtime
             orientationReset.Stop();
         }
 
+        /// <summary>
+        /// Resets the orientation of the held big <paramref name="item"/> as the reset key does, but puts it in its new
+        /// pose at once instead of easing it there.
+        /// </summary>
+        public void ResetBigItemAtOnce(PickupableItem item)
+        {
+            if (item == null || !item.big || item != currentItem || item.held == null)
+                return;
+
+            inertia.Reset();
+            orientationReset.ResetBigItemAtOnce(item);
+        }
+
         private void Update()
         {
             try

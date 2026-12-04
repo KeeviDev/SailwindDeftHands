@@ -64,6 +64,20 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
+        /// Resets the orientation of the held big <paramref name="heldItem"/> as <see cref="Start"/> does, and turns the
+        /// item to its new pose within the current frame, even after its holder has posed it for the frame.
+        /// </summary>
+        public void ResetBigItemAtOnce(PickupableItem heldItem)
+        {
+            Start(heldItem);
+            foreach (Easing easing in easings)
+                easing.MoveTo(heldItem, 1f);
+
+            Stop();
+            BigItemRotation.TurnToHolderPose(heldItem);
+        }
+
+        /// <summary>
         /// Moves the held item on toward the pose the last reset gave it, by the time since the last frame. Each part
         /// of the pose stops easing once other code changes it.
         /// </summary>

@@ -116,6 +116,8 @@
     <Compile Include="Configuration\TiltLock.cs" />
     <Compile Include="Runtime\RotationHandler.cs" />
     <Compile Include="Runtime\RotationInertia.cs" />
+    <Compile Include="Runtime\ItemWeight.cs" />
+    <Compile Include="Runtime\OrientationReset.cs" />
     <Compile Include="Runtime\BigItemRotation.cs" />
     <Compile Include="Runtime\GameRotation.cs" />
     <Compile Include="Runtime\PushPullHandler.cs" />

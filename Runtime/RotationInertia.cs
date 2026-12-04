@@ -9,15 +9,6 @@ namespace DeftHands.Runtime
     /// </summary>
     internal sealed class RotationInertia
     {
-        /// <summary>
-        /// Maps ShipItem.mass to a 0..1 heaviness factor: no effect at or below
-        /// <see cref="WeightEffectThreshold"/>, full effect at or above
-        /// <see cref="WeightEffectCap"/>, with <see cref="WeightCurvePower"/> shaping the ramp.
-        /// </summary>
-        private const float WeightEffectThreshold = 0f;
-        private const float WeightEffectCap = 900f;
-        private const float WeightCurvePower = 0.4f;
-
         private const float StandardSmoothTime = 0.25f;
         private const float LightSmoothTime = 0.1f;
 
@@ -41,7 +32,7 @@ namespace DeftHands.Runtime
                 return input;
             }
 
-            float smoothTime = GetHeaviness(item) * GetPresetSmoothTime();
+            float smoothTime = ItemWeight.GetHeaviness(item) * GetPresetSmoothTime();
             smoothedX = Mathf.SmoothDamp(smoothedX, input.x, ref dampVelocityX, smoothTime);
             smoothedY = Mathf.SmoothDamp(smoothedY, input.y, ref dampVelocityY, smoothTime);
             return new Vector2(smoothedX, smoothedY);
@@ -61,19 +52,6 @@ namespace DeftHands.Runtime
         private static float GetPresetSmoothTime()
         {
             return ModConfig.WeightPreset.Value == RotationWeightPreset.Light ? LightSmoothTime : StandardSmoothTime;
-        }
-
-        /// <summary>
-        /// Returns how heavy <paramref name="item"/> feels, from 0 (no smoothing) to 1 (full preset strength). Items
-        /// that aren't a ShipItem are treated as weightless.
-        /// </summary>
-        private static float GetHeaviness(PickupableItem item)
-        {
-            if (!(item is ShipItem shipItem))
-                return 0f;
-
-            float t = Mathf.InverseLerp(WeightEffectThreshold, WeightEffectCap, shipItem.mass);
-            return Mathf.Pow(t, WeightCurvePower);
         }
     }
 }

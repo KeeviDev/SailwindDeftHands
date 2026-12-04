@@ -23,12 +23,16 @@ namespace DeftHands.Patches
         /// Returns whether the holder of <paramref name="item"/> reads this frame's scroll <paramref name="input"/>, to
         /// turn the item with the game's rotate key held or to pass the input to the item's scroll behaviour. With the
         /// rotate key held, an item placed on a surface for items is turned around the surface's up instead, while
-        /// <see cref="GameRotation.TurnsOnFurniture"/>.
+        /// <see cref="GameRotation.TurnsOnFurniture"/>. While the item eases into the pose of a reset
+        /// (<see cref="RotationHandler.IsResetting"/>), the holder reads it only for the item's own scroll behaviour.
         /// </summary>
         public static bool LetsHolderReadScroll(PickupableItem item, float input)
         {
             if (item == null)
                 return true;
+
+            if (RotationHandler.GetInstance().IsResetting)
+                return RunsOwnScrollWhileResetting(item) && !GameInput.GetKey(InputName.RotateH);
 
             if (WallAttachmentAdjustment.TakesDepthInput(item))
                 return !GameInput.GetKey(InputName.RotateH);
@@ -71,12 +75,16 @@ namespace DeftHands.Patches
         /// <summary>
         /// Returns whether the scroll behaviour of <paramref name="item"/>, the game's tilt included, runs for this
         /// scroll <paramref name="input"/>. When it doesn't, the wheel may push or pull the item, set how deep it
-        /// hangs, or tilt it on the surface for items it is placed on.
+        /// hangs, or tilt it on the surface for items it is placed on; while the item eases into the pose of a reset
+        /// (<see cref="RotationHandler.IsResetting"/>), it does none of these.
         /// </summary>
         public static bool LetsItemScroll(PickupableItem item, float input)
         {
             if (HeldItemVisibility.IsHidden(item))
                 return true;
+
+            if (RotationHandler.GetInstance().IsResetting)
+                return RunsOwnScrollWhileResetting(item);
 
             if (WallAttachmentAdjustment.TakesDepthInput(item) && !NandTweaksCompat.IsAnyKeyPressed())
             {
@@ -101,6 +109,15 @@ namespace DeftHands.Patches
                 return false;
 
             return GameRotation.TurnsInHand(item);
+        }
+
+        /// <summary>
+        /// Returns whether <paramref name="item"/>, easing into the pose of a reset, keeps its own scroll behaviour:
+        /// it has one and isn't held like a big item.
+        /// </summary>
+        private static bool RunsOwnScrollWhileResetting(PickupableItem item)
+        {
+            return PickupableItemUtils.HasCustomOnScroll(item) && !ExtendedHold.IsHeldLikeBig(item);
         }
 
         private static bool LetsPlacedItemScroll(PickupableItem item, float input)

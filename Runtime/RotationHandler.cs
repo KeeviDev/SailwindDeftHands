@@ -37,13 +37,12 @@ namespace DeftHands.Runtime
         /// </summary>
         private bool rotatesOnSurface;
 
-        /// <summary>
-        /// Whether mouse rotation waits for the rotation modifier key to be released, after a reset made while holding
-        /// it.
-        /// </summary>
-        private bool waitsForModifierRelease;
-
         private readonly RotationInertia inertia = new RotationInertia();
+
+        private readonly OrientationReset orientationReset = new OrientationReset();
+
+        /// <summary>Gets whether the held item is still easing into the pose the last reset gave it.</summary>
+        public bool IsResetting => orientationReset.IsEasing;
 
         /// <summary>
         /// Gets whether the player is currently mouse-rotating the held item where <see cref="TakesMouseRotation"/>;
@@ -97,8 +96,11 @@ namespace DeftHands.Runtime
         /// </summary>
         public static void Disable()
         {
-            if (instance != null)
-                instance.enabled = false;
+            if (instance == null)
+                return;
+
+            instance.enabled = false;
+            instance.orientationReset.Stop();
         }
 
         /// <summary>
@@ -109,6 +111,7 @@ namespace DeftHands.Runtime
         {
             currentItem = item;
             inertia.Reset();
+            orientationReset.Stop();
         }
 
         private void Update()
@@ -124,29 +127,29 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
-        /// Resets the held item's orientation when the reset key is pressed, and turns the item by this frame's mouse
-        /// movement while <see cref="IsRotating"/>; a tool that <see cref="ToolAtFurniture.CanStartPlacing"/> starts
-        /// being placed at the rotation it is shown at instead.
+        /// Resets the held item's orientation when the reset key is pressed, unless the item is still easing into the
+        /// pose of the last reset (<see cref="IsResetting"/>), and turns the item by this frame's mouse movement while
+        /// <see cref="IsRotating"/> and not <see cref="IsResetting"/>, from <see cref="RotationStartDelay"/> after the
+        /// rotation started; a tool that <see cref="ToolAtFurniture.CanStartPlacing"/> starts being placed at the
+        /// rotation it is shown at instead.
         /// </summary>
         private void ResetOrRotate()
         {
-            if (ModInput.IsResetOrientationPressed()
+            if (!IsResetting && ModInput.IsResetOrientationPressed()
                 && (IsHoldingRotatableItem || CompassAlignment.IsLockedToCourse(currentItem)))
                 ResetHeldItemOrientation();
 
+            orientationReset.Update();
             if (!IsRotating)
             {
                 EndRotation();
                 return;
             }
 
-            if (waitsForModifierRelease)
-                return;
-
             if (!wasRotating)
                 BeginRotation();
 
-            if (Time.unscaledTime - rotationStartTime < RotationStartDelay)
+            if (IsResetting || Time.unscaledTime - rotationStartTime < RotationStartDelay)
                 return;
 
             Vector2 input = ReadMouseInput();
@@ -197,43 +200,21 @@ namespace DeftHands.Runtime
         private void EndRotation()
         {
             wasRotating = false;
-            waitsForModifierRelease = false;
             inertia.Reset();
             WallAttachmentRoll.RecenterDeadzone();
             WallAttachmentAdjustment.RecenterDeadzone();
         }
 
         /// <summary>
-        /// Resets the held item's orientation, and unlocks it from the course when it is a compass locked to it. An
-        /// item placed on a surface for items turns back to its resting rotation there, facing the player's heading,
-        /// and stays held the way it was; in the hand, a big item stands upright in <see cref="RotationFrame"/>, facing
-        /// the player's heading, and a small item stops being held like a big item and eases back into the usual hold,
-        /// at the tilt it rests at there (<see cref="PickupableItemUtils.GetRestingHeldRotationOffset"/>).
+        /// Stops any movement of the held item still drifting from mouse rotation and resets its orientation, easing it
+        /// into its new pose (<see cref="OrientationReset.Start"/>), and unlocks it from the course when it is a
+        /// compass locked to it.
         /// </summary>
         private void ResetHeldItemOrientation()
         {
             inertia.Reset();
-            waitsForModifierRelease = ModInput.IsRotationModifierKeyHeld();
             CompassAlignment.Unlock(currentItem);
-            if (FurniturePlacement.IsPlacing(currentItem))
-            {
-                FurniturePlacement.GetInstance().ResetRotation();
-                return;
-            }
-
-            ExtendedHold.GetInstance().ReturnToHand(currentItem);
-            FurniturePlacement.GetInstance().ForgetRotation();
-            WallAttachmentRoll.ResetRoll();
-            WallAttachmentAdjustment.Reset();
-            if (currentItem.big)
-            {
-                currentItem.heldRotationOffset = 0f;
-                BigItemRotation.StandUpright(currentItem);
-            }
-            else
-            {
-                currentItem.heldRotationOffset = PickupableItemUtils.GetRestingHeldRotationOffset(currentItem);
-            }
+            orientationReset.Start(currentItem);
         }
 
         /// <summary>

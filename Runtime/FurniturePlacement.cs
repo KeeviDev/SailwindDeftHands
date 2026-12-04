@@ -221,15 +221,23 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
-        /// Turns the item placed on a surface back to its resting rotation, facing the way the player looks, as a turn
-        /// by the player (<see cref="NoteTurnByPlayer"/>).
+        /// Gets the rotation of the item placed on a surface, relative to the surface's frame, which faces the way the
+        /// player looks.
         /// </summary>
-        public void ResetRotation()
+        public Quaternion RotationOnSurface => rotationOnSurface;
+
+        /// <summary>
+        /// Turns the item placed on a surface <paramref name="share"/> of the way from <paramref name="from"/>, a
+        /// rotation relative to the surface's frame, to its resting rotation there, as a turn by the player
+        /// (<see cref="NoteTurnByPlayer"/>).
+        /// </summary>
+        /// <param name="share">0 for <paramref name="from"/>, 1 for the resting rotation.</param>
+        public void TurnTowardRest(Quaternion from, float share)
         {
             if (currentShape == null)
                 return;
 
-            rotationOnSurface = currentShape.RestingRotation;
+            rotationOnSurface = Quaternion.Slerp(from, currentShape.RestingRotation, share);
             NoteTurnByPlayer();
         }
 

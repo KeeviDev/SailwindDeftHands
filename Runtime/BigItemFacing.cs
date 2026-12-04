@@ -80,20 +80,42 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
-        /// Returns the rotation the kept facing is measured against: the frame's, turned with the player's heading
-        /// unless the facing is kept when turning around, and tilted with the player's view up or down unless it is
-        /// kept when looking up and down.
+        /// Returns the rotation in which the facing of the big item <paramref name="holder"/> carries is kept with the
+        /// current settings: the holder's own rotation while neither Horizontal nor Heading Stabilization is on.
         /// </summary>
+        public static Quaternion GetKeptReference(GoPointer holder)
+        {
+            if (!IsEnabled())
+                return holder.transform.rotation;
+
+            return GetReferenceRotation(
+                holder,
+                RotationFrame.Boat,
+                ModConfig.HorizontalStabilization.Value,
+                ModConfig.HeadingStabilization.Value);
+        }
+
         private static Quaternion GetReferenceRotation(GoPointer holder)
+        {
+            return GetReferenceRotation(holder, frame, isHorizontallyStabilized, isHeadingStabilized);
+        }
+
+        /// <summary>
+        /// Returns the rotation a kept facing is measured against: the rotation of <paramref name="boat"/>, or of the
+        /// world when it is null, turned with the player's heading unless <paramref name="keepsHeading"/>, and tilted
+        /// with the player's view up or down unless <paramref name="keepsLevel"/>.
+        /// </summary>
+        private static Quaternion GetReferenceRotation(
+            GoPointer holder, Transform boat, bool keepsLevel, bool keepsHeading)
         {
             Vector3 up = RotationFrame.Up;
             Vector3 levelRight = RotationFrame.Flatten(holder.transform.right);
             Vector3 headingForward = Vector3.Cross(levelRight, up);
 
-            Quaternion reference = isHeadingStabilized
-                ? RotationFrame.RotationOf(frame)
+            Quaternion reference = keepsHeading
+                ? RotationFrame.RotationOf(boat)
                 : Quaternion.LookRotation(headingForward, up);
-            if (isHorizontallyStabilized)
+            if (keepsLevel)
                 return reference;
 
             Vector3 viewForward = Vector3.ProjectOnPlane(holder.transform.forward, levelRight);

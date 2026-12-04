@@ -160,11 +160,20 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
-        /// Resets the held item's roll to upright.
+        /// Gets or sets the roll the small held item is shown with, in degrees from upright, half a turn either way.
         /// </summary>
-        public static void ResetRoll()
+        public static float Roll
         {
-            rollInput = 0f;
+            get => InputToRoll(rollInput);
+            set => rollInput = RollToInput(value);
+        }
+
+        /// <summary>
+        /// Lets the big held item turn through upright without the dead zone holding it, until its roll next passes
+        /// upright.
+        /// </summary>
+        public static void ReleaseBigItemDeadzone()
+        {
             BigItemDeadzone.Restart(false);
         }
 

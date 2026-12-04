@@ -50,19 +50,14 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
-        /// Stands the held big <paramref name="item"/> upright in <see cref="RotationFrame"/>, facing the player's
-        /// heading.
+        /// Returns the rotation that stands a big item <paramref name="holder"/> carries upright in
+        /// <see cref="RotationFrame"/>, facing the player's heading.
         /// </summary>
-        public static void StandUpright(PickupableItem item)
+        public static Quaternion GetUprightRotation(GoPointer holder)
         {
-            if (GoPointerFields.BigItemLocalRot == null)
-                return;
-
-            Transform holder = item.held.transform;
             Vector3 up = RotationFrame.Up;
-            Vector3 heading = Vector3.Cross(RotationFrame.Flatten(holder.right), up);
-            Quaternion upright = Quaternion.LookRotation(heading, up);
-            GoPointerFields.BigItemLocalRot(item.held) = Quaternion.Inverse(holder.rotation) * upright;
+            Vector3 heading = Vector3.Cross(RotationFrame.Flatten(holder.transform.right), up);
+            return Quaternion.LookRotation(heading, up);
         }
 
         private static Vector3 GetTurnAxis(Transform camera)

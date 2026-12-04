@@ -132,8 +132,9 @@ namespace DeftHands.Patches
         }
 
         /// <summary>
-        /// Puts an item let go on a surface for items down in the pose it was shown in, remembers how an item let go on
-        /// a wall, ceiling or floor was hung, then stops tracking the held item if the pointer no longer holds
+        /// Puts an item let go on a surface for items down in the pose it was shown in, keeps an item dropped or thrown
+        /// into the world in the pose it was shown in (<see cref="LetGoPose.KeepShownPose"/>), remembers how an item let
+        /// go on a wall, ceiling or floor was hung, then stops tracking the held item if the pointer no longer holds
         /// anything.
         /// </summary>
         public static void Postfix(GoPointer __instance, ShipItem __state)
@@ -148,7 +149,10 @@ namespace DeftHands.Patches
                     return;
 
                 if (__state != null && __state.held == null)
+                {
+                    LetGoPose.KeepShownPose(__instance, __state);
                     HungItemPose.Remember(__state);
+                }
 
                 HeldItemTracker.SetCurrentItem(null, false);
             }

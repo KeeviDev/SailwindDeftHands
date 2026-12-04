@@ -176,6 +176,7 @@
     <Compile Include="Patches\FurniturePlacementPatches.cs" />
     <Compile Include="Patches\CargoPlacementOverridePatch.cs" />
     <Compile Include="Patches\CartWithdrawPatch.cs" />
+    <Compile Include="Patches\UnheldBarrelPatch.cs" />
     <Compile Include="Compat\NandTweaksCompat.cs" />
     <Compile Include="Compat\KeeviFixesCompat.cs" />
     <Compile Include="Compat\HooksHangMoreCompat.cs" />

@@ -63,7 +63,7 @@ Tweak everything in `BepInEx/config/com.keevi.defthands.cfg`, or in-game with [C
 | Heading stabilization | Off | Big items keep facing the same way, in the world or on deck, when you turn around. |
 | **Small Item Configuration** | | |
 | Keep extended state | Off | A small item in the extended state no longer goes back into your hand after a while without rotation. Needs Extended small items rotation. |
-| Keep placement rotation | Off | Items rotated on furniture no longer reset their orientation after a while when you look away. Needs Neat item placement. |
+| Keep placement rotation | Off | Items rotated on furniture no longer reset their orientation after a while when you look away, and keep it when you drop them or put them away. Needs Neat item placement. |
 | Placement reach | 1.8 | Distance in meters from you to furniture to place an item on it (1.2–1.8). Needs Neat item placement. |
 | **Wall Attachment Configuration** | | |
 | Wall attachment reach | 1.1 | Distance in meters from the held item to a wall to hang the item on it (0.3–1.8); move the item farther from you to reach farther. Needs Easy wall hanging. |

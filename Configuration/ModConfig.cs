@@ -227,7 +227,8 @@ namespace DeftHands.Configuration
                 false,
                 new ConfigDescription(
                     "Items rotated on furniture no longer reset their orientation after a while when you look away " +
-                    "from the furniture surface. Needs \"Neat item placement\" turned on."));
+                    "from the furniture surface, and keep it when you drop them or put them away. Needs \"Neat item " +
+                    "placement\" turned on."));
 
             PlacementReach = config.Bind(
                 SmallItemConfigurationSection,

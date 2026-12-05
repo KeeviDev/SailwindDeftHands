@@ -36,8 +36,11 @@ namespace DeftHands.Runtime
         /// put down on, directly or on other items lying there. Must be called before its physics twin leaves where it
         /// lay.
         /// </summary>
-        public static bool LayOnSurfaceForItems(ShipItem item, ItemShape shape)
+        /// <param name="supportNormal">The normal, in the visible world, of what the item lay right on, when it lay on
+        /// such a surface.</param>
+        public static bool LayOnSurfaceForItems(ShipItem item, ItemShape shape, out Vector3 supportNormal)
         {
+            supportNormal = Vector3.up;
             ItemRigidbody body = item.GetItemRigidbody();
             if (body == null)
                 return false;
@@ -46,23 +49,23 @@ namespace DeftHands.Runtime
                 AttachmentSpace.ToVisibleWorld(item, body.transform.position),
                 AttachmentSpace.ToVisibleWorld(item, body.transform.rotation));
             OwnParts.CollectWithRiders(item);
-            bool liesOnSurface = LiesOnSurface(item, shape, pose);
+            bool liesOnSurface = LiesOnSurface(item, shape, pose, out supportNormal);
             OwnParts.Clear();
             return liesOnSurface;
         }
 
         /// <summary>
-        /// Returns whether <paramref name="item"/> in <paramref name="pose"/> lies on a surface for items. A flat item
-        /// lies on what is right under it in its resting rotation when that leads to such a surface, and any item on
-        /// what is below its middle otherwise.
+        /// Returns whether <paramref name="item"/> in <paramref name="pose"/> lies on a surface for items, and gets the
+        /// normal of what it lies right on. A flat item lies on what is right under it in its resting rotation when that
+        /// leads to such a surface, and any item on what is below its middle otherwise.
         /// </summary>
-        private static bool LiesOnSurface(ShipItem item, ItemShape shape, Pose pose)
+        private static bool LiesOnSurface(ShipItem item, ItemShape shape, Pose pose, out Vector3 supportNormal)
         {
             Vector3 middle = shape.GetMiddle(pose);
             var flatDown = new Ray(middle, pose.rotation * shape.RestingDown);
             var down = new Ray(middle, -AttachmentSpace.UpInWorld(item));
-            return (shape.IsFlat && LiesOnSurfaceAlong(item, shape, pose, flatDown))
-                || LiesOnSurfaceAlong(item, shape, pose, down);
+            return (shape.IsFlat && LiesOnSurfaceAlong(item, shape, pose, flatDown, out supportNormal))
+                || LiesOnSurfaceAlong(item, shape, pose, down, out supportNormal);
         }
 
         /// <summary>
@@ -70,8 +73,11 @@ namespace DeftHands.Runtime
         /// from its middle, on a surface for items it can be put down on: right there, within <see cref="SupportGap"/>
         /// of the item, or under other items it lies on, within <see cref="SurfaceReach"/> of its middle.
         /// </summary>
-        private static bool LiesOnSurfaceAlong(ShipItem item, ItemShape shape, Pose pose, Ray ray)
+        /// <param name="supportNormal">The normal of the first thing the item lies right on.</param>
+        private static bool LiesOnSurfaceAlong(
+            ShipItem item, ItemShape shape, Pose pose, Ray ray, out Vector3 supportNormal)
         {
+            supportNormal = -ray.direction;
             float supportReach = shape.GetReachAlong(pose.rotation, ray.direction) + SupportGap;
             int count = Physics.RaycastNonAlloc(ray, Hits, Mathf.Max(supportReach, SurfaceReach), GameLayers.LookRay);
             Array.Sort(Hits, 0, count, ByDistance);
@@ -84,6 +90,9 @@ namespace DeftHands.Runtime
 
                 if (!isSupported && Hits[i].distance > supportReach)
                     return false;
+
+                if (!isSupported)
+                    supportNormal = Hits[i].normal;
 
                 isSupported = true;
                 if (IsSurfaceForItems(item, collider))

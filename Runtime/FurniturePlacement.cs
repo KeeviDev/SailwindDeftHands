@@ -71,9 +71,9 @@ namespace DeftHands.Runtime
         private bool remembersRotation;
 
         /// <summary>
-        /// The rotation the held item lay at when picked up, where each surface starts it as a small item.
+        /// The rotation remembered for the held item, where each surface starts it as a small item.
         /// </summary>
-        private readonly PickupRotationMemory pickupRotation = new PickupRotationMemory();
+        private readonly SurfaceRotationMemory surfaceRotation = new SurfaceRotationMemory();
 
         /// <summary>
         /// Holds the rotation, in the visible world, the held item starts at on the surface it is placed on this frame,
@@ -83,14 +83,6 @@ namespace DeftHands.Runtime
 
         /// <summary>Whether the player turned or reset the item on the surface it is placed on.</summary>
         private bool isRotationChanged;
-
-        /// <summary>
-        /// Whether the item rested at the course it is locked to on the surface it was last placed on.
-        /// </summary>
-        private bool restsAtCourse;
-
-        /// <summary>Whether the item is locked to the course again on the next surface it is aimed at.</summary>
-        private bool remembersCourse;
 
         private float leftSurfaceTime;
 
@@ -181,9 +173,9 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
-        /// Registers the currently held item and forgets the previous one's rotation on a surface. An item just taken
-        /// from a table or other surface for items starts the surfaces it is aimed at as a small item at the rotation
-        /// it lay at, while <see cref="PickupRotationMemory"/> remembers it.
+        /// Registers the currently held item and forgets the previous one's rotation on a surface. The surfaces the
+        /// new item is aimed at as a small item start it at the rotation <see cref="SurfaceRotationMemory"/>
+        /// remembers for it.
         /// </summary>
         /// <param name="item">The item now held, or null if nothing is held.</param>
         /// <param name="wasHung">Whether the item was taken off a surface it was hung on since the save loaded.</param>
@@ -197,11 +189,10 @@ namespace DeftHands.Runtime
             MeasureCurrentItem();
             isPlacing = false;
             remembersRotation = false;
-            remembersCourse = false;
             startingRotation = null;
             overlaps = false;
             placedItem = null;
-            pickupRotation.OnPickup(currentItem, currentShape, wasHung);
+            surfaceRotation.OnPickup(currentItem, currentShape, wasHung);
         }
 
         /// <summary>
@@ -245,26 +236,25 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
-        /// Marks the item placed on a surface as turned by the player, forgets the rotation it lay at when picked up,
+        /// Marks the item placed on a surface as turned by the player, forgets the rotation remembered for it,
         /// and restarts the time after which an item held like a big item goes back into the hand.
         /// </summary>
         private void NoteTurnByPlayer()
         {
             isRotationChanged = true;
-            pickupRotation.Forget();
+            surfaceRotation.Forget();
             ExtendedHold.GetInstance().NoteActivity(currentItem);
         }
 
         /// <summary>
-        /// Forgets the held item's rotation on the last surface, and the rotation it lay at when picked up unless a
+        /// Forgets the held item's rotation on the last surface, and the rotation remembered for it unless a
         /// rotation in the hand leaves that remembered, so that it starts from its rotation in the hand on the next
         /// one.
         /// </summary>
         public void ForgetRotation()
         {
             remembersRotation = false;
-            remembersCourse = false;
-            pickupRotation.ForgetUnlessKeptInHand();
+            surfaceRotation.ForgetUnlessKeptInHand();
         }
 
         /// <summary>
@@ -307,7 +297,7 @@ namespace DeftHands.Runtime
                 AttachmentSpace.ToVisibleWorld(item, placedPose.position),
                 AttachmentSpace.ToVisibleWorld(item, placedPose.rotation));
             body.transform.SetPositionAndRotation(placedPose.position, placedPose.rotation);
-            pickupRotation.NotePlaced(item);
+            surfaceRotation.NotePlaced(item, item == currentItem ? currentShape : null, surfaceFrame);
 
             Rigidbody rigidbody = body.GetBody();
             if (rigidbody == null)
@@ -406,16 +396,15 @@ namespace DeftHands.Runtime
             if (!SurfaceAim.TryGetHit(out Vector3 point, out Vector3 normal))
                 return false;
 
-            Vector3 level = AttachmentSpace.UpInWorld(currentItem);
             bool liesOnAnyFace = currentShape.IsFlat && !ExtendedHold.IsHeldLikeBig(currentItem);
-            bool restsOnFace = liesOnAnyFace || Vector3.Angle(normal, level) <= MaxSurfaceTilt;
-            Vector3 up = restsOnFace ? normal : level;
+            bool restsOnFace = RestsOnFace(currentItem, liesOnAnyFace, normal);
+            Vector3 up = restsOnFace ? normal : AttachmentSpace.UpInWorld(currentItem);
             Quaternion frame = GetFacingFrame(currentItem.held.transform, up);
             if (!isPlacing)
                 EnterSurface(frame);
 
             surfaceFrame = frame;
-            restsAtCourse = CompassAlignment.TryGetLockedCourse(currentItem, up, out Quaternion course);
+            bool restsAtCourse = CompassAlignment.TryGetLockedCourse(currentItem, up, out Quaternion course);
             Quaternion rotation = restsAtCourse ? course : frame * rotationOnSurface;
             if (!currentShape.TryRestAgainst(ground, point, normal, rotation, out Vector3 position))
                 return false;
@@ -435,10 +424,11 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Starts placing the current item on a surface framed by <paramref name="frame"/>: at the rotation given to
-        /// <see cref="StartPlacingAt"/> this frame, forgetting the rotation it lay at when picked up; else at the
-        /// rotation it lay at when picked up while that is remembered and the item is held as a small item; else at its
-        /// rotation on the last surface, locked to the course again when it was locked there, while that is remembered
-        /// (<see cref="RemembersRotationOnLastSurface"/>); or else at <see cref="GetStartingRotation"/>.
+        /// <see cref="StartPlacingAt"/> this frame, forgetting the rotation remembered for it; else, while it is held
+        /// as a small item, at the rotation <see cref="SurfaceRotationMemory"/> remembers for it; else at its
+        /// rotation on the last surface while that is remembered (<see cref="RemembersRotationOnLastSurface"/>); or
+        /// else at <see cref="GetStartingRotation"/>. A compass locked to the course rests at the course whatever
+        /// rotation it starts at.
         /// </summary>
         private void EnterSurface(Quaternion frame)
         {
@@ -446,17 +436,14 @@ namespace DeftHands.Runtime
             {
                 rotationOnSurface = Quaternion.Inverse(frame) * startingRotation.Value;
                 startingRotation = null;
-                pickupRotation.Forget();
+                surfaceRotation.Forget();
             }
-            else if (!ExtendedHold.IsHeldLikeBig(currentItem) && pickupRotation.TryGet(out Quaternion rotationAtPickup))
-                rotationOnSurface = Quaternion.Inverse(frame)
-                    * AttachmentSpace.ToVisibleWorld(currentItem, rotationAtPickup);
+            else if (!ExtendedHold.IsHeldLikeBig(currentItem)
+                && surfaceRotation.TryGet(currentItem, out Quaternion rememberedRotation))
+                rotationOnSurface = rememberedRotation;
             else if (!RemembersRotationOnLastSurface())
                 rotationOnSurface = GetStartingRotation(frame);
-            else if (remembersCourse)
-                CompassAlignment.TryLockToCourse(currentItem);
 
-            remembersCourse = false;
             isRotationChanged = false;
             isPlacing = true;
         }
@@ -473,8 +460,9 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Stops placing the current item. An item held like a big item gets the rotation the player gave it on the
-        /// surface in the hand; any other is remembered with its rotation on the surface, and with its course lock when
-        /// it rested at the course. An item that rested at the course forgets the rotation it lay at when picked up.
+        /// surface in the hand; any other is remembered with its rotation on the surface, the one the player gave it
+        /// whether or not it rested at the course, and while Keep Placement Rotation is on that rotation becomes the
+        /// rotation the item keeps when let go (<see cref="SurfaceRotationMemory.NoteLeftSurface"/>).
         /// </summary>
         private void LeaveSurface()
         {
@@ -482,12 +470,6 @@ namespace DeftHands.Runtime
             startingRotation = null;
             if (!isPlacing)
                 return;
-
-            if (restsAtCourse)
-            {
-                rotationOnSurface = Quaternion.Inverse(surfaceFrame) * shownPose.rotation;
-                pickupRotation.Forget();
-            }
 
             QuadrantInspection.Restore(currentItem);
             isPlacing = false;
@@ -499,8 +481,8 @@ namespace DeftHands.Runtime
             }
 
             remembersRotation = true;
-            remembersCourse = restsAtCourse;
             leftSurfaceTime = Time.time;
+            surfaceRotation.NoteLeftSurface(currentItem, currentShape, rotationOnSurface);
         }
 
         /// <summary>
@@ -537,10 +519,20 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
+        /// Returns whether <paramref name="item"/> rests on a face along a surface whose normal is
+        /// <paramref name="normal"/>, rather than level: it <paramref name="liesOnAnyFace"/>, or the surface lies
+        /// within <see cref="MaxSurfaceTilt"/> of the level of its deck or the horizon.
+        /// </summary>
+        public static bool RestsOnFace(ShipItem item, bool liesOnAnyFace, Vector3 normal)
+        {
+            return liesOnAnyFace || Vector3.Angle(normal, AttachmentSpace.UpInWorld(item)) <= MaxSurfaceTilt;
+        }
+
+        /// <summary>
         /// Returns the rotation whose up is <paramref name="up"/> and whose forward is the heading of
         /// <paramref name="holder"/> across the plane facing it.
         /// </summary>
-        private static Quaternion GetFacingFrame(Transform holder, Vector3 up)
+        public static Quaternion GetFacingFrame(Transform holder, Vector3 up)
         {
             Vector3 right = Vector3.ProjectOnPlane(holder.right, up);
             return right.sqrMagnitude < VectorUtils.MinDirectionSqrMagnitude

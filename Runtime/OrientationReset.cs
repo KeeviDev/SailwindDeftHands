@@ -47,8 +47,9 @@ namespace DeftHands.Runtime
         /// item placed on a surface for items turns back to its resting rotation there, facing the player's heading,
         /// and stays held the way it was; in the hand, a big item stands upright in <see cref="RotationFrame"/>,
         /// facing the player's heading, and a small item stops being held like a big item and goes back into the usual
-        /// hold, at the tilt it rests at there (<see cref="PickupableItemUtils.GetRestingHeldRotationOffset"/>). Any
-        /// roll, tilt or depth it was given for hanging goes back to upright, flat and none.
+        /// hold, at the tilt it rests at there (<see cref="PickupableItemUtils.GetRestingHeldRotationOffset"/>), while
+        /// the rotation remembered for the next surface stays. Any roll, tilt or depth it was given for hanging goes
+        /// back to upright, flat and none.
         /// </summary>
         public void Start(PickupableItem heldItem)
         {
@@ -144,7 +145,6 @@ namespace DeftHands.Runtime
             bool isSmallHeldLikeBig = !item.big && ExtendedHold.IsHeldLikeBig(item);
             float tiltBefore = item.heldRotationOffset;
             ExtendedHold.GetInstance().ReturnToHand(item);
-            FurniturePlacement.GetInstance().ForgetRotation();
             ResetRoll();
             ResetWallAdjustment();
             if (item.big)

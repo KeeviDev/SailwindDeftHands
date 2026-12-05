@@ -151,7 +151,7 @@
     <Compile Include="Runtime\ToolHandPose.cs" />
     <Compile Include="Runtime\ToolPreviewClearance.cs" />
     <Compile Include="Runtime\PickupSurface.cs" />
-    <Compile Include="Runtime\PickupRotationMemory.cs" />
+    <Compile Include="Runtime\SurfaceRotationMemory.cs" />
     <Compile Include="Runtime\QuadrantInspection.cs" />
     <Compile Include="Runtime\AttachmentSpace.cs" />
     <Compile Include="Runtime\GoPointerFields.cs" />

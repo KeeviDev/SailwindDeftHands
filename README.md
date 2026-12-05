@@ -2,33 +2,66 @@
 
 # Deft Hands
 
-Stop wrestling with the scroll wheel to turn that crate the right way up. **Deft Hands** lets you rotate whatever you're holding by simply moving the mouse, like you'd turn it in your actual hands.
+## Features
 
-https://github.com/user-attachments/assets/606b6498-2157-4809-b052-3694c6b663d3
+- **Mouse rotation:** turn the item in your hand any way you want by moving the mouse
+- **Predictable rotation:** items turn, roll and tilt around level axes, following the deck on a boat
+- **Push and pull:** scroll to move the held item closer or farther
+  - Compasses, including the sun compass, can be pulled right up to your face, so it is easier to determine local noon
+- **Extended small items rotation:** turn, push or pull a small item to switch it to the extended state, where it gets full freedom of movement, like big items
+- **Reworked item placement on furniture:** a more precise way to place items on tables, shelves and other furniture, with full rotation
+- **Improved wall attachment system:** the held item moves aside to clear the view, with the ability to set the rotation and depth of the item you hang
+- **Compass course alignment:** turn a compass lying on deck to the boat's course, or keep the one in your hand on course while you carry it or put it on a table
+- **Weight simulation:** heavier items take a moment to get going and drift to a stop when you turn them
 
-## What you get
+The game's own scroll rotation stays available and can be turned off in the settings.
 
-- **Rotate with the mouse.** Hold **Left Alt** and move the mouse — the item turns whichever way you move it. Click the **mouse wheel** to set it straight again.
-- **Big items, full freedom.** Crates, barrels and friends spin on any axis. Hold **right mouse button** while rotating to swap left/right movement between rolling and turning. Turning keeps them level, on deck too, and they can keep facing the same way while you look around.
-- **Small items too.** Turn, push or pull a small item and you hold it like a big one — free to turn any way and move closer or farther. Leave it be for a few seconds, use it or click the **mouse wheel**, and it settles back into your hand. To hold it like this right away, keep **Left Alt** pressed while you pick it up.
-- **Neat placement.** Putting items on tables, shelves and crates is reworked and more precise, and you can turn them any way with **Left Alt** and the mouse before you set them down.
-- **Things feel heavy.** A bundle of logs takes a moment to get going and drifts to a stop; a light tobacco crate just spins. Prefer it subtle? Pick the **Light** preset, or switch it off for crisp 1:1 control.
-- **Hang things your way.** Hooks, maps, shelves and other wall-attachable items hang where you look, on walls, ceilings and floors. While you aim, the item steps aside so you can see the spot, and an arrow by the preview shows which way its top faces. Hold **Left Alt** and move the mouse to roll it, add the **right mouse button** to tilt it any way, or scroll with **Left Alt** to sink it in or pull it out. Pick it up and hang it again, and it goes back just as it was — for things hung before you loaded, hold **Left Alt** as you take them down.
-- **Compass on course.** On a boat, **right-click** a compass lying on deck and it turns to read your course. When you hold one, **right-click** to keep it on the boat's course while you carry it or place it on a table.
-- **Scroll to push and pull.** The scroll wheel smoothly moves your held item closer or farther. You can also set it to push and pull with **Left Alt** + scroll instead, in case you want to leave plain scroll for the game's own rotation.
-- **Old-school still works.** The game's original scroll rotation stays available — or turn it off if mouse rotation is all you need.
+Highly recommended to use together with **[Keevi Fixes](https://github.com/KeeviDev/SailwindKeeviFixes)** for a better experience.
 
-https://github.com/user-attachments/assets/24d5d3af-5c76-4b30-b9fd-e4f86cddca80
+## How to use
 
-## HooksHangMore
+| Key | Action | What it does |
+|---|---|---|
+| `Left Alt` + mouse | Mouse rotation | Rotate the item you hold, including while you place it on furniture or hang it on a wall |
+| `Left Alt` + `RMB` + mouse | Mouse rotation on another axis | Rotate the item on the secondary axis, following the mod's configuration |
+| `Scroll` | Held item distance | Push the held item farther or pull it closer |
+| `Left Alt` + `Scroll` | Wall attachment depth | While you hang an item, hang it deeper in or farther out |
+| `MMB` | Reset | Reset the orientation and state of the held item |
+| `Left Alt` + `LMB` / `F` | Pick up in place | Pick up an item keeping its rotation, and its depth if it hangs on a wall |
+| `RMB` / `R` on a compass | Course alignment | Lock the compass in your hand to the boat's course, or align a compass lying on deck |
 
-Got **HooksHangMore**? Its hooks turn all the way round, tilt and sink in like anything else you hang — and its own scroll turn still works too.
+*LMB — left mouse button, RMB — right mouse button, MMB — middle mouse button (press the scroll wheel)*
 
-https://github.com/user-attachments/assets/a25d296d-15f6-44d5-8fb3-f6dc2bb4f8cb
+You can change every key in the settings, set key combinations instead of single keys, and swap the turn and roll axes.
+
+## Showcase
+
+### Mouse rotation
+
+https://github.com/user-attachments/assets/230cfe7f-ffb9-4aeb-b593-3914dd35fb2f
+
+### Extended small items rotation
+
+https://github.com/user-attachments/assets/d079b92c-6274-4492-a347-4edad4d26590
+
+### Reworked item placement on furniture
+
+https://github.com/user-attachments/assets/73cb908d-fbd4-43c5-a23d-714683047910
+
+### Improved wall attachment system
+
+https://github.com/user-attachments/assets/135d021e-1fe7-450a-8641-7b768203f642
+
+### Compass course alignment
+
+https://github.com/user-attachments/assets/4a704c85-ac99-4b65-8965-8bd6be769b8a
 
 ## Installation
 
-**With a mod manager:** grab Deft Hands from Thunderstore with r2modman or Thunderstore Mod Manager — BepInEx comes along automatically.
+**With a mod manager** (BepInEx comes along automatically):
+
+- r2modman or Thunderstore Mod Manager: grab Deft Hands from Thunderstore.
+- [Sailwind Mod Synchronizer](https://github.com/foxyv/SailwindModSynchronizer): add Deft Hands to a mod pack from the catalog and launch the game with that pack.
 
 **By hand:**
 
@@ -36,54 +69,56 @@ https://github.com/user-attachments/assets/a25d296d-15f6-44d5-8fb3-f6dc2bb4f8cb
 2. Extract the release zip into `Sailwind/BepInEx/plugins`.
 3. Set sail.
 
-Also plays nicely with **NANDTweaks** — its rotate and push/pull keys keep working as usual.
-
 ## Settings
 
 Tweak everything in `BepInEx/config/com.keevi.defthands.cfg`, or in-game with [Configuration Manager](https://github.com/BepInEx/BepInEx.ConfigurationManager).
 
-| Setting | Default | What it does |
-|---|---|---|
-| **Held Item Features** | | |
-| Mouse rotation control | On | Rotate the item in your hand by moving the mouse. |
-| Push/pull control | Scroll | Scroll moves the held item closer or farther; Scroll With Modifier Key Only does it only with the modifier key, and so does Scroll while mouse rotation is off and legacy rotation is on. |
-| Legacy rotation control | On | Keeps the game's own scroll rotation alongside mouse rotation in your hand and on furniture. |
-| **Small Item Features** | | |
-| Extended small items rotation | On | Turn, push or pull a small item and you hold it like a big item. Needs mouse rotation, and turns it on with it. |
-| Compass course alignment | On | Right-click a compass to align it with the boat's course. |
-| Neat item placement | On | Reworked, more precise placing of items on furniture, with extended rotation. |
-| **Wall Attachment Features** | | |
-| Easy wall hanging | On | Items hang where you look, and the held item steps aside so you can see the spot. |
-| Wall attachment rotation | On | Roll hooks, shelves and other wall-attachable items to hang them at an angle. |
-| Wall attachment tilt | On | Hold the modifier and axis swap keys to tilt items you hang any way. Needs Easy wall hanging. |
-| Wall attachment depth | On | Scroll with the modifier key to hang items deeper in or farther out. |
-| Wall attachment top arrow | On | An arrow by the preview shows which way the top of the item you hang faces. |
-| **Held Item Configuration** | | |
-| Horizontal stabilization | On | Big items keep facing the same way, in the world or on deck, when you look up or down. |
-| Heading stabilization | Off | Big items keep facing the same way, in the world or on deck, when you turn around. |
-| **Small Item Configuration** | | |
-| Keep extended state | Off | A small item in the extended state no longer goes back into your hand after a while without rotation. Needs Extended small items rotation. |
-| Keep placement rotation | Off | Items rotated on furniture no longer reset their orientation after a while when you look away, and keep it when you drop them or put them away. Needs Neat item placement. |
-| Placement reach | 1.8 | Distance in meters from you to furniture to place an item on it (1.2–1.8). Needs Neat item placement. |
-| **Wall Attachment Configuration** | | |
-| Wall attachment reach | 1.1 | Distance in meters from the held item to a wall to hang the item on it (0.3–1.8); move the item farther from you to reach farther. Needs Easy wall hanging. |
-| **Item Rotation Configuration** | | |
-| Rotation sensitivity | 2 | How fast items turn (0.5–10). |
-| Switch turn/roll axes | Off | Left/right turns big items around the vertical axis instead of rolling them. |
-| Lock tilt | On axis swap | Up/down movement doesn't tilt big items while you hold the modifier key alone (Without axis swap) or with the axis swap key (On axis swap). |
-| Keep turning level | On | Big items turn around the vertical (the deck's on a boat), so they stay level. |
-| Keep rolling level | On | Big items roll around a level axis, even when you look up or down. |
-| Keep tilting level | On | On a boat, big items tilt around an axis level with the deck. |
-| **Keys** | | |
-| Rotation modifier key | Left Alt | Hold it to rotate. |
-| Axis swap key | Right mouse button | Hold while rotating to flip the rotation axis. |
-| Reset orientation key | Middle mouse button | Resets the held item's orientation. |
-| Reset orientation with modifier key | Off | The reset key works only while you hold the modifier key. |
-| **Axis Inversion** | | |
-| Invert vertical | Off | Reverses which way up/down movement tilts the item. |
-| Invert roll | Off | Reverses left/right rolling of big and wall-attachable items. |
-| Invert turn | Off | Reverses left/right turning of big items, with Switch turn/roll axes or the axis swap key. |
-| Invert hanging turn | Off | Reverses left/right turning of items you tilt while hanging them. |
-| **Weight Simulation** | | |
-| Rotation inertia | On | Heavy items take a moment to spin up and drift to a stop. |
-| Weight preset | Standard | How heavy things feel: Standard or the subtler Light. |
+| Section | Setting | Default | What it does |
+|---|---|---|---|
+| Held Item Features | Legacy rotation control | On | Keeps the game's own scroll rotation alongside mouse rotation. Turn it off to disable the game's rotation completely and leave only mouse rotation. |
+| Held Item Features | Mouse rotation control | On | Rotate the item in your hand by moving the mouse while the modifier key is held. |
+| Held Item Features | Push/pull control ¹ | Scroll | Scroll moves the held item closer or farther, or only together with the modifier key (Scroll With Modifier Key Only). |
+| Small Item Features | Compass course alignment | On | Press RMB on a compass you hold to keep it on the boat's course, or on one lying on deck to turn it to the course. |
+| Small Item Features | Extended small items rotation ² | On | Turn, push or pull a small item and it gets full freedom of movement, like big items. |
+| Small Item Features | Neat item placement | On | Reworked, more precise placing of items on furniture, with full rotation. |
+| Wall Attachment Features | Easy wall hanging | On | Items hang exactly at the point where you look, and the item in your hand moves aside so you can see the spot. |
+| Wall Attachment Features | Wall attachment depth | On | Scroll with the modifier key to hang items deeper in or farther out. |
+| Wall Attachment Features | Wall attachment rotation | On | Roll the items you hang to hang them at an angle. |
+| Wall Attachment Features | Wall attachment tilt ³ | On | Hold the modifier and axis swap keys to tilt the items you hang any way. |
+| Wall Attachment Features | Wall attachment top arrow | On | An arrow by the preview shows which way the top of the item you hang faces. |
+| Held Item Configuration | Heading stabilization | Off | Items you carry keep facing the same way, in the world or on deck, when you turn around. |
+| Held Item Configuration | Horizontal stabilization | On | Items you carry keep facing the same way, in the world or on deck, when you look up or down. |
+| Small Item Configuration | Keep extended state ⁴ | Off | Small items no longer go back into your hand after a few seconds without rotation. |
+| Small Item Configuration | Keep placement rotation ⁵ | Off | Items turned on furniture keep their rotation when you look away, drop them or put them away. |
+| Small Item Configuration | Placement reach ⁵ | 1.8 | How far from you furniture can be to place an item on it, in meters (1.2–1.8). |
+| Wall Attachment Configuration | Wall attachment reach ³ | 1.1 | How far from the held item a wall can be to hang the item on it, in meters (0.3–1.8). Move the item farther from you to reach farther. The game's default is 1.3. |
+| Item Rotation Configuration | Keep rolling level | On | Items roll around a level axis, following the deck on a boat, so rolling doesn't depend on where you look. |
+| Item Rotation Configuration | Keep tilting level | On | On a boat, items tilt around an axis level with the deck instead of with the horizon. |
+| Item Rotation Configuration | Keep turning level | On | Items turn around the vertical, or the deck's vertical on a boat, so turning doesn't depend on where you look. |
+| Item Rotation Configuration | Lock tilt | On Axis Swap | Up/down movement doesn't tilt items while you also hold the axis swap key (On Axis Swap) or only the modifier key (Without Axis Swap). |
+| Item Rotation Configuration | Rotation sensitivity | 2 | How fast items turn with mouse rotation (0.5–10). |
+| Item Rotation Configuration | Switch turn/roll axes | Off | Left/right movement turns items around the vertical instead of rolling them, and rolls them while you hold the axis swap key. |
+| Keys | Axis swap key | RMB | Hold it with the modifier key to switch left/right movement between rolling and turning, or to tilt an item you hang on a wall. |
+| Keys | Reset orientation key | MMB | Sets the held item straight again, also on furniture or a wall; a small item returns to its vanilla state in your hand. |
+| Keys | Reset orientation with modifier key | Off | The reset key works only together with the modifier key. |
+| Keys | Rotation modifier key | Left Alt | Hold it and move the mouse to rotate items; it is also used in the mod's other key combinations. |
+| Axis Inversion | Invert hanging turn | Off | Reverses left/right turning of the items you tilt while hanging them. |
+| Axis Inversion | Invert roll | Off | Reverses left/right rolling of items. |
+| Axis Inversion | Invert turn | Off | Reverses left/right turning of the held item around the vertical. |
+| Axis Inversion | Invert vertical | Off | Reverses which way up/down movement tilts items. |
+| Weight Simulation | Rotation inertia | On | Heavy items take a moment to get going and drift to a stop. |
+| Weight Simulation | Weight preset | Standard | How strongly items feel weighted while rotating. Standard is the full effect; Light is a much subtler version. |
+
+¹ With "Mouse rotation control" off and "Legacy rotation control" on, push/pull always requires the modifier key, to leave plain scroll for the game's own rotation.
+
+² "Extended small items rotation" requires "Mouse rotation control" to be enabled, and turning it on turns mouse rotation on as well.
+
+³ "Wall attachment tilt" and "Wall attachment reach" require "Easy wall hanging" to be enabled.
+
+⁴ "Keep extended state" requires "Extended small items rotation" to be enabled.
+
+⁵ "Keep placement rotation" and "Placement reach" require "Neat item placement" to be enabled.
+
+## Reporting bugs
+
+Report bugs in the [Deft Hands post](https://discord.com/channels/898258030783791164/1553182644064227409) on the [official Sailwind Discord server](https://discord.gg/HM3TadVv3e), or [open an issue on GitHub](https://github.com/KeeviDev/SailwindDeftHands/issues). Describe the problem in detail and attach screenshots or videos that show the bug, and the logs.

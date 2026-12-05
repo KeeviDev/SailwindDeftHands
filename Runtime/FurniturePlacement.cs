@@ -15,7 +15,10 @@ namespace DeftHands.Runtime
     [DefaultExecutionOrder(10000)]
     public class FurniturePlacement : MonoBehaviour
     {
-        /// <summary>Seconds after looking away from a surface during which the item's rotation on it is kept.</summary>
+        /// <summary>
+        /// Seconds after looking away from a surface during which the item's rotation on it is kept, while Keep
+        /// Placement Rotation is off.
+        /// </summary>
         public const float MemoryTime = 2f;
 
         /// <summary>
@@ -434,8 +437,8 @@ namespace DeftHands.Runtime
         /// Starts placing the current item on a surface framed by <paramref name="frame"/>: at the rotation given to
         /// <see cref="StartPlacingAt"/> this frame, forgetting the rotation it lay at when picked up; else at the
         /// rotation it lay at when picked up while that is remembered and the item is held as a small item; else at its
-        /// rotation on the last surface, locked to the course again when it was locked there, when that was within
-        /// <see cref="MemoryTime"/> seconds; or else at <see cref="GetStartingRotation"/>.
+        /// rotation on the last surface, locked to the course again when it was locked there, while that is remembered
+        /// (<see cref="RemembersRotationOnLastSurface"/>); or else at <see cref="GetStartingRotation"/>.
         /// </summary>
         private void EnterSurface(Quaternion frame)
         {
@@ -448,7 +451,7 @@ namespace DeftHands.Runtime
             else if (!ExtendedHold.IsHeldLikeBig(currentItem) && pickupRotation.TryGet(out Quaternion rotationAtPickup))
                 rotationOnSurface = Quaternion.Inverse(frame)
                     * AttachmentSpace.ToVisibleWorld(currentItem, rotationAtPickup);
-            else if (!remembersRotation || Time.time - leftSurfaceTime > MemoryTime)
+            else if (!RemembersRotationOnLastSurface())
                 rotationOnSurface = GetStartingRotation(frame);
             else if (remembersCourse)
                 CompassAlignment.TryLockToCourse(currentItem);
@@ -456,6 +459,16 @@ namespace DeftHands.Runtime
             remembersCourse = false;
             isRotationChanged = false;
             isPlacing = true;
+        }
+
+        /// <summary>
+        /// Returns whether the item's rotation on the last surface is remembered: it left that surface in the usual
+        /// hold, and within <see cref="MemoryTime"/> seconds or while Keep Placement Rotation is on.
+        /// </summary>
+        private bool RemembersRotationOnLastSurface()
+        {
+            return remembersRotation
+                && (ModConfig.KeepPlacementRotation.Value || Time.time - leftSurfaceTime <= MemoryTime);
         }
 
         /// <summary>

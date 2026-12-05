@@ -6,6 +6,7 @@
   - A small item goes back into your hand after a few seconds without rotation; "Keep extended state" turns off this automatic return
 - **Reworked item placement on furniture:** a more precise way to place items on tables, shelves and other furniture, with extended rotation ("Neat item placement")
   - The ability to change the distance for placement mode activation ("Placement reach")
+  - An item resets its orientation a few seconds after you look away from the furniture surface; "Keep placement rotation" turns off this automatic reset
 - **Compass course alignment:** right-click a compass lying on deck to turn it to the boat's course, or right-click a compass you hold to keep it on the boat's course ("Compass course alignment")
 - **Easy wall hanging:** the item in your hand moves to the lower right of your view so it no longer covers the spot, and items hang exactly at the point where you look ("Easy wall hanging")
   - The ability to change the distance for wall attachment mode activation ("Wall attachment reach")

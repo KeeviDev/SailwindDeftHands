@@ -26,6 +26,7 @@ namespace DeftHands.Configuration
         public static ConfigEntry<bool> KeepExtendedState { get; private set; }
         public static ConfigEntry<bool> NeatItemPlacement { get; private set; }
         public static ConfigEntry<float> PlacementReach { get; private set; }
+        public static ConfigEntry<bool> KeepPlacementRotation { get; private set; }
         public static ConfigEntry<bool> CompassCourseAlignment { get; private set; }
         public static ConfigEntry<bool> EasyWallHanging { get; private set; }
         public static ConfigEntry<bool> WallAttachmentRotationEnabled { get; private set; }
@@ -219,6 +220,14 @@ namespace DeftHands.Configuration
                 new ConfigDescription(
                     "A small item in the extended state no longer goes back into your hand after a while without " +
                     "rotation. Needs \"Extended small items rotation\" turned on."));
+
+            KeepPlacementRotation = config.Bind(
+                SmallItemConfigurationSection,
+                "Keep placement rotation",
+                false,
+                new ConfigDescription(
+                    "Items rotated on furniture no longer reset their orientation after a while when you look away " +
+                    "from the furniture surface. Needs \"Neat item placement\" turned on."));
 
             PlacementReach = config.Bind(
                 SmallItemConfigurationSection,

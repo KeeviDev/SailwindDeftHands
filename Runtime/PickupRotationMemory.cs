@@ -1,10 +1,11 @@
+using DeftHands.Configuration;
 using UnityEngine;
 
 namespace DeftHands.Runtime
 {
     /// <summary>
     /// Remembers the rotation an item lay at on a table or other surface for items when it was picked up, so that the
-    /// surfaces it is aimed at next can start it there.
+    /// surfaces it is aimed at next can start it there; while Keep Placement Rotation is on, without a time limit.
     /// </summary>
     internal sealed class PickupRotationMemory
     {
@@ -15,15 +16,23 @@ namespace DeftHands.Runtime
         private const float NonFlatItemMemoryTime = 20f;
 
         /// <summary>The items <see cref="FurniturePlacement"/> put down.</summary>
-        private readonly PutDownMemory placedItems = new PutDownMemory();
+        private readonly PutDownMemory placedItems = new PutDownMemory(() => ModConfig.KeepPlacementRotation.Value);
 
         /// <summary>
         /// The rotation the held item lay at when it was picked up, in the space its physics twin moves in.
         /// </summary>
         private Quaternion rotationAtPickup = Quaternion.identity;
 
-        /// <summary>The time until which <see cref="rotationAtPickup"/> is remembered.</summary>
-        private float rememberedUntil = float.NegativeInfinity;
+        private bool isRemembered;
+
+        /// <summary>The time <see cref="rotationAtPickup"/> was taken, by Time.time.</summary>
+        private float pickupTime;
+
+        /// <summary>
+        /// Seconds after <see cref="pickupTime"/> during which <see cref="rotationAtPickup"/> is remembered while Keep
+        /// Placement Rotation is off.
+        /// </summary>
+        private float memoryTime;
 
         /// <summary>
         /// Whether a rotation or a reset in the hand leaves <see cref="rotationAtPickup"/> remembered.
@@ -44,7 +53,8 @@ namespace DeftHands.Runtime
         /// up, lay at on a table or other surface for items, when it was put down there within
         /// <see cref="PutDownMemory.ResumeTime"/> seconds or picked up with the rotation modifier key: for
         /// <see cref="FurniturePlacement.MemoryTime"/> seconds, or for <see cref="NonFlatItemMemoryTime"/> seconds and
-        /// through rotations and resets in the hand when the item isn't flat. Must be called before its physics twin
+        /// through rotations and resets in the hand when the item isn't flat. While Keep Placement Rotation is on, both
+        /// the put-down and the rotation are remembered without a time limit. Must be called before its physics twin
         /// leaves where it lay.
         /// </summary>
         /// <param name="wasHung">Whether the item was taken off where it was hung, which leaves nothing
@@ -65,8 +75,9 @@ namespace DeftHands.Runtime
 
             rotationAtPickup = body.transform.rotation;
             keepsThroughHandRotation = !shape.IsFlat;
-            float memoryTime = keepsThroughHandRotation ? NonFlatItemMemoryTime : FurniturePlacement.MemoryTime;
-            rememberedUntil = Time.time + memoryTime;
+            memoryTime = keepsThroughHandRotation ? NonFlatItemMemoryTime : FurniturePlacement.MemoryTime;
+            pickupTime = Time.time;
+            isRemembered = true;
         }
 
         /// <summary>
@@ -76,7 +87,8 @@ namespace DeftHands.Runtime
         public bool TryGet(out Quaternion rotation)
         {
             rotation = rotationAtPickup;
-            return Time.time <= rememberedUntil;
+            return isRemembered
+                && (ModConfig.KeepPlacementRotation.Value || Time.time - pickupTime <= memoryTime);
         }
 
         /// <summary>
@@ -84,7 +96,7 @@ namespace DeftHands.Runtime
         /// </summary>
         public void Forget()
         {
-            rememberedUntil = float.NegativeInfinity;
+            isRemembered = false;
             keepsThroughHandRotation = false;
         }
 

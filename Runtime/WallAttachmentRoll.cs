@@ -288,12 +288,30 @@ namespace DeftHands.Runtime
             if (currentItem == null || item != currentItem)
                 return;
 
-            bool rollsInHand = IsActive && !currentItem.big;
-            float roll = rollsInHand ? InputToRoll(rollInput) : 0f;
+            float roll = GetRollInHand();
             if (roll != heldItemRoll)
                 item.transform.rotation *= Quaternion.AngleAxis(roll - heldItemRoll, Vector3.forward);
 
             heldItemRoll = roll;
+        }
+
+        /// <summary>
+        /// Counts <paramref name="item"/>, just let go and put in its final pose by other code, as already carrying its
+        /// roll, so the roll is not added to it again when it stops being tracked.
+        /// </summary>
+        public static void NoteFinalPose(PickupableItem item)
+        {
+            if (currentItem != null && item == currentItem)
+                heldItemRoll = GetRollInHand();
+        }
+
+        /// <summary>
+        /// Returns the roll the tracked item carries in the hand: its attachment roll for a small item that takes roll
+        /// input, none otherwise.
+        /// </summary>
+        private static float GetRollInHand()
+        {
+            return IsActive && !currentItem.big ? InputToRoll(rollInput) : 0f;
         }
 
         /// <summary>

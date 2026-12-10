@@ -297,6 +297,7 @@ namespace DeftHands.Runtime
                 AttachmentSpace.ToVisibleWorld(item, placedPose.position),
                 AttachmentSpace.ToVisibleWorld(item, placedPose.rotation));
             body.transform.SetPositionAndRotation(placedPose.position, placedPose.rotation);
+            WallAttachmentRoll.NoteFinalPose(item);
             surfaceRotation.NotePlaced(item, item == currentItem ? currentShape : null, surfaceFrame);
 
             Rigidbody rigidbody = body.GetBody();

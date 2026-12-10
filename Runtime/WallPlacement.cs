@@ -58,5 +58,21 @@ namespace DeftHands.Runtime
         {
             return TurnsItemsOnWall && IsBeingHung(item);
         }
+
+        /// <summary>
+        /// Shows <paramref name="item"/>, just let go and hanging on a surface, where its physics twin hangs, so it is
+        /// not drawn in the hand for the frame it is let go in.
+        /// </summary>
+        public static void ShowWhereHung(ShipItem item)
+        {
+            ItemRigidbody body = item.wallAttachment ? item.GetItemRigidbody() : null;
+            if (body == null || !HungItemPose.IsHanging(body))
+                return;
+
+            item.transform.SetPositionAndRotation(
+                AttachmentSpace.ToVisibleWorld(item, body.transform.position),
+                AttachmentSpace.ToVisibleWorld(item, body.transform.rotation));
+            WallAttachmentRoll.NoteFinalPose(item);
+        }
     }
 }

@@ -5,7 +5,7 @@ schemaVersion = "0.0.1"
 namespace = "Keevi"
 name = "DeftHands"
 versionNumber = "1.2.1"
-description = "QoL mod that gives you intuitive mouse-drag item rotation for Sailwind, with weighty inertia and smooth scroll push/pull."
+description = "QoL mod that gives you intuitive, smooth item rotation and a better item placement experience."
 websiteUrl = "https://github.com/KeeviDev/SailwindDeftHands"
 containsNsfwContent = false
 
@@ -14,7 +14,7 @@ BepInEx-BepInExPack = "5.4.2305"
 
 [build]
 icon = "../attachments/icon.png"
-readme = "../README.md"
+readme = "../bin/Thunderstore/README.md"
 outdir = "../bin/Publish"
 
 [[build.copy]]

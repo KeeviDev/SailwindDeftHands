@@ -6,7 +6,9 @@ Builds, packages and optionally publishes a Deft Hands release.
 Without -Publish: sets the version in Plugin.cs, AssemblyInfo.cs and thunderstore.toml,
 asking which part to bump when -Version is omitted, then builds the mod and packages the
 GitHub and Thunderstore zips into bin/Publish. CHANGELOG.md must already have a section
-for the version.
+for the version. The Thunderstore package gets README.md with the Keevi Fixes link pointing to
+its Thunderstore page instead of GitHub, and each showcase video replaced by its animated WebP,
+since Thunderstore shows no videos; that copy exists only while the package is built.
 
 With -Publish: builds and packages the current version, then creates the GitHub release
 and uploads the package to Thunderstore, skipping whichever of the two already has this
@@ -45,6 +47,8 @@ $TomlFile = Join-Path $Root 'Thunderstore\thunderstore.toml'
 $ChangelogFile = Join-Path $Root 'CHANGELOG.md'
 $ProjectFile = Join-Path $Root 'DeftHands.csproj'
 $BuiltDll = Join-Path $Root 'bin\Release\DeftHands.dll'
+$ReadmeFile = Join-Path $Root 'README.md'
+$ThunderstoreReadmeFile = Join-Path $Root 'bin\Thunderstore\README.md'
 $PublishDir = Join-Path $Root 'bin\Publish'
 $TokenFile = Join-Path $Root 'bin\thunderstore.token'
 
@@ -52,6 +56,19 @@ $GitHubRepo = 'KeeviDev/SailwindDeftHands'
 $GitHubAccount = 'KeeviDev'
 $ReleaseBranch = 'master'
 $ThunderstorePackage = 'Keevi-DeftHands'
+
+$ThunderstoreLinks = [ordered]@{
+    'https://github.com/KeeviDev/SailwindKeeviFixes' = 'https://thunderstore.io/c/sailwind/p/Keevi/KeeviFixes/'
+}
+
+$Attachments = 'https://github.com/user-attachments/assets/'
+$ThunderstoreVideos = [ordered]@{
+    "${Attachments}230cfe7f-ffb9-4aeb-b593-3914dd35fb2f" = @("${Attachments}8ea7e845-978b-4829-8a11-406739f5552c", 'Mouse rotation')
+    "${Attachments}d079b92c-6274-4492-a347-4edad4d26590" = @("${Attachments}bf355433-ad6c-4086-b574-567ce2ac9ffa", 'Extended small items rotation')
+    "${Attachments}73cb908d-fbd4-43c5-a23d-714683047910" = @("${Attachments}87be4d2c-c3a5-4044-bddd-47c39ab6c396", 'Reworked item placement on furniture')
+    "${Attachments}135d021e-1fe7-450a-8641-7b768203f642" = @("${Attachments}35f0a8c0-76ff-4e9d-bef0-3af15d39c006", 'Improved wall attachment system')
+    "${Attachments}4a704c85-ac99-4b65-8965-8bd6be769b8a" = @("${Attachments}6454fc6e-a93a-45ba-af1e-3f6587d02aa3", 'Compass course alignment')
+}
 
 $VersionPatterns = [ordered]@{
     $PluginFile       = '(PLUGIN_VERSION\s*=\s*")(\d+\.\d+\.\d+)(")'
@@ -224,6 +241,37 @@ function Get-Tcli {
 
 <#
 .SYNOPSIS
+Writes the readme the Thunderstore package is built from: README.md with each GitHub link in
+$ThunderstoreLinks replaced by its Thunderstore page, and each video in $ThunderstoreVideos,
+a link on a line of its own, replaced by its animated image. Links deeper into a repository,
+such as its releases, are left as they are. Throws when a video line has no image, since
+Thunderstore would show it as a bare link. New-Packages deletes the file once the package is
+built.
+#>
+function New-ThunderstoreReadme {
+    $text = [IO.File]::ReadAllText($ReadmeFile)
+    foreach ($gitHubUrl in $ThunderstoreLinks.Keys) {
+        $pattern = [regex]::Escape($gitHubUrl) + '/?(?![\w./-])'
+        $text = [regex]::Replace($text, $pattern, $ThunderstoreLinks[$gitHubUrl])
+    }
+
+    foreach ($videoUrl in $ThunderstoreVideos.Keys) {
+        $imageUrl, $title = $ThunderstoreVideos[$videoUrl]
+        $pattern = '(?m)^[ \t]*' + [regex]::Escape($videoUrl) + '[ \t]*(?=\r?$)'
+        $text = [regex]::Replace($text, $pattern, "![$title]($imageUrl)")
+    }
+
+    $videoLine = [regex]::Match($text, '(?m)^[ \t]*' + [regex]::Escape($Attachments) + '\S+[ \t]*\r?$')
+    if ($videoLine.Success) {
+        throw "README.md has a video with no Thunderstore image: $($videoLine.Value.Trim()). Add it to `$ThunderstoreVideos."
+    }
+
+    New-Item -ItemType Directory -Force (Split-Path -Parent $ThunderstoreReadmeFile) | Out-Null
+    [IO.File]::WriteAllText($ThunderstoreReadmeFile, $text, (New-Object Text.UTF8Encoding($false)))
+}
+
+<#
+.SYNOPSIS
 Packages the built mod into the GitHub and Thunderstore zips.
 .OUTPUTS
 A hashtable with the GitHub and Thunderstore zip paths.
@@ -246,7 +294,13 @@ function New-Packages {
 
     $thunderstoreZip = Join-Path $PublishDir "$ThunderstorePackage-$ForVersion.zip"
     Remove-Item $thunderstoreZip -ErrorAction SilentlyContinue
-    Invoke-Checked (Get-Tcli) @('build', '--config-path', $TomlFile, '--package-version', $ForVersion)
+    New-ThunderstoreReadme
+    try {
+        Invoke-Checked (Get-Tcli) @('build', '--config-path', $TomlFile, '--package-version', $ForVersion)
+    }
+    finally {
+        Remove-Item (Split-Path -Parent $ThunderstoreReadmeFile) -Recurse -Force -ErrorAction SilentlyContinue
+    }
 
     return @{ GitHub = $gitHubZip; Thunderstore = $thunderstoreZip }
 }

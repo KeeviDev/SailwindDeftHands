@@ -1,3 +1,4 @@
+using DeftHands.Api;
 using DeftHands.Configuration;
 using UnityEngine;
 
@@ -32,7 +33,8 @@ namespace DeftHands.Runtime
         {
             PickupableItem heldItem = holder.GetHeldItem();
             if (GoPointerFields.BigItemLocalRot == null || !IsEnabled() || heldItem == null
-                || !ExtendedHold.IsHeldLikeBig(heldItem))
+                || !ExtendedHold.IsHeldLikeBig(heldItem)
+                || !ItemRuleBook.Allows(heldItem, rules => rules.Stabilization))
             {
                 facingItem = null;
                 return;
@@ -46,7 +48,8 @@ namespace DeftHands.Runtime
             GoPointerFields.BigItemLocalRot(holder) = lastWrittenRotationInHand;
         }
 
-        private static bool IsEnabled()
+        /// <summary>Returns whether Horizontal Stabilization or Heading Stabilization is on.</summary>
+        public static bool IsEnabled()
         {
             return ModConfig.HorizontalStabilization.Value || ModConfig.HeadingStabilization.Value;
         }

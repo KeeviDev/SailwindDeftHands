@@ -1,4 +1,5 @@
 using BepInEx.Configuration;
+using DeftHands.Api;
 using UnityEngine;
 
 namespace DeftHands.Configuration
@@ -38,25 +39,37 @@ namespace DeftHands.Configuration
         }
 
         /// <summary>
-        /// Returns whether horizontal movement currently turns big items around the camera's up axis
-        /// instead of rolling them: Switch Turn/Roll Axes, flipped while the axis swap key is
-        /// held.
+        /// Returns whether the axis swap key is held and switches axes for <paramref name="item"/>, as its rules
+        /// allow.
         /// </summary>
-        public static bool TurnsInsteadOfRolls()
+        public static bool IsAxisSwappedFor(PickupableItem item)
         {
-            return ModConfig.SwitchTurnRollAxes.Value ^ IsAxisSwapKeyHeld();
+            return IsAxisSwapKeyHeld() && ItemRuleBook.Allows(item, rules => rules.AxisSwap);
         }
 
         /// <summary>
-        /// Returns whether vertical movement currently leaves big items at their tilt: Lock Tilt is
-        /// On Axis Swap and the axis swap key is held, or Without Axis Swap and it isn't.
+        /// Returns whether horizontal movement currently turns <paramref name="item"/> around the up axis instead of
+        /// rolling it: Switch Turn/Roll Axes, or the side axis its rules give, flipped while
+        /// <see cref="IsAxisSwappedFor"/>.
         /// </summary>
-        public static bool IsTiltLocked()
+        public static bool TurnsInsteadOfRolls(PickupableItem item)
+        {
+            bool turns = ItemRuleBook.TryGet(item, rules => rules.SideAxis, out RotationAxis axis)
+                ? axis == RotationAxis.Turn
+                : ModConfig.SwitchTurnRollAxes.Value;
+            return turns ^ IsAxisSwappedFor(item);
+        }
+
+        /// <summary>
+        /// Returns whether vertical movement currently leaves <paramref name="item"/> at its tilt: Lock Tilt is On Axis
+        /// Swap and <see cref="IsAxisSwappedFor"/>, or Without Axis Swap and not.
+        /// </summary>
+        public static bool IsTiltLocked(PickupableItem item)
         {
             switch (ModConfig.LockTilt.Value)
             {
-                case TiltLock.WithoutAxisSwap: return !IsAxisSwapKeyHeld();
-                case TiltLock.OnAxisSwap: return IsAxisSwapKeyHeld();
+                case TiltLock.WithoutAxisSwap: return !IsAxisSwappedFor(item);
+                case TiltLock.OnAxisSwap: return IsAxisSwappedFor(item);
                 default: return false;
             }
         }

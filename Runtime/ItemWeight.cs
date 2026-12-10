@@ -1,3 +1,4 @@
+using DeftHands.Api;
 using UnityEngine;
 
 namespace DeftHands.Runtime
@@ -17,15 +18,18 @@ namespace DeftHands.Runtime
         private const float WeightCurvePower = 0.4f;
 
         /// <summary>
-        /// Returns how heavy <paramref name="item"/> feels, from 0 (weightless) to 1 (full preset strength). Items
-        /// that aren't a ShipItem are treated as weightless.
+        /// Returns how heavy <paramref name="item"/> feels, from 0 (weightless) to 1 (full preset strength): as its
+        /// rules say, or by the mass its rules give or its own. Items that aren't a ShipItem and have no such rules are
+        /// treated as weightless.
         /// </summary>
         public static float GetHeaviness(PickupableItem item)
         {
-            if (!(item is ShipItem shipItem))
-                return 0f;
+            if (ItemRuleBook.TryGet(item, rules => rules.Heaviness, out float heaviness))
+                return Mathf.Clamp01(heaviness);
 
-            float t = Mathf.InverseLerp(WeightEffectThreshold, WeightEffectCap, shipItem.mass);
+            float ownMass = item is ShipItem shipItem ? shipItem.mass : 0f;
+            float mass = ItemRuleBook.Get(item, rules => rules.Mass, ownMass);
+            float t = Mathf.InverseLerp(WeightEffectThreshold, WeightEffectCap, mass);
             return Mathf.Pow(t, WeightCurvePower);
         }
     }

@@ -122,3 +122,9 @@ Tweak everything in `BepInEx/config/com.keevi.defthands.cfg`, or in-game with [C
 ## Reporting bugs
 
 Report bugs in the [Deft Hands post](https://discord.com/channels/898258030783791164/1553182644064227409) on the [official Sailwind Discord server](https://discord.gg/HM3TadVv3e), or [open an issue on GitHub](https://github.com/KeeviDev/SailwindDeftHands/issues). Describe the problem in detail and attach screenshots or videos that show the bug, and the logs.
+
+## For mod authors
+
+Deft Hands has an API that lets other mods adapt it to their items: see [API.md](https://github.com/KeeviDev/SailwindDeftHands/blob/master/API.md).
+
+Current API version: 1

@@ -1,3 +1,4 @@
+using DeftHands.Api;
 using DeftHands.Configuration;
 using DeftHands.Utils;
 using System;
@@ -188,13 +189,17 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
-        /// Returns whether push and pull move the held <paramref name="item"/>: it is on no surface for items, neither
-        /// placed there by <see cref="FurniturePlacement.IsPlacing"/> nor shown there by the game
+        /// Returns whether push and pull move the held <paramref name="item"/>: its rules allow it and don't say it
+        /// uses the keys, and it is on no surface for items, neither placed there by
+        /// <see cref="FurniturePlacement.IsPlacing"/> nor shown there by the game
         /// (<see cref="FurniturePlacement.IsShownByGame"/>).
         /// </summary>
         public static bool CanMove(PickupableItem item)
         {
-            return item != null && !FurniturePlacement.IsPlacing(item) && !FurniturePlacement.IsShownByGame(item);
+            return item != null
+                && ItemRuleBook.AllowsInput(item, rules => rules.PushPull)
+                && !FurniturePlacement.IsPlacing(item)
+                && !FurniturePlacement.IsShownByGame(item);
         }
 
         /// <summary>
@@ -280,7 +285,10 @@ namespace DeftHands.Runtime
 
             float requestedHoldDistance = currentItem.holdDistance + step;
             currentItem.holdDistance = ClampTowardRange(
-                currentItem.holdDistance, requestedHoldDistance, MinSmallItemDistance(currentItem), MaxHoldDistance);
+                currentItem.holdDistance,
+                requestedHoldDistance,
+                MinDistance(currentItem, MinSmallItemDistance(currentItem)),
+                MaxDistance(currentItem, MaxHoldDistance));
             return currentItem.holdDistance == requestedHoldDistance;
         }
 
@@ -294,9 +302,10 @@ namespace DeftHands.Runtime
         {
             ref Vector3 actual = ref GoPointerFields.DecolLocalPos(currentItem.held);
             float requestedDepth = actual.z + step;
-            actual.z = currentItem.big
-                ? ClampTowardRange(actual.z, requestedDepth, MinBigItemDistance, MaxBigItemDistance)
-                : ClampTowardRange(actual.z, requestedDepth, MinSmallItemDistance(currentItem), MaxHoldDistance);
+            float min = currentItem.big ? MinBigItemDistance : MinSmallItemDistance(currentItem);
+            float max = currentItem.big ? MaxBigItemDistance : MaxHoldDistance;
+            actual.z = ClampTowardRange(
+                actual.z, requestedDepth, MinDistance(currentItem, min), MaxDistance(currentItem, max));
             GoPointerFields.BigItemLocalPos(currentItem.held).z = actual.z;
 
             return actual.z == requestedDepth;
@@ -309,6 +318,24 @@ namespace DeftHands.Runtime
         private static float MinSmallItemDistance(PickupableItem item)
         {
             return CloseUpHold.CanHoldCloseUp(item) ? CloseUpHold.MinDistance : MinHoldDistance;
+        }
+
+        /// <summary>
+        /// Returns the closest distance, in metres, the rules of <paramref name="item"/> let it be pulled to, or
+        /// <paramref name="usual"/> when they give none.
+        /// </summary>
+        private static float MinDistance(PickupableItem item, float usual)
+        {
+            return ItemRuleBook.Get(item, rules => rules.MinHoldDistance, usual);
+        }
+
+        /// <summary>
+        /// Returns the farthest distance, in metres, the rules of <paramref name="item"/> let it be pushed to, or
+        /// <paramref name="usual"/> when they give none.
+        /// </summary>
+        private static float MaxDistance(PickupableItem item, float usual)
+        {
+            return ItemRuleBook.Get(item, rules => rules.MaxHoldDistance, usual);
         }
 
         /// <summary>

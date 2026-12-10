@@ -1,10 +1,11 @@
+using DeftHands.Api;
 using DeftHands.Utils;
 
 namespace DeftHands.Runtime
 {
     /// <summary>
     /// Decides which small items can be pulled closer than other small items, and compares how far such a held item is
-    /// from its holder with the hold distance its prefab gives it.
+    /// from its holder with its initial hold distance.
     /// </summary>
     internal static class CloseUpHold
     {
@@ -27,11 +28,14 @@ namespace DeftHands.Runtime
         private static float lastInitialDistance;
 
         /// <summary>
-        /// Returns whether <paramref name="item"/> can be pulled as close as <see cref="MinDistance"/>.
+        /// Returns whether <paramref name="item"/> can be pulled as close as <see cref="MinDistance"/>: as its rules
+        /// say, or, when they don't, when it is a compass; never while they pause Deft Hands for it.
         /// </summary>
         public static bool CanHoldCloseUp(PickupableItem item)
         {
-            return item is ShipItemCompass;
+            return item != null
+                && !ItemRuleBook.IsPaused(item)
+                && ItemRuleBook.Get(item, rules => rules.CloseUp, item is ShipItemCompass);
         }
 
         /// <summary>
@@ -63,11 +67,14 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
-        /// Returns the hold distance the prefab of <paramref name="item"/> gives it, read once for each item in a row
-        /// that is asked about.
+        /// Returns the initial hold distance the rules of <paramref name="item"/> give, or the hold distance its prefab
+        /// gives it, read once for each item in a row that is asked about.
         /// </summary>
         private static float InitialDistanceOf(PickupableItem item)
         {
+            if (ItemRuleBook.TryGet(item, rules => rules.InitialHoldDistance, out float initialDistance))
+                return initialDistance;
+
             if (!ReferenceEquals(item, lastItem))
             {
                 lastItem = item;

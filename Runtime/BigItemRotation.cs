@@ -1,3 +1,5 @@
+using BepInEx.Configuration;
+using DeftHands.Api;
 using DeftHands.Configuration;
 using UnityEngine;
 
@@ -10,11 +12,12 @@ namespace DeftHands.Runtime
     internal static class BigItemRotation
     {
         /// <summary>
-        /// Rotates a big item freely relative to the camera. Vertical movement tilts it around the camera's right
-        /// axis; horizontal movement rolls it around the camera's forward axis, or turns it around the camera's up axis
-        /// while <paramref name="turnsInsteadOfRolling"/>. Keep Turning Level, Keep Rolling Level and Keep Tilting
-        /// Level replace these axes with level ones in <see cref="RotationFrame"/>. Vertical movement is ignored
-        /// while <see cref="ModInput.IsTiltLocked"/>. Wall-attachable items roll through a dead zone at upright.
+        /// Rotates a big item freely relative to the camera. Vertical movement tilts it around the camera's right axis;
+        /// horizontal movement rolls it around the camera's forward axis, or turns it around the camera's up axis while
+        /// <paramref name="turnsInsteadOfRolling"/>. Keep Turning Level, Keep Rolling Level and Keep Tilting Level, or
+        /// the item's rules, replace these axes with level ones in <see cref="RotationFrame"/>. Vertical movement is
+        /// ignored while <see cref="ModInput.IsTiltLocked"/>. Wall-attachable items roll through a dead zone at
+        /// upright.
         /// </summary>
         /// <param name="horizontalInput">Raw horizontal input; inverted here per the active axis's setting.</param>
         /// <param name="tiltInput">Vertical input with vertical inversion already applied.</param>
@@ -32,16 +35,16 @@ namespace DeftHands.Runtime
             if (turnsInsteadOfRolling)
             {
                 float turn = ModInput.ApplyInversion(horizontalInput, ModConfig.InvertTurn) * sensitivity;
-                item.transform.Rotate(GetTurnAxis(camera), turn, Space.World);
+                item.transform.Rotate(GetTurnAxis(item, camera), turn, Space.World);
             }
             else
             {
                 float roll = -ModInput.ApplyInversion(horizontalInput, ModConfig.InvertRoll) * sensitivity;
-                Roll(item, GetRollAxis(camera), roll);
+                Roll(item, GetRollAxis(item, camera), roll);
             }
 
-            if (!ModInput.IsTiltLocked())
-                item.transform.Rotate(GetTiltAxis(camera), tiltInput * sensitivity, Space.World);
+            if (!ModInput.IsTiltLocked(item))
+                item.transform.Rotate(GetTiltAxis(item, camera), tiltInput * sensitivity, Space.World);
 
             if (WallAttachmentRoll.IsActive)
                 WallAttachmentRoll.HoldBigItemUpright(item.transform);
@@ -60,21 +63,30 @@ namespace DeftHands.Runtime
             return Quaternion.LookRotation(heading, up);
         }
 
-        private static Vector3 GetTurnAxis(Transform camera)
+        private static Vector3 GetTurnAxis(PickupableItem item, Transform camera)
         {
-            return ModConfig.KeepTurningLevel.Value ? RotationFrame.Up : camera.up;
+            return KeepsLevel(item, ModConfig.KeepTurningLevel) ? RotationFrame.Up : camera.up;
         }
 
-        private static Vector3 GetRollAxis(Transform camera)
+        private static Vector3 GetRollAxis(PickupableItem item, Transform camera)
         {
-            return ModConfig.KeepRollingLevel.Value
+            return KeepsLevel(item, ModConfig.KeepRollingLevel)
                 ? Vector3.Cross(RotationFrame.Flatten(camera.right), RotationFrame.Up)
                 : camera.forward;
         }
 
-        private static Vector3 GetTiltAxis(Transform camera)
+        private static Vector3 GetTiltAxis(PickupableItem item, Transform camera)
         {
-            return ModConfig.KeepTiltingLevel.Value ? RotationFrame.Flatten(camera.right) : camera.right;
+            return KeepsLevel(item, ModConfig.KeepTiltingLevel) ? RotationFrame.Flatten(camera.right) : camera.right;
+        }
+
+        /// <summary>
+        /// Returns whether <paramref name="item"/> rotates around a level axis: as its rules say, or as
+        /// <paramref name="setting"/> says when they don't.
+        /// </summary>
+        private static bool KeepsLevel(PickupableItem item, ConfigEntry<bool> setting)
+        {
+            return ItemRuleBook.Get(item, rules => rules.KeepsLevel, setting.Value);
         }
 
         private static void Roll(PickupableItem item, Vector3 axis, float degrees)

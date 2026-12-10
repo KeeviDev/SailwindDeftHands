@@ -1,3 +1,4 @@
+using DeftHands.Api;
 using DeftHands.Configuration;
 using UnityEngine;
 
@@ -23,15 +24,17 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Casts the ray that finds where <paramref name="item"/> attaches and returns whether it hit a surface. While
-        /// <see cref="ModConfig.EasyWallHanging"/> is on and runs, it hits nothing while the holder points at a button,
-        /// and otherwise the ray is the holder's <see cref="LineOfSight"/> in attachment space, reaches
-        /// <see cref="ModConfig.WallAttachmentReach"/> beyond the item's <see cref="HoldDepth"/>, passes through the
-        /// item itself and trigger colliders and hits only <see cref="GameLayers.HangingSurfaces"/>; otherwise it is
-        /// <paramref name="itemRay"/>, cast up to <paramref name="maxDistance"/>.
+        /// <see cref="WallPlacement.AimsForHanging"/>, it hits nothing while the holder points at a button; otherwise
+        /// the point and normal the item's rules aim it at count as the hit when they give them, and the ray is the
+        /// holder's <see cref="LineOfSight"/> in attachment space when they don't, reaching the wall reach its rules or
+        /// <see cref="ModConfig.WallAttachmentReach"/> give beyond the item's <see cref="HoldDepth"/>, passing through
+        /// the item itself, trigger colliders and colliders its rules don't count as surfaces, and hitting only
+        /// <see cref="GameLayers.HangingSurfaces"/>. Otherwise it is <paramref name="itemRay"/>, cast up to
+        /// <paramref name="maxDistance"/>.
         /// </summary>
         public static bool Raycast(Ray itemRay, out RaycastHit hit, float maxDistance, ShipItem item)
         {
-            if (!FeatureGuard.IsOn(ModConfig.EasyWallHanging) || item.held == null)
+            if (item.held == null || !WallPlacement.AimsForHanging(item))
                 return Physics.Raycast(itemRay, out hit, maxDistance);
 
             if (PointsAtButton(item.held))
@@ -42,9 +45,31 @@ namespace DeftHands.Runtime
 
             Ray sight = LineOfSight(item.held);
             Vector3 origin = AttachmentSpace.ToAttachmentSpace(item, sight.origin);
+            if (ItemRuleBook.SetsAim(item))
+                return TryAimByRules(item, origin, out hit);
+
             Vector3 direction = AttachmentSpace.ToAttachmentSpace(item, item.held.transform.rotation) * Vector3.forward;
-            float reach = HoldDepth.Of(item) + ModConfig.WallAttachmentReach.Value;
+            float reach = HoldDepth.Of(item) + ItemRuleBook.Get(
+                item, rules => rules.WallReach, ModConfig.WallAttachmentReach.Value);
             return RaycastPastItem(new Ray(origin, direction), reach, item, out hit);
+        }
+
+        /// <summary>
+        /// Gets the hit, in attachment space, at the point and normal the rules of <paramref name="item"/> aim it at,
+        /// with its distance from <paramref name="origin"/>, and returns whether they gave them.
+        /// </summary>
+        private static bool TryAimByRules(ShipItem item, Vector3 origin, out RaycastHit hit)
+        {
+            hit = default;
+            if (!ItemRuleBook.TryAim(item, out Vector3 point, out Vector3 normal))
+                return false;
+
+            Vector3 pointInAttachmentSpace = AttachmentSpace.ToAttachmentSpace(item, point);
+            hit.point = pointInAttachmentSpace;
+            hit.normal = AttachmentSpace.ToAttachmentSpace(item, Quaternion.FromToRotation(Vector3.up, normal))
+                * Vector3.up;
+            hit.distance = Vector3.Distance(origin, pointInAttachmentSpace);
+            return true;
         }
 
         private static bool PointsAtButton(GoPointer holder)
@@ -61,7 +86,7 @@ namespace DeftHands.Runtime
                 ray, Hits, maxDistance, GameLayers.HangingSurfaces, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
-                if (OwnParts.Contains(Hits[i].transform))
+                if (OwnParts.Contains(Hits[i].transform) || !ItemRuleBook.CountsAsHangSurface(item, Hits[i].collider))
                     continue;
 
                 if (!found || Hits[i].distance < nearest.distance)

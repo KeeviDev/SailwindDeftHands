@@ -1,3 +1,4 @@
+using DeftHands.Api;
 using DeftHands.Configuration;
 using DeftHands.Utils;
 using System;
@@ -166,7 +167,9 @@ namespace DeftHands.Runtime
 
         private bool ShowsPreview()
         {
-            return FeatureGuard.IsOn(ModConfig.EasyWallHanging) && WallPlacement.ShowsPreview(currentItem);
+            return WallPlacement.AimsForHanging(currentItem)
+                && ItemRuleBook.Allows(currentItem, rules => rules.DrawAside)
+                && WallPlacement.ShowsPreview(currentItem);
         }
 
         /// <summary>

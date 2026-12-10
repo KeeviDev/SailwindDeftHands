@@ -1,4 +1,5 @@
 using DeftHands.Configuration;
+using DeftHands.Patches;
 using UnityEngine;
 
 namespace DeftHands.Runtime
@@ -17,27 +18,32 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Gets whether the game's rotate key is kept for the game's scroll-wheel rotation: on the surface for items
-        /// the held item is placed on while Legacy Rotation Control is on, and anywhere else while Legacy Rotation
-        /// Control is on or Mouse Rotation Control is off.
+        /// the held item is placed on while Legacy Rotation Control is on, and anywhere else while
+        /// <see cref="WorksInHand"/> for the held item.
         /// </summary>
         public static bool KeepsRotateKey =>
-            FurniturePlacement.IsPlacingHeldItem ? ModConfig.LegacyRotationEnabled.Value : WorksInHand;
+            FurniturePlacement.IsPlacingHeldItem
+                ? ModConfig.LegacyRotationEnabled.Value
+                : WorksInHand(HeldItemTracker.CurrentItem);
 
         /// <summary>
-        /// Gets whether the game's scroll-wheel rotation works in the hand: Legacy Rotation Control is on or Mouse
-        /// Rotation Control is off.
+        /// Returns whether the game's scroll-wheel rotation works for <paramref name="item"/> in the hand: Legacy
+        /// Rotation Control is on, or the mouse doesn't rotate the item there
+        /// (<see cref="RotationHandler.RotatesInHand"/>).
         /// </summary>
-        private static bool WorksInHand =>
-            ModConfig.LegacyRotationEnabled.Value || !ModConfig.MouseRotationEnabled.Value;
+        private static bool WorksInHand(PickupableItem item)
+        {
+            return ModConfig.LegacyRotationEnabled.Value || !RotationHandler.RotatesInHand(item);
+        }
 
         /// <summary>
-        /// Returns whether the game's scroll-wheel rotation turns the held <paramref name="item"/> in the hand: Legacy
-        /// Rotation Control is on or Mouse Rotation Control is off, and the item is neither placed on a surface for
-        /// items nor <see cref="WallPlacement.TurnsOnWall"/>.
+        /// Returns whether the game's scroll-wheel rotation turns the held <paramref name="item"/> in the hand:
+        /// <see cref="WorksInHand"/>, and the item is neither placed on a surface for items nor
+        /// <see cref="WallPlacement.TurnsOnWall"/>.
         /// </summary>
         public static bool TurnsInHand(PickupableItem item)
         {
-            return WorksInHand && !FurniturePlacement.IsPlacing(item) && !WallPlacement.TurnsOnWall(item);
+            return WorksInHand(item) && !FurniturePlacement.IsPlacing(item) && !WallPlacement.TurnsOnWall(item);
         }
 
         /// <summary>

@@ -1,3 +1,4 @@
+using DeftHands.Api;
 using DeftHands.Compat;
 using DeftHands.Configuration;
 using DeftHands.Runtime;
@@ -25,10 +26,11 @@ namespace DeftHands.Patches
         /// rotate key held, an item placed on a surface for items is turned around the surface's up instead, while
         /// <see cref="GameRotation.TurnsOnFurniture"/>. While the item eases into the pose of a reset
         /// (<see cref="RotationHandler.IsResetting"/>), the holder reads it only for the item's own scroll behaviour.
+        /// The holder always reads it while <see cref="LeavesScrollToItem"/>.
         /// </summary>
         public static bool LetsHolderReadScroll(PickupableItem item, float input)
         {
-            if (item == null)
+            if (item == null || LeavesScrollToItem(item))
                 return true;
 
             if (RotationHandler.GetInstance().IsResetting)
@@ -46,7 +48,19 @@ namespace DeftHands.Patches
                 return true;
 
             bool isRotateKeyHeld = GameInput.GetKey(InputName.RotateH) || NandTweaksCompat.IsRotateKeyPressed();
-            return GameRotation.TurnsInHand(item) || (!isRotateKeyHeld && ModConfig.PushPullEnabled);
+            return GameRotation.TurnsInHand(item)
+                || (!isRotateKeyHeld
+                    && ModConfig.PushPullEnabled
+                    && ItemRuleBook.AllowsInput(item, rules => rules.PushPull));
+        }
+
+        /// <summary>
+        /// Returns whether the rules of <paramref name="item"/> leave the scroll wheel to it: they pause Deft Hands for
+        /// it or say the scroll wheel belongs to it.
+        /// </summary>
+        private static bool LeavesScrollToItem(PickupableItem item)
+        {
+            return ItemRuleBook.IsPaused(item) || ItemRuleBook.Says(item, rules => rules.ScrollBelongsToItem);
         }
 
         /// <summary>
@@ -76,11 +90,12 @@ namespace DeftHands.Patches
         /// Returns whether the scroll behaviour of <paramref name="item"/>, the game's tilt included, runs for this
         /// scroll <paramref name="input"/>. When it doesn't, the wheel may push or pull the item, set how deep it
         /// hangs, or tilt it on the surface for items it is placed on; while the item eases into the pose of a reset
-        /// (<see cref="RotationHandler.IsResetting"/>), it does none of these.
+        /// (<see cref="RotationHandler.IsResetting"/>), it does none of these. It always runs while
+        /// <see cref="LeavesScrollToItem"/>.
         /// </summary>
         public static bool LetsItemScroll(PickupableItem item, float input)
         {
-            if (HeldItemVisibility.IsHidden(item))
+            if (HeldItemVisibility.IsHidden(item) || LeavesScrollToItem(item))
                 return true;
 
             if (RotationHandler.GetInstance().IsResetting)
@@ -139,7 +154,9 @@ namespace DeftHands.Patches
                 : ModConfig.PushPullEnabled
                     && ModInput.IsRotationModifierKeyHeld()
                     && ExtendedHold.CanHoldLikeBig(item);
-            if (pushesOrPulls && !NandTweaksCompat.IsAnyKeyPressed())
+            if (pushesOrPulls
+                && !NandTweaksCompat.IsAnyKeyPressed()
+                && ItemRuleBook.AllowsInput(item, rules => rules.PushPull))
             {
                 PushPullHandler.GetInstance().Nudge(input / ScrollInputPerDistance);
                 return false;

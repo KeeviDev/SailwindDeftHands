@@ -1,3 +1,4 @@
+using DeftHands.Api;
 using DeftHands.Utils;
 using System.Collections.Generic;
 using UnityEngine;
@@ -93,13 +94,14 @@ namespace DeftHands.Runtime
             extents = box.extents;
             reach = box.extents.magnitude;
             solidLayers = GetSolidLayers(twin.gameObject.layer);
-            IsFlat = IsFlatSize(box.size);
-            RestingRotation = IsFlat ? GetLyingRotation(box.size) : Quaternion.identity;
+            IsFlat = ItemRuleBook.Get(item, rules => rules.LiesFlat, IsFlatSize(box.size));
+            Quaternion defaultRotation = IsFlat ? GetLyingRotation(box.size) : Quaternion.identity;
+            RestingRotation = ItemRuleBook.Get(item, rules => rules.RestingRotation, defaultRotation);
         }
 
         /// <summary>
         /// Gets the item's rotation, relative to upright and facing away from the player, in which it rests on a
-        /// surface: upright, or on its widest side when it is flat.
+        /// surface: as its rules give it, or else upright, or on its widest side when it is flat.
         /// </summary>
         public Quaternion RestingRotation { get; }
 

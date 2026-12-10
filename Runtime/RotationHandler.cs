@@ -1,3 +1,4 @@
+using DeftHands.Api;
 using DeftHands.Configuration;
 using DeftHands.Utils;
 using System;
@@ -66,21 +67,35 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Returns whether mouse movement with the rotation modifier key turns the held <paramref name="item"/> where
-        /// it is now: always on a surface for items it is placed on or shown at (<see cref="IsAtSurface"/>); on its
-        /// wall while <see cref="WallPlacement.TurnsOnWall"/>, with Wall Attachment Rotation on or
-        /// <see cref="WallAttachmentAdjustment.TakesTiltInput"/>; in the hand while Mouse Rotation Control is on, or
-        /// for an item being hung while <see cref="WallAttachmentRoll.IsActive"/>.
+        /// it is now, unless its rules pause it or say it uses the keys: always on a surface for items it is placed on
+        /// or shown at (<see cref="IsAtSurface"/>); on its wall while <see cref="WallPlacement.TurnsOnWall"/>, while
+        /// <see cref="WallPlacement.RollsForHanging"/> or <see cref="WallAttachmentAdjustment.TakesTiltInput"/>; in
+        /// the hand while <see cref="RotatesInHand"/>, or for an item being hung while
+        /// <see cref="WallAttachmentRoll.IsActive"/>.
         /// </summary>
         private static bool TakesMouseRotation(PickupableItem item)
         {
+            if (ItemRuleBook.IsPaused(item) || ItemRuleBook.Says(item, rules => rules.UsesKeys))
+                return false;
+
             if (IsAtSurface(item))
                 return true;
 
             if (WallPlacement.TurnsOnWall(item))
-                return ModConfig.WallAttachmentRotationEnabled.Value || WallAttachmentAdjustment.TakesTiltInput(item);
+                return WallPlacement.RollsForHanging(item) || WallAttachmentAdjustment.TakesTiltInput(item);
 
+            return RotatesInHand(item) || (WallAttachmentRoll.IsActive && WallPlacement.IsBeingHung(item));
+        }
+
+        /// <summary>
+        /// Returns whether the mouse rotates <paramref name="item"/> in the hand: Mouse Rotation Control is on, its
+        /// rules allow it, and they don't leave its pose to the item.
+        /// </summary>
+        public static bool RotatesInHand(PickupableItem item)
+        {
             return ModConfig.MouseRotationEnabled.Value
-                || (WallAttachmentRoll.IsActive && WallPlacement.IsBeingHung(item));
+                && ItemRuleBook.Allows(item, rules => rules.MouseRotation)
+                && !ItemRuleBook.Says(item, rules => rules.OwnsPose);
         }
 
         public static RotationHandler GetInstance()
@@ -149,7 +164,8 @@ namespace DeftHands.Runtime
         private void ResetOrRotate()
         {
             if (!IsResetting && ModInput.IsResetOrientationPressed()
-                && (IsHoldingRotatableItem || CompassAlignment.IsLockedToCourse(currentItem)))
+                && (IsHoldingRotatableItem || CompassAlignment.IsLockedToCourse(currentItem))
+                && ResetsHeldItem())
                 ResetHeldItemOrientation();
 
             orientationReset.Update();
@@ -169,9 +185,13 @@ namespace DeftHands.Runtime
             if (Mathf.Abs(input.x) < MinAppliedInput && Mathf.Abs(input.y) < MinAppliedInput)
                 return;
 
+            if (ItemRuleBook.HandlesRotation(currentItem, input))
+                return;
+
             if (FurniturePlacement.IsPlacing(currentItem))
             {
-                TurnOnSurface(input.x, input.y);
+                TurnOnSurface(currentItem, input.x, input.y);
+                DeftHandsApi.RaiseRotated(currentItem);
             }
             else if (ToolAtFurniture.CanStartPlacing(currentItem))
             {
@@ -182,7 +202,19 @@ namespace DeftHands.Runtime
                 FurniturePlacement.GetInstance().ForgetRotation();
                 ExtendedHold.GetInstance().TryHoldLikeBig(currentItem);
                 RotateHeldItem(input.x, input.y);
+                DeftHandsApi.RaiseRotated(currentItem);
             }
+        }
+
+        /// <summary>
+        /// Returns whether the reset key resets the held item: its rules allow resetting, don't leave its pose to the
+        /// item, and none of their reset handlers reset it instead.
+        /// </summary>
+        private bool ResetsHeldItem()
+        {
+            return ItemRuleBook.AllowsInput(currentItem, rules => rules.Reset)
+                && !ItemRuleBook.Says(currentItem, rules => rules.OwnsPose)
+                && !ItemRuleBook.Says(currentItem, rules => rules.HandleReset);
         }
 
         /// <summary>
@@ -228,15 +260,17 @@ namespace DeftHands.Runtime
             inertia.Reset();
             CompassAlignment.Unlock(currentItem);
             orientationReset.Start(currentItem);
+            DeftHandsApi.RaiseResetStarted(currentItem);
         }
 
         /// <summary>
-        /// Applies this frame's input to the held item's rotation, as to a big item for an item held like one.
-        /// Horizontal movement on the roll axis also rolls wall-attachable small items for attaching; while Mouse
-        /// Rotation Control is off, that roll is all the input does. While <see cref="WallPlacement.TurnsOnWall"/>, the
-        /// input tilts the item to its surface while <see cref="WallAttachmentAdjustment.TakesTiltInput"/>, and
-        /// otherwise only horizontal movement rolls it around its surface's normal while Wall Attachment Rotation is
-        /// on.
+        /// Applies this frame's input to the held item's rotation, as to a big item for an item held like one, on the
+        /// axes its rules allow.
+        /// Horizontal movement on the roll axis also rolls wall-attachable small items for attaching; while
+        /// <see cref="RotatesInHand"/> is false, that roll is all the input does. While
+        /// <see cref="WallPlacement.TurnsOnWall"/>, the input tilts the item to its surface while
+        /// <see cref="WallAttachmentAdjustment.TakesTiltInput"/>, and otherwise only horizontal movement rolls it
+        /// around its surface's normal while <see cref="WallPlacement.RollsForHanging"/>.
         /// </summary>
         private void RotateHeldItem(float horizontalInput, float verticalInput)
         {
@@ -248,7 +282,7 @@ namespace DeftHands.Runtime
 
             if (WallPlacement.TurnsOnWall(currentItem))
             {
-                if (ModConfig.WallAttachmentRotationEnabled.Value)
+                if (WallPlacement.RollsForHanging(currentItem))
                     TurnAroundSurfaceAxis(horizontalInput);
                 return;
             }
@@ -257,11 +291,14 @@ namespace DeftHands.Runtime
             if (mainCamera == null)
                 return;
 
-            bool turnsInHand = ModConfig.MouseRotationEnabled.Value;
+            bool turnsInHand = RotatesInHand(currentItem);
             float sensitivity = ModConfig.RotationSensitivity.Value;
             float singleAxisSensitivity = sensitivity * SingleAxisSpeedMultiplier;
-            float tiltInput = turnsInHand ? ModInput.ApplyInversion(verticalInput, ModConfig.InvertVertical) : 0f;
-            bool turnsInsteadOfRolling = turnsInHand && ModInput.TurnsInsteadOfRolls();
+            float tiltInput = turnsInHand && ItemRuleBook.Allows(currentItem, rules => rules.Tilt)
+                ? ModInput.ApplyInversion(verticalInput, ModConfig.InvertVertical)
+                : 0f;
+            bool turnsInsteadOfRolling = turnsInHand && ModInput.TurnsInsteadOfRolls(currentItem);
+            float sideInput = !turnsInHand || TakesSideInput(currentItem, turnsInsteadOfRolling) ? horizontalInput : 0f;
 
             if (WallAttachmentRoll.IsActive && !currentItem.big)
             {
@@ -270,10 +307,25 @@ namespace DeftHands.Runtime
             }
 
             if (ExtendedHold.IsHeldLikeBig(currentItem))
+            {
                 BigItemRotation.Rotate(
-                    currentItem, mainCamera, horizontalInput, tiltInput, sensitivity, turnsInsteadOfRolling);
+                    currentItem, mainCamera, sideInput, tiltInput, sensitivity, turnsInsteadOfRolling);
+            }
             else
+            {
                 currentItem.heldRotationOffset += tiltInput * singleAxisSensitivity;
+            }
+        }
+
+        /// <summary>
+        /// Returns whether the rules of <paramref name="item"/> let horizontal movement drive the axis it drives now:
+        /// the turn while <paramref name="turns"/>, the roll otherwise.
+        /// </summary>
+        private static bool TakesSideInput(PickupableItem item, bool turns)
+        {
+            return turns
+                ? ItemRuleBook.Allows(item, rules => rules.Turn)
+                : ItemRuleBook.Allows(item, rules => rules.Roll);
         }
 
         /// <summary>
@@ -300,10 +352,10 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
-        /// Turns the item placed on a surface for items by this frame's input the way a big item turns, around axes
-        /// level with the surface.
+        /// Turns <paramref name="item"/>, placed on a surface for items, by this frame's input the way a big item
+        /// turns, around axes level with the surface, on the axes its rules allow.
         /// </summary>
-        private static void TurnOnSurface(float horizontalInput, float verticalInput)
+        private static void TurnOnSurface(PickupableItem item, float horizontalInput, float verticalInput)
         {
             Camera mainCamera = Camera.main;
             if (mainCamera == null)
@@ -316,10 +368,13 @@ namespace DeftHands.Runtime
             Vector3 rollAxis = Vector3.Cross(tiltAxis, up);
             float turnAngle = ModInput.ApplyInversion(horizontalInput, ModConfig.InvertTurn) * sensitivity;
             float rollAngle = -ModInput.ApplyInversion(horizontalInput, ModConfig.InvertRoll) * sensitivity;
-            Quaternion turn = ModInput.TurnsInsteadOfRolls()
-                ? Quaternion.AngleAxis(turnAngle, up)
-                : Quaternion.AngleAxis(rollAngle, rollAxis);
-            if (!ModInput.IsTiltLocked())
+            bool turns = ModInput.TurnsInsteadOfRolls(item);
+            Quaternion turn = !TakesSideInput(item, turns)
+                ? Quaternion.identity
+                : turns
+                    ? Quaternion.AngleAxis(turnAngle, up)
+                    : Quaternion.AngleAxis(rollAngle, rollAxis);
+            if (!ModInput.IsTiltLocked(item) && ItemRuleBook.Allows(item, rules => rules.Tilt))
             {
                 float tilt = ModInput.ApplyInversion(verticalInput, ModConfig.InvertVertical) * sensitivity;
                 turn = Quaternion.AngleAxis(tilt, tiltAxis) * turn;

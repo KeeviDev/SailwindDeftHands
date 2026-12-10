@@ -1,3 +1,4 @@
+using DeftHands.Api;
 using DeftHands.Configuration;
 using DeftHands.Utils;
 using UnityEngine;
@@ -79,22 +80,25 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
-        /// Returns whether mouse movement tilts the held <paramref name="item"/>: Wall Attachment Tilt is on, the axis
-        /// swap key is held and <see cref="WallPlacement.TurnsOnWall"/>.
+        /// Returns whether mouse movement tilts the held <paramref name="item"/>:
+        /// <see cref="WallPlacement.TiltsForHanging"/>, the axis swap key is held and
+        /// <see cref="WallPlacement.TurnsOnWall"/>.
         /// </summary>
         public static bool TakesTiltInput(PickupableItem item)
         {
-            return ModConfig.WallAttachmentTilt.Value && ModInput.IsAxisSwapKeyHeld()
+            return WallPlacement.TiltsForHanging(item) && ModInput.IsAxisSwapKeyHeld()
                 && WallPlacement.TurnsOnWall(item);
         }
 
         /// <summary>
-        /// Returns whether the scroll wheel sets how deep the held <paramref name="item"/> hangs: Wall Attachment Depth
-        /// is on, the rotation modifier key is held and the item <see cref="WallPlacement.IsBeingHung"/>.
+        /// Returns whether the scroll wheel sets how deep the held <paramref name="item"/> hangs:
+        /// <see cref="WallPlacement.SetsHangingDepth"/>, its rules don't say it uses the keys, the rotation modifier
+        /// key is held and the item <see cref="WallPlacement.IsBeingHung"/>.
         /// </summary>
         public static bool TakesDepthInput(PickupableItem item)
         {
-            return ModConfig.WallAttachmentDepth.Value
+            return WallPlacement.SetsHangingDepth(item)
+                && !ItemRuleBook.Says(item, rules => rules.UsesKeys)
                 && ModInput.IsRotationModifierKeyHeld()
                 && WallPlacement.IsBeingHung(item);
         }
@@ -125,12 +129,12 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Gives the held item the rotation relative to its surface's frame and the depth into it, in metres, it hangs
-        /// with, keeping only the roll while Wall Attachment Tilt is off.
+        /// with, keeping only the roll while <see cref="WallPlacement.TiltsForHanging"/> is false.
         /// </summary>
         public static void RestorePose(Quaternion rotationOnSurface, float depthMetres)
         {
             orientation = Quaternion.Normalize(rotationOnSurface);
-            if (!ModConfig.WallAttachmentTilt.Value)
+            if (!WallPlacement.TiltsForHanging(currentItem))
                 orientation = Quaternion.AngleAxis(MeasureOrZero(RollAxis), Vector3.forward);
 
             depth = Mathf.Abs(depthMetres) < MinReadDepth ? 0f : Mathf.Clamp(depthMetres, -MaxDepth, MaxDepth);
@@ -198,15 +202,16 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Moves <paramref name="attachPos"/>, where the game attaches <paramref name="item"/> in
-        /// <see cref="AttachmentSpace"/>, to the depth the player gave it, while Wall Attachment Depth is on and the
-        /// item <see cref="WallPlacement.IsBeingHung"/>, and returns whether it moved.
+        /// <see cref="AttachmentSpace"/>, to the depth the player gave it, while
+        /// <see cref="WallPlacement.SetsHangingDepth"/> and the item <see cref="WallPlacement.IsBeingHung"/>, and
+        /// returns whether it moved.
         /// </summary>
         /// <param name="intoSurface">The unit direction into the surface the item attaches to.</param>
         public static bool TryDeepenAttachment(ShipItem item, Vector3 intoSurface, ref Vector3 attachPos)
         {
             if (item != currentItem
                 || depth == 0f
-                || !ModConfig.WallAttachmentDepth.Value
+                || !WallPlacement.SetsHangingDepth(item)
                 || !WallPlacement.IsBeingHung(item))
                 return false;
 
@@ -236,10 +241,17 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Turns the item by <paramref name="degrees"/> of input around the surface axis <paramref name="axis"/>,
-        /// holding it at rest on that axis while the turn crosses the axis's dead zone.
+        /// holding it at rest on that axis while the turn crosses the axis's dead zone, unless the item's rules turn
+        /// the dead zones off.
         /// </summary>
         private static void Rotate(int axis, float degrees)
         {
+            if (!ItemRuleBook.Allows(currentItem, rules => rules.DeadZones))
+            {
+                TurnAround(axis, degrees);
+                return;
+            }
+
             Deadzone deadzone = Deadzones[axis];
             float turn = deadzone.Take(degrees, out bool leftRest);
             if (turn == 0f)

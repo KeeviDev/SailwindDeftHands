@@ -1,4 +1,6 @@
+using DeftHands.Api;
 using DeftHands.Configuration;
+using DeftHands.Patches;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -63,7 +65,9 @@ namespace DeftHands.Runtime
             if (preview == null || previewRenderer == null)
                 return;
 
-            bool shows = previewRenderer.enabled && FeatureGuard.IsOn(ModConfig.WallAttachmentTopArrow);
+            bool shows = previewRenderer.enabled
+                && FeatureGuard.IsOn(ModConfig.WallAttachmentTopArrow)
+                && ItemRuleBook.Allows(HeldItemTracker.CurrentItem, rules => rules.TopArrow);
             Transform arrow = preview.transform.Find(ArrowName);
             if (arrow == null)
             {

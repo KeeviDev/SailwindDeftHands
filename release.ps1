@@ -47,7 +47,9 @@ $TomlFile = Join-Path $Root 'Thunderstore\thunderstore.toml'
 $ChangelogFile = Join-Path $Root 'CHANGELOG.md'
 $ProjectFile = Join-Path $Root 'DeftHands.csproj'
 $BuiltDll = Join-Path $Root 'bin\Release\DeftHands.dll'
+$BuiltDocs = Join-Path $Root 'bin\Release\DeftHands.xml'
 $ReadmeFile = Join-Path $Root 'README.md'
+$ApiFile = Join-Path $Root 'Api\DeftHandsApi.cs'
 $ThunderstoreReadmeFile = Join-Path $Root 'bin\Thunderstore\README.md'
 $PublishDir = Join-Path $Root 'bin\Publish'
 $TokenFile = Join-Path $Root 'bin\thunderstore.token'
@@ -215,6 +217,24 @@ function Get-RequiredChangelogSection {
     return $section
 }
 
+<#
+.SYNOPSIS
+Throws unless README.md names the API version DeftHandsApi.ApiVersion gives.
+#>
+function Assert-ApiVersionInReadme {
+    $code = [regex]::Match([IO.File]::ReadAllText($ApiFile), 'int\s+ApiVersion\s*=>\s*(\d+)')
+    $readme = [regex]::Match([IO.File]::ReadAllText($ReadmeFile), 'Current API version:\s*(\d+)')
+    if (-not $code.Success) {
+        throw "No ApiVersion found in $ApiFile."
+    }
+    if (-not $readme.Success) {
+        throw "README.md has no 'Current API version' line."
+    }
+    if ($code.Groups[1].Value -ne $readme.Groups[1].Value) {
+        throw "README.md says API version $($readme.Groups[1].Value), DeftHandsApi.ApiVersion is $($code.Groups[1].Value)."
+    }
+}
+
 function Invoke-Build {
     $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
     $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
@@ -287,6 +307,7 @@ function New-Packages {
     $zip = [IO.Compression.ZipFile]::Open($gitHubZip, 'Create')
     try {
         [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $BuiltDll, 'DeftHands/DeftHands.dll') | Out-Null
+        [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $BuiltDocs, 'DeftHands/DeftHands.xml') | Out-Null
     }
     finally {
         $zip.Dispose()
@@ -432,6 +453,7 @@ function Publish-Thunderstore {
 if ($Publish) {
     $releaseVersion = Get-CurrentVersion
     Assert-VersionsInSync $releaseVersion
+    Assert-ApiVersionInReadme
     $notes = Get-RequiredChangelogSection $releaseVersion
     $releaseCommit = Assert-ReadyToPublish
 
@@ -473,6 +495,7 @@ else {
     }
 
     Get-RequiredChangelogSection $Version | Out-Null
+    Assert-ApiVersionInReadme
     foreach ($path in $VersionPatterns.Keys) {
         Set-VersionInFile $path $Version
     }

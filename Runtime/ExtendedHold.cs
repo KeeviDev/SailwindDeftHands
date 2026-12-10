@@ -1,3 +1,4 @@
+using DeftHands.Api;
 using DeftHands.Configuration;
 using DeftHands.Utils;
 using System;
@@ -89,8 +90,9 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Returns whether the held small <paramref name="item"/> can be held like a big item: <see cref="IsEnabled"/>,
-        /// and the item doesn't attach to walls, draws something, isn't drawn on a table or other surface for items,
-        /// and doesn't start being placed there when turned (<see cref="ToolAtFurniture.CanStartPlacing"/>).
+        /// its rules allow it and don't leave its pose to the item, and the item doesn't attach to walls, draws
+        /// something, isn't drawn on a table or other surface for items, and doesn't start being placed there when
+        /// turned (<see cref="ToolAtFurniture.CanStartPlacing"/>).
         /// </summary>
         public static bool CanHoldLikeBig(PickupableItem item)
         {
@@ -106,7 +108,18 @@ namespace DeftHands.Runtime
                 && shipItem.held != null
                 && !HeldItemVisibility.IsHidden(shipItem)
                 && !SurfaceAim.IsAimedAtSurfaceForItems(shipItem)
-                && !ToolAtFurniture.CanStartPlacing(shipItem);
+                && !ToolAtFurniture.CanStartPlacing(shipItem)
+                && AllowedByRules(shipItem);
+        }
+
+        /// <summary>
+        /// Returns whether the rules of <paramref name="item"/> let it be held like a big item: they allow it and
+        /// don't leave its pose to the item.
+        /// </summary>
+        public static bool AllowedByRules(PickupableItem item)
+        {
+            return ItemRuleBook.Allows(item, rules => rules.ExtendedRotation)
+                && !ItemRuleBook.Says(item, rules => rules.OwnsPose);
         }
 
         /// <summary>
@@ -201,9 +214,10 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
-        /// Ends holding the item like a big item once it is let go, can no longer be held that way, or, unless Keep
-        /// Extended State is on, was left alone for <see cref="IdleTime"/> seconds, counted from the last frame an
-        /// item held close up was no farther than its initial hold distance.
+        /// Ends holding the item like a big item once it is let go, can no longer be held that way, its rules no longer
+        /// allow it, or, unless Keep Extended State is on, it was left alone for the idle time its rules give or
+        /// <see cref="IdleTime"/> seconds, counted from the last frame an item held close up was no farther than its
+        /// initial hold distance.
         /// </summary>
         private void KeepOrEndHold()
         {
@@ -217,7 +231,8 @@ namespace DeftHands.Runtime
             }
 
             if (!IsEnabled || HeldItemVisibility.IsHidden(currentItem)
-                || IsAimedAtFurnitureWithoutNeatPlacement(currentItem))
+                || IsAimedAtFurnitureWithoutNeatPlacement(currentItem)
+                || !AllowedByRules(currentItem))
             {
                 EaseBackIntoHand();
                 return;
@@ -236,18 +251,21 @@ namespace DeftHands.Runtime
             if (isActive)
                 RestartIdleTime();
 
-            if (!ModConfig.KeepExtendedState.Value && Time.time - lastActivityTime >= IdleTime)
+            float idleTime = ItemRuleBook.Get(currentItem, rules => rules.IdleReturnTime, IdleTime);
+            if (!ModConfig.KeepExtendedState.Value && Time.time - lastActivityTime >= idleTime)
                 EaseBackIntoHand();
         }
 
         /// <summary>
         /// Returns whether the held <paramref name="item"/> is aimed at a table or other surface for items while Neat
-        /// Item Placement is off or turned off by errors, so the game shows it there as soon as it is held as a small
-        /// item.
+        /// Item Placement is off, turned off by errors or doesn't place it there by the rules
+        /// (<see cref="FurniturePlacement.PlacesOnSurfaceAimedAt"/>), so the game shows it there as soon as it is held
+        /// as a small item.
         /// </summary>
         private static bool IsAimedAtFurnitureWithoutNeatPlacement(PickupableItem item)
         {
-            return !FeatureGuard.IsOn(ModConfig.NeatItemPlacement)
+            return (!FeatureGuard.IsOn(ModConfig.NeatItemPlacement)
+                    || !FurniturePlacement.PlacesOnSurfaceAimedAt(item as ShipItem))
                 && SurfaceAim.IsAimedAtSurfaceForItems(item as ShipItem);
         }
 
@@ -271,11 +289,12 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Returns whether the held <paramref name="item"/>, just picked up, was picked up by pointing at it with the
-        /// rotation modifier key held.
+        /// rotation modifier key held, and its rules let that keep its pose.
         /// </summary>
         public static bool IsPickedUpWithModifierKey(PickupableItem item)
         {
             return ModInput.IsRotationModifierKeyHeld()
+                && ItemRuleBook.AllowsInput(item, rules => rules.PickupInPlace)
                 && item.held != null
                 && GoPointerFields.PointedAtButton != null
                 && GoPointerFields.PointedAtButton(item.held) == item;
@@ -298,6 +317,7 @@ namespace DeftHands.Runtime
             currentItem.heldRotationOffset = 0f;
             isExtended = true;
             RestartIdleTime();
+            DeftHandsApi.RaiseEnteredExtendedHold(currentItem);
         }
 
         /// <summary>
@@ -310,6 +330,7 @@ namespace DeftHands.Runtime
             PushPullHandler.GetInstance().Stop();
             currentItem.heldRotationOffset = savedHeldRotationOffset;
             GoPointerFields.TimerAfterPickup(currentItem.held) = 0f;
+            DeftHandsApi.RaiseLeftExtendedHold(currentItem);
         }
 
         /// <summary>
@@ -325,6 +346,8 @@ namespace DeftHands.Runtime
             currentItem.heldRotationOffset = savedHeldRotationOffset;
             if (IsInWorld(currentItem))
                 putDowns.Remember(currentItem);
+
+            DeftHandsApi.RaiseLeftExtendedHold(currentItem);
         }
 
         /// <summary>

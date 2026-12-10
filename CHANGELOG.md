@@ -23,6 +23,7 @@
 - Compasses, including the sun compass, can be pulled right up to your face, so it is easier to determine local noon
 - Controls hints for the mod's features
 - Protection against errors: a feature that keeps running into errors for several seconds turns off until you restart the game, so the rest of the mod and the game keep working
+- API for other mods: their authors can adapt Deft Hands to their items, see [API.md](https://github.com/KeeviDev/SailwindDeftHands/blob/master/API.md)
 - "Item Rotation Configuration" config section:
   - Keep turning level — big items turn around the vertical, or the deck's vertical on a boat, so they stay level
   - Keep rolling level — big items roll around a level axis, even when you look up or down

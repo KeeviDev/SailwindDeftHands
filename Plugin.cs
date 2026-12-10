@@ -2,6 +2,7 @@ using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using DeftHands.Configuration;
+using DeftHands.Patches;
 using DeftHands.Runtime;
 using HarmonyLib;
 using System;
@@ -65,6 +66,7 @@ namespace DeftHands
             FeatureGuard.OnStop(ModConfig.WallAttachmentTopArrow, PreviewTopArrow.HideArrows);
             FeatureGuard.OnStop(FeatureGuard.ControlsHints, HungPickupHint.HideKeys);
             FeatureGuard.OnStop(FeatureGuard.Core, RotationHandler.Disable);
+            FeatureGuard.OnStop(FeatureGuard.Core, HeldItemTracker.ForgetCurrentItem);
             FeatureGuard.OnStop(FeatureGuard.Core, PushPullHandler.Disable);
         }
 

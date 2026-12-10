@@ -1,3 +1,4 @@
+using DeftHands.Api;
 using DeftHands.Configuration;
 using System.Collections.Generic;
 using System.Linq;
@@ -38,6 +39,12 @@ namespace DeftHands.Runtime
 
         private static bool KeepsRotation => ModConfig.KeepPlacementRotation.Value;
 
+        /// <summary>Returns whether the rules of <paramref name="item"/> allow remembering its rotation.</summary>
+        private static bool RemembersFor(ShipItem item)
+        {
+            return ItemRuleBook.Allows(item, rules => rules.RotationMemory);
+        }
+
         /// <summary>
         /// Remembers that <paramref name="item"/> was just put down on a surface for items by
         /// <see cref="FurniturePlacement"/>, and, while Keep Placement Rotation is on, the rotation it was put down at.
@@ -46,7 +53,7 @@ namespace DeftHands.Runtime
         public void NotePlaced(ShipItem item, ItemShape shape, Quaternion surfaceFrame)
         {
             placedItems.Remember(item);
-            if (!KeepsRotation || shape == null)
+            if (!KeepsRotation || shape == null || !RemembersFor(item))
                 return;
 
             var placed = new RememberedRotation(Quaternion.Inverse(surfaceFrame) * item.transform.rotation, shape);
@@ -64,7 +71,7 @@ namespace DeftHands.Runtime
         /// player.</param>
         public void NoteLeftSurface(ShipItem item, ItemShape shape, Quaternion rotationOnSurface)
         {
-            if (!KeepsRotation || shape == null || item != heldItem)
+            if (!KeepsRotation || shape == null || item != heldItem || !RemembersFor(item))
                 return;
 
             current = new RememberedRotation(rotationOnSurface, shape);
@@ -130,7 +137,7 @@ namespace DeftHands.Runtime
         public bool TryGet(ShipItem item, out Quaternion rotationOnSurface)
         {
             rotationOnSurface = Quaternion.identity;
-            if (current == null || item != heldItem || !current.IsKept)
+            if (current == null || item != heldItem || !current.IsKept || !RemembersFor(item))
                 return false;
 
             rotationOnSurface = current.RotationOnSurface;

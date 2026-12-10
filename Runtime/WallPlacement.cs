@@ -1,3 +1,4 @@
+using DeftHands.Api;
 using DeftHands.Configuration;
 using DeftHands.Utils;
 using HarmonyLib;
@@ -22,21 +23,61 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
-        /// Gets whether held wall-attachable items turn on the surface they will attach to rather than in the hand:
-        /// Easy Wall Hanging is on and runs, with Wall Attachment Rotation, Tilt or Depth.
+        /// Returns whether <paramref name="item"/> is aimed along the line of sight and drawn aside while it is being
+        /// hung: Easy Wall Hanging is on and runs, and its rules allow it.
         /// </summary>
-        public static bool TurnsItemsOnWall =>
-            FeatureGuard.IsOn(ModConfig.EasyWallHanging)
-            && (ModConfig.WallAttachmentRotationEnabled.Value
-                || ModConfig.WallAttachmentTilt.Value
-                || ModConfig.WallAttachmentDepth.Value);
+        public static bool AimsForHanging(PickupableItem item)
+        {
+            return FeatureGuard.IsOn(ModConfig.EasyWallHanging)
+                && ItemRuleBook.Allows(item, rules => rules.EasyWallHanging);
+        }
 
         /// <summary>
-        /// Gets whether the player sets how held wall-attachable items hang: Wall Attachment Rotation or Depth is on,
-        /// or <see cref="TurnsItemsOnWall"/>.
+        /// Returns whether <paramref name="item"/> is rolled for hanging: Wall Attachment Rotation is on and its rules
+        /// allow it.
         /// </summary>
-        public static bool AdjustsHangingPose =>
-            ModConfig.WallAttachmentRotationEnabled.Value || ModConfig.WallAttachmentDepth.Value || TurnsItemsOnWall;
+        public static bool RollsForHanging(PickupableItem item)
+        {
+            return ModConfig.WallAttachmentRotationEnabled.Value && ItemRuleBook.Allows(item, rules => rules.WallRoll);
+        }
+
+        /// <summary>
+        /// Returns whether <paramref name="item"/> is tilted for hanging: Wall Attachment Tilt is on and its rules
+        /// allow it.
+        /// </summary>
+        public static bool TiltsForHanging(PickupableItem item)
+        {
+            return ModConfig.WallAttachmentTilt.Value && ItemRuleBook.Allows(item, rules => rules.WallTilt);
+        }
+
+        /// <summary>
+        /// Returns whether the scroll wheel sets how deep <paramref name="item"/> hangs: Wall Attachment Depth is on
+        /// and its rules allow it.
+        /// </summary>
+        public static bool SetsHangingDepth(PickupableItem item)
+        {
+            return ModConfig.WallAttachmentDepth.Value && ItemRuleBook.Allows(item, rules => rules.WallDepth);
+        }
+
+        /// <summary>
+        /// Returns whether the wall-attachable <paramref name="item"/> turns on the surface it will attach to rather
+        /// than in the hand: <see cref="AimsForHanging"/>, with <see cref="RollsForHanging"/>,
+        /// <see cref="TiltsForHanging"/> or <see cref="SetsHangingDepth"/>.
+        /// </summary>
+        public static bool TurnsItemOnWall(PickupableItem item)
+        {
+            return AimsForHanging(item)
+                && (RollsForHanging(item) || TiltsForHanging(item) || SetsHangingDepth(item));
+        }
+
+        /// <summary>
+        /// Returns whether the player sets how <paramref name="item"/> hangs: <see cref="RollsForHanging"/>,
+        /// <see cref="SetsHangingDepth"/> or <see cref="TurnsItemOnWall"/>.
+        /// </summary>
+        public static bool AdjustsHangingPose(PickupableItem item)
+        {
+            return RollsForHanging(item) || SetsHangingDepth(item) || TurnsItemOnWall(item);
+        }
 
         /// <summary>
         /// Returns whether the held <paramref name="item"/> is being hung: it is wall-attachable, and the game shows
@@ -52,11 +93,11 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Returns whether the held <paramref name="item"/> turns on the surface it will attach to rather than in the
-        /// hand: it <see cref="IsBeingHung"/>, and <see cref="TurnsItemsOnWall"/>.
+        /// hand: it <see cref="IsBeingHung"/>, and <see cref="TurnsItemOnWall"/>.
         /// </summary>
         public static bool TurnsOnWall(PickupableItem item)
         {
-            return TurnsItemsOnWall && IsBeingHung(item);
+            return TurnsItemOnWall(item) && IsBeingHung(item);
         }
 
         /// <summary>

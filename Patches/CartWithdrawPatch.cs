@@ -1,3 +1,4 @@
+using DeftHands.Api;
 using DeftHands.Configuration;
 using DeftHands.Runtime;
 using HarmonyLib;
@@ -36,7 +37,7 @@ namespace DeftHands.Patches
 
         /// <summary>
         /// Resets the orientation of the item taken out of the cart at once, once <paramref name="activatingPointer"/>
-        /// holds it.
+        /// holds it, unless its rules turn that off.
         /// </summary>
         public static void Postfix(GoPointer activatingPointer, ShipItem __state)
         {
@@ -45,7 +46,8 @@ namespace DeftHands.Patches
 
             try
             {
-                if (activatingPointer.GetHeldItem() == __state)
+                if (activatingPointer.GetHeldItem() == __state
+                    && ItemRuleBook.Allows(__state, rules => rules.CartReset))
                     RotationHandler.GetInstance().ResetBigItemAtOnce(__state);
             }
             catch (Exception error)

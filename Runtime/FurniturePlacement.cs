@@ -1,3 +1,4 @@
+using DeftHands.Api;
 using DeftHands.Configuration;
 using DeftHands.Utils;
 using HarmonyLib;
@@ -221,6 +222,16 @@ namespace DeftHands.Runtime
         public Quaternion RotationOnSurface => rotationOnSurface;
 
         /// <summary>
+        /// Gives the item placed on a surface <paramref name="rotation"/>, relative to the surface's frame, as a turn
+        /// by the player (<see cref="NoteTurnByPlayer"/>).
+        /// </summary>
+        public void SetRotationOnSurface(Quaternion rotation)
+        {
+            rotationOnSurface = Quaternion.Normalize(rotation);
+            NoteTurnByPlayer();
+        }
+
+        /// <summary>
         /// Turns the item placed on a surface <paramref name="share"/> of the way from <paramref name="from"/>, a
         /// rotation relative to the surface's frame, to its resting rotation there, as a turn by the player
         /// (<see cref="NoteTurnByPlayer"/>).
@@ -299,6 +310,7 @@ namespace DeftHands.Runtime
             body.transform.SetPositionAndRotation(placedPose.position, placedPose.rotation);
             WallAttachmentRoll.NoteFinalPose(item);
             surfaceRotation.NotePlaced(item, item == currentItem ? currentShape : null, surfaceFrame);
+            DeftHandsApi.RaisePlaced(item);
 
             Rigidbody rigidbody = body.GetBody();
             if (rigidbody == null)
@@ -381,6 +393,7 @@ namespace DeftHands.Runtime
         {
             return FeatureGuard.IsOn(ModConfig.NeatItemPlacement)
                 && item != null
+                && PlacesOnSurfaceAimedAt(currentItem)
                 && item == currentItem
                 && currentShape != null
                 && !HeldItemVisibility.IsHidden(currentItem)
@@ -450,13 +463,30 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
-        /// Returns whether the item's rotation on the last surface is remembered: it left that surface in the usual
-        /// hold, and within <see cref="MemoryTime"/> seconds or while Keep Placement Rotation is on.
+        /// Returns whether the item's rotation on the last surface is remembered: its rules allow rotation memory, it
+        /// left that surface in the usual hold, and within <see cref="MemoryTime"/> seconds or while Keep Placement
+        /// Rotation is on.
         /// </summary>
         private bool RemembersRotationOnLastSurface()
         {
             return remembersRotation
+                && ItemRuleBook.Allows(currentItem, rules => rules.RotationMemory)
                 && (ModConfig.KeepPlacementRotation.Value || Time.time - leftSurfaceTime <= MemoryTime);
+        }
+
+        /// <summary>
+        /// Returns whether Neat Item Placement places the held <paramref name="item"/> on what its holder points at, as
+        /// the rules of the item and of the item it points at allow.
+        /// </summary>
+        public static bool PlacesOnSurfaceAimedAt(ShipItem item)
+        {
+            if (item == null || !ItemRuleBook.Allows(item, rules => rules.NeatPlacement))
+                return false;
+
+            PickupableItem surfaceItem = item.held != null && GoPointerFields.PointedAtButton != null
+                ? GoPointerFields.PointedAtButton(item.held) as PickupableItem
+                : null;
+            return surfaceItem == null || ItemRuleBook.Allows(surfaceItem, rules => rules.NeatPlacementOnIt);
         }
 
         /// <summary>

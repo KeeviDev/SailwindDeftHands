@@ -1,3 +1,4 @@
+using DeftHands.Api;
 using DeftHands.Configuration;
 using DeftHands.Utils;
 using UnityEngine;
@@ -26,12 +27,13 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Returns whether the held <paramref name="item"/> can be locked to the course: Compass Course Alignment is
-        /// on and runs, it is a compass that draws something, and the player is on a boat.
+        /// on and runs, it is a compass that draws something, its rules allow it, and the player is on a boat.
         /// </summary>
         public static bool CanLockToCourse(PickupableItem item)
         {
             return FeatureGuard.IsOn(ModConfig.CompassCourseAlignment)
                 && IsCompass(item)
+                && ItemRuleBook.Allows(item, rules => rules.CourseAlignment)
                 && item.held != null
                 && !HeldItemVisibility.IsHidden(item)
                 && RotationFrame.Boat != null
@@ -197,7 +199,8 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Gets the compass <paramref name="button"/> stands for and the physics twin it follows, and returns whether
-        /// it is a compass lying unnailed and loose on a boat while Compass Course Alignment is on and runs.
+        /// it is a compass lying unnailed and loose on a boat while Compass Course Alignment is on and runs and its
+        /// rules allow it.
         /// </summary>
         private static bool TryGetLyingCompass(GoPointerButton button, out ShipItem compass, out ItemRigidbody twin)
         {
@@ -206,6 +209,7 @@ namespace DeftHands.Runtime
             if (!FeatureGuard.IsOn(ModConfig.CompassCourseAlignment)
                 || compass == null
                 || !IsCompass(compass)
+                || !ItemRuleBook.Allows(compass, rules => rules.CourseAlignment)
                 || compass.held != null
                 || !compass.sold
                 || compass.nailed

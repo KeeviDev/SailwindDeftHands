@@ -1,3 +1,4 @@
+using DeftHands.Api;
 using DeftHands.Compat;
 using DeftHands.Configuration;
 using UnityEngine;
@@ -46,13 +47,13 @@ namespace DeftHands.Runtime
         private static Component hookTurnOwner;
 
         /// <summary>
-        /// Gets whether the held item currently takes roll input: it's wall-attachable and Wall Attachment Rotation is
-        /// on.
+        /// Gets whether the held item currently takes roll input: it's wall-attachable and
+        /// <see cref="WallPlacement.RollsForHanging"/>.
         /// </summary>
         public static bool IsActive =>
             currentItem != null
             && currentItem.wallAttachment
-            && ModConfig.WallAttachmentRotationEnabled.Value;
+            && WallPlacement.RollsForHanging(currentItem);
 
         /// <summary>
         /// Starts tracking the held item. A small item that's wall-attachable when picked up starts at the roll that
@@ -79,7 +80,8 @@ namespace DeftHands.Runtime
             {
                 Vector3 up = AttachmentSpace.UpInWorld(currentItem);
                 BigItemDeadzone.Restart(
-                    FacesWall(currentItem.transform.forward, up)
+                    UsesDeadzone
+                    && FacesWall(currentItem.transform.forward, up)
                     && Deadzone.IsAtRest(MeasureRoll(currentItem.transform.rotation, up)));
                 return;
             }
@@ -105,22 +107,22 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Returns whether Deft Hands turns the held <paramref name="item"/> itself in place of HooksHangMore's turn:
-        /// it is a hook HooksHangMore turns, and Wall Attachment Rotation is on or
-        /// <see cref="WallPlacement.TurnsItemsOnWall"/>.
+        /// it is a hook HooksHangMore turns, and <see cref="WallPlacement.RollsForHanging"/> or
+        /// <see cref="WallPlacement.TurnsItemOnWall"/>.
         /// </summary>
         public static bool TakesOverHook(ShipItem item)
         {
             return IsTurnedHook(item)
-                && (ModConfig.WallAttachmentRotationEnabled.Value || WallPlacement.TurnsItemsOnWall);
+                && (WallPlacement.RollsForHanging(item) || WallPlacement.TurnsItemOnWall(item));
         }
 
         /// <summary>
         /// Returns whether Deft Hands works out where the held <paramref name="item"/> attaches itself: it is a hook
-        /// HooksHangMore turns, and Easy Wall Hanging is on and runs or <see cref="TakesOverHook"/>.
+        /// HooksHangMore turns, and <see cref="WallPlacement.AimsForHanging"/> or <see cref="TakesOverHook"/>.
         /// </summary>
         public static bool AimsHook(ShipItem item)
         {
-            return IsTurnedHook(item) && (FeatureGuard.IsOn(ModConfig.EasyWallHanging) || TakesOverHook(item));
+            return IsTurnedHook(item) && (WallPlacement.AimsForHanging(item) || TakesOverHook(item));
         }
 
         /// <summary>
@@ -140,7 +142,7 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Moves the turn HooksHangMore's own controls gave the held hook into the hook's roll, on its surface while
-        /// <see cref="WallPlacement.TurnsItemsOnWall"/>, and sets HooksHangMore's turn back to none, while
+        /// <see cref="WallPlacement.TurnsItemOnWall"/>, and sets HooksHangMore's turn back to none, while
         /// <see cref="TakesOverHook"/>.
         /// </summary>
         public static void TakeHookTurn()
@@ -153,7 +155,7 @@ namespace DeftHands.Runtime
                 return;
 
             HooksHangMoreCompat.ClearTurn(hookTurnOwner);
-            if (WallPlacement.TurnsItemsOnWall)
+            if (WallPlacement.TurnsItemOnWall(currentItem))
                 WallAttachmentAdjustment.AddRoll(turn);
             else
                 AddRollInput(turn);
@@ -182,7 +184,7 @@ namespace DeftHands.Runtime
         /// </summary>
         public static void RecenterDeadzone()
         {
-            if (Mathf.Abs(rollInput) <= HalfDeadzone)
+            if (Mathf.Abs(rollInput) <= CurrentHalfDeadzone)
                 rollInput = 0f;
 
             BigItemDeadzone.Recenter();
@@ -195,7 +197,7 @@ namespace DeftHands.Runtime
         public static void RollBigItem(Transform item, Vector3 axis, float degrees)
         {
             Vector3 up = AttachmentSpace.UpInWorld(currentItem);
-            if (!FacesWall(item.forward, up))
+            if (!UsesDeadzone || !FacesWall(item.forward, up))
             {
                 BigItemDeadzone.Restart(false);
                 item.Rotate(axis, degrees, Space.World);
@@ -226,7 +228,7 @@ namespace DeftHands.Runtime
                 return;
 
             Vector3 up = AttachmentSpace.UpInWorld(currentItem);
-            if (FacesWall(item.forward, up))
+            if (UsesDeadzone && FacesWall(item.forward, up))
                 SetRoll(item, up, 0f);
             else
                 BigItemDeadzone.Restart(false);
@@ -395,14 +397,23 @@ namespace DeftHands.Runtime
             return Mathf.Abs(Vector3.Dot(forward, up)) <= MaxWallFacingY;
         }
 
+        /// <summary>
+        /// Gets whether the roll of the tracked item stops for a moment at upright, as its rules allow.
+        /// </summary>
+        private static bool UsesDeadzone => ItemRuleBook.Allows(currentItem, rules => rules.DeadZones);
+
+        /// <summary>Gets half the roll input the tracked item's dead zone takes, or 0 while it has none.</summary>
+        private static float CurrentHalfDeadzone => UsesDeadzone ? HalfDeadzone : 0f;
+
         private static float InputToRoll(float input)
         {
-            return Mathf.Abs(input) <= HalfDeadzone ? 0f : input - Mathf.Sign(input) * HalfDeadzone;
+            float halfDeadzone = CurrentHalfDeadzone;
+            return Mathf.Abs(input) <= halfDeadzone ? 0f : input - Mathf.Sign(input) * halfDeadzone;
         }
 
         private static float RollToInput(float roll)
         {
-            return Deadzone.IsAtRest(roll) ? 0f : roll + Mathf.Sign(roll) * HalfDeadzone;
+            return Deadzone.IsAtRest(roll) ? 0f : roll + Mathf.Sign(roll) * CurrentHalfDeadzone;
         }
     }
 }

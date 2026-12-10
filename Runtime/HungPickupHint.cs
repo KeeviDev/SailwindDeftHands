@@ -1,3 +1,4 @@
+using DeftHands.Api;
 using DeftHands.Configuration;
 using DeftHands.Utils;
 using HarmonyLib;
@@ -55,7 +56,8 @@ namespace DeftHands.Runtime
         /// Adds the line for picking up the item <paramref name="button"/> stands for as it hangs above the pickup line
         /// in <paramref name="controlsText"/> of <paramref name="lookUI"/>, with the keys next to it, when
         /// <paramref name="pointer"/> holds nothing, the item <see cref="HungItemPose.HangsSinceLoad"/>, the game shows
-        /// its pickup line, and <see cref="WallPlacement.AdjustsHangingPose"/>.
+        /// its pickup line, <see cref="WallPlacement.AdjustsHangingPose"/>, and the item's rules allow the line and
+        /// restoring the hung pose.
         /// </summary>
         public static void AddToLookText(
             LookUI lookUI,
@@ -69,10 +71,12 @@ namespace DeftHands.Runtime
                 || pointer == null
                 || pointer.GetHeldItem() != null
                 || modifierKey == KeyCode.None
-                || !WallPlacement.AdjustsHangingPose
+                || !(button is ShipItem hungItem)
+                || !WallPlacement.AdjustsHangingPose(hungItem)
+                || !ItemRuleBook.Allows(hungItem, rules => rules.HungPickupHint)
+                || !ItemRuleBook.Allows(hungItem, rules => rules.RestoreHungPose)
                 || !controlsText.text.StartsWith(PickupLine, StringComparison.Ordinal)
-                || !(button is ShipItem item)
-                || !HungItemPose.HangsSinceLoad(item)
+                || !HungItemPose.HangsSinceLoad(hungItem)
                 || !TryMakeCopies(lookUI))
                 return;
 

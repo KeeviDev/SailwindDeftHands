@@ -1,3 +1,4 @@
+using DeftHands.Api;
 using DeftHands.Configuration;
 using UnityEngine;
 
@@ -37,11 +38,11 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Returns whether <paramref name="tool"/> stays in the hand at any table or other surface for items until the
-        /// player starts placing it: when it is a fishing rod.
+        /// player starts placing it: as its rules say, or when it is a fishing rod.
         /// </summary>
         private static bool IsPlacedOnlyOnClick(ShipItem tool)
         {
-            return tool is ShipItemFishingRod;
+            return ItemRuleBook.Get(tool, rules => rules.ClickToPlace, tool is ShipItemFishingRod);
         }
 
         /// <summary>
@@ -121,25 +122,30 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Returns whether the player started placing <paramref name="item"/> on a surface, while Neat Item Placement
-        /// is on.
+        /// is on and the item's rules allow it.
         /// </summary>
         public static bool IsInPlaceMode(ShipItem item)
         {
-            return item != null && item == placingTool && FeatureGuard.IsOn(ModConfig.NeatItemPlacement);
+            return item != null
+                && item == placingTool
+                && FeatureGuard.IsOn(ModConfig.NeatItemPlacement)
+                && ItemRuleBook.Allows(item, rules => rules.NeatPlacement);
         }
 
         /// <summary>
-        /// Stops placing the tool held by <paramref name="holder"/> once Neat Item Placement is turned off, nobody
-        /// holds the tool, or it has been aimed at no table or other surface for items within Placement Reach for
-        /// <see cref="FurniturePlacement.MemoryTime"/> seconds. Must be called before the holder poses the held item
-        /// for the frame.
+        /// Stops placing the tool held by <paramref name="holder"/> once Neat Item Placement is turned off or the
+        /// tool's rules no longer allow it, nobody holds the tool, or it has been aimed at no table or other surface
+        /// for items within Placement Reach for <see cref="FurniturePlacement.MemoryTime"/> seconds. Must be called
+        /// before the holder poses the held item for the frame.
         /// </summary>
         public static void Update(GoPointer holder)
         {
             if (placingTool == null || (placingTool.held != null && placingTool.held != holder))
                 return;
 
-            if (!FeatureGuard.IsOn(ModConfig.NeatItemPlacement) || placingTool.held == null)
+            if (!FeatureGuard.IsOn(ModConfig.NeatItemPlacement)
+                || !ItemRuleBook.Allows(placingTool, rules => rules.NeatPlacement)
+                || placingTool.held == null)
             {
                 placingTool = null;
                 return;
@@ -153,13 +159,15 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Returns whether <paramref name="tool"/> is bought and its holder points at a table or other surface for
-        /// items, while Neat Item Placement is on.
+        /// items, while Neat Item Placement is on and places it there
+        /// (<see cref="FurniturePlacement.PlacesOnSurfaceAimedAt"/>).
         /// </summary>
         private static bool IsAimedAtSurface(ShipItem tool)
         {
             return tool.sold
                 && FeatureGuard.IsOn(ModConfig.NeatItemPlacement)
-                && SurfaceAim.IsPointedAtSurfaceForItems(tool);
+                && SurfaceAim.IsPointedAtSurfaceForItems(tool)
+                && FurniturePlacement.PlacesOnSurfaceAimedAt(tool);
         }
 
         /// <summary>

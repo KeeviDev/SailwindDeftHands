@@ -1,3 +1,4 @@
+using DeftHands.Api;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -37,11 +38,15 @@ namespace DeftHands.Utils
         }
 
         /// <summary>
-        /// Returns the heldRotationOffset <paramref name="item"/> rests at in the usual hold: a spyglass at whichever
-        /// of its raised and lowered poses is nearer its current offset, any other item at its prefab's.
+        /// Returns the heldRotationOffset <paramref name="item"/> rests at in the usual hold: the rest tilt its rules
+        /// give, a spyglass at whichever of its raised and lowered poses is nearer its current offset, any other item
+        /// at its prefab's.
         /// </summary>
         public static float GetRestingHeldRotationOffset(PickupableItem item)
         {
+            if (ItemRuleBook.TryGet(item, rules => rules.RestTilt, out float restTilt))
+                return restTilt;
+
             if (!(item is ShipItemSpyglass))
                 return GetPrefabHeldRotationOffset(item);
 

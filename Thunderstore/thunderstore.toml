@@ -22,6 +22,10 @@ source = "../bin/Release/DeftHands.dll"
 target = "DeftHands/DeftHands.dll"
 
 [[build.copy]]
+source = "../bin/Release/DeftHands.xml"
+target = "DeftHands/DeftHands.xml"
+
+[[build.copy]]
 source = "../CHANGELOG.md"
 target = "CHANGELOG.md"
 

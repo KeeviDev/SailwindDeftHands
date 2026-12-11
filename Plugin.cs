@@ -20,7 +20,7 @@ namespace DeftHands
     {
         public const string PLUGIN_GUID = "com.keevi.defthands";
         public const string PLUGIN_NAME = "Deft Hands";
-        public const string PLUGIN_VERSION = "1.2.1";
+        public const string PLUGIN_VERSION = "2.0.0";
 
         internal static ManualLogSource Log { get; private set; }
 

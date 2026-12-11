@@ -4,7 +4,7 @@ schemaVersion = "0.0.1"
 [package]
 namespace = "Keevi"
 name = "DeftHands"
-versionNumber = "1.2.1"
+versionNumber = "2.0.0"
 description = "QoL mod that gives you intuitive, smooth item rotation and a better item placement experience."
 websiteUrl = "https://github.com/KeeviDev/SailwindDeftHands"
 containsNsfwContent = false

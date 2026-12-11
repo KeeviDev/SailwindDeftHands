@@ -1,5 +1,7 @@
 # Changelog
 
+## [2.0.0] - 2026-12-11
+
 ### Added
 
 - **Extended small items rotation:** turn, push or pull a small item to switch it to the extended state, where it gets full freedom of movement, like big items (can be turned off with the new "Extended small items rotation" option, *needs "Mouse rotation control" enabled*)
@@ -96,6 +98,7 @@
 - Ability to disable legacy rotation control
 - Weight simulation with presets
 
+[2.0.0]: https://github.com/KeeviDev/SailwindDeftHands/releases/tag/v2.0.0
 [1.2.1]: https://github.com/KeeviDev/SailwindDeftHands/releases/tag/v1.2.1
 [1.2.0]: https://github.com/KeeviDev/SailwindDeftHands/releases/tag/v1.2.0
 [1.1.0]: https://github.com/KeeviDev/SailwindDeftHands/releases/tag/v1.1.0

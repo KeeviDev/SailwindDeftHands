@@ -157,6 +157,18 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
+        /// Returns whether a click with the rotation modifier key held puts the held <paramref name="item"/> down on the
+        /// table or other surface for items it is aimed at, in place of what that surface itself does with the item: it
+        /// <see cref="IsPlacing"/>, a rotation modifier key is set, and the item's rules don't say it uses the keys.
+        /// </summary>
+        public static bool PlacesOnModifierClick(PickupableItem item)
+        {
+            return ModConfig.RotationModifierKey.Value.MainKey != KeyCode.None
+                && !ItemRuleBook.Says(item, rules => rules.UsesKeys)
+                && IsPlacing(item);
+        }
+
+        /// <summary>
         /// Gets whether the held item is placed on the table or other surface for items it is aimed at this frame.
         /// </summary>
         public static bool IsPlacingHeldItem => instance != null && instance.CanPlace(instance.currentItem);

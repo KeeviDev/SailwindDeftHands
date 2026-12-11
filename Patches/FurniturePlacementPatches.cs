@@ -212,10 +212,33 @@ namespace DeftHands.Patches
 
         /// <summary>
         /// Clicks <paramref name="button"/> with <paramref name="heldItem"/> and returns whether the item is let go.
+        /// With the rotation modifier key held and no other key, an item
+        /// <see cref="FurniturePlacement.PlacesOnModifierClick"/> is put down without <paramref name="button"/> using
+        /// it.
         /// </summary>
         private static bool ClickWithItem(GoPointerButton button, PickupableItem heldItem)
         {
+            if (IsPlacedOnModifierClick(heldItem))
+                return TryPlace(heldItem);
+
             return button.OnItemClick(heldItem) && !TryStartPlacingTool(heldItem) && TryPlace(heldItem);
+        }
+
+        private static bool IsPlacedOnModifierClick(PickupableItem heldItem)
+        {
+            if (!FeatureGuard.IsRunning(ModConfig.NeatItemPlacement))
+                return false;
+
+            try
+            {
+                return ModInput.IsOnlyRotationModifierKeyHeldWithPickup()
+                    && FurniturePlacement.PlacesOnModifierClick(heldItem);
+            }
+            catch (Exception error)
+            {
+                FeatureGuard.ReportError(ModConfig.NeatItemPlacement, error);
+                return false;
+            }
         }
 
         /// <summary>

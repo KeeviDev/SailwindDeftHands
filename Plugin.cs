@@ -64,7 +64,7 @@ namespace DeftHands
             FeatureGuard.OnStop(ModConfig.CompassCourseAlignment, CompassAlignment.UnlockCourse);
             FeatureGuard.OnStop(ModConfig.EasyWallHanging, HeldItemAside.Disable);
             FeatureGuard.OnStop(ModConfig.WallAttachmentTopArrow, PreviewTopArrow.HideArrows);
-            FeatureGuard.OnStop(FeatureGuard.ControlsHints, HungPickupHint.HideKeys);
+            FeatureGuard.OnStop(FeatureGuard.ControlsHints, ModifierClickLine.HideKeys);
             FeatureGuard.OnStop(FeatureGuard.Core, RotationHandler.Disable);
             FeatureGuard.OnStop(FeatureGuard.Core, HeldItemTracker.ForgetCurrentItem);
             FeatureGuard.OnStop(FeatureGuard.Core, PushPullHandler.Disable);

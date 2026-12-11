@@ -1,5 +1,7 @@
 using BepInEx.Configuration;
 using DeftHands.Api;
+using System;
+using System.Linq;
 using UnityEngine;
 
 namespace DeftHands.Configuration
@@ -10,9 +12,35 @@ namespace DeftHands.Configuration
     /// </summary>
     internal static class ModInput
     {
+        private static readonly KeyCode[] AllKeys =
+            ((KeyCode[])Enum.GetValues(typeof(KeyCode))).Where(key => key != KeyCode.None).Distinct().ToArray();
+
         public static bool IsRotationModifierKeyHeld()
         {
             return IsMainKeyHeld(ModConfig.RotationModifierKey);
+        }
+
+        /// <summary>
+        /// Returns whether the Rotation Modifier Key is held with no key other than it and the bindings of the game's
+        /// pickup input.
+        /// </summary>
+        public static bool IsOnlyRotationModifierKeyHeldWithPickup()
+        {
+            KeyCode modifierKey = ModConfig.RotationModifierKey.Value.MainKey;
+            if (modifierKey == KeyCode.None || !Input.GetKey(modifierKey))
+                return false;
+
+            KeyCode pickupKey = GameInput.GetKeyCode(InputName.PickUp, input2: false, controller: false);
+            KeyCode pickupKey2 = GameInput.GetKeyCode(InputName.PickUp, input2: true, controller: false);
+            KeyCode pickupButton = GameInput.GetKeyCode(InputName.PickUp, input2: false, controller: true);
+            foreach (KeyCode key in AllKeys)
+            {
+                if (key != modifierKey && key != pickupKey && key != pickupKey2 && key != pickupButton
+                    && Input.GetKey(key))
+                    return false;
+            }
+
+            return true;
         }
 
         /// <summary>

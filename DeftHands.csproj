@@ -140,6 +140,8 @@
     <Compile Include="Runtime\HungItemPose.cs" />
     <Compile Include="Runtime\HungSurfaceFinder.cs" />
     <Compile Include="Runtime\HungPickupHint.cs" />
+    <Compile Include="Runtime\ModifierClickLine.cs" />
+    <Compile Include="Runtime\ModifierPlaceHint.cs" />
     <Compile Include="Runtime\HeldItemAside.cs" />
     <Compile Include="Runtime\ItemBoxRiders.cs" />
     <Compile Include="Runtime\ItemParts.cs" />

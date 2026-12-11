@@ -14,7 +14,7 @@ namespace DeftHands.Patches
     public static class ControlsTextPatches
     {
         /// <summary>
-        /// Hides the keys of <see cref="HungPickupHint"/>, then adds the compass course line and
+        /// Hides the keys of <see cref="ModifierClickLine"/>, then adds the compass course line and
         /// <see cref="RotationControlsHint"/> above the held item's controls text unless the item's rules turn its
         /// hints off, or clears the whole text while the held item is closer than its initial hold distance or a pull
         /// is taking it there.
@@ -28,7 +28,7 @@ namespace DeftHands.Patches
 
             try
             {
-                HungPickupHint.Hide(__instance);
+                ModifierClickLine.Hide(__instance);
                 if (CloseUpHold.IsCloserThanInitialDistance(item))
                 {
                     __instance.ClearText();
@@ -50,7 +50,8 @@ namespace DeftHands.Patches
         /// <summary>
         /// Matches the controls text of the item looked at to the held tool through <see cref="ToolControlsHint"/>,
         /// then, unless the rules of the held item or the item looked at turn their hints off, adds the compass course
-        /// line and the line for picking an item up as it hangs, and <see cref="RotationControlsHint"/> for a held item
+        /// line, the line for picking an item up as it hangs, the line for placing the held item with the rotation
+        /// modifier key held (<see cref="ModifierPlaceHint"/>), and <see cref="RotationControlsHint"/> for a held item
         /// placed on the surface looked at.
         /// </summary>
         [HarmonyPostfix]
@@ -74,6 +75,7 @@ namespace DeftHands.Patches
 
                 CompassCourseHint.AddToLookText(__instance, ___controlsText, button);
                 HungPickupHint.AddToLookText(__instance, ___controlsText, ___pointer, button);
+                ModifierPlaceHint.AddToLookText(__instance, ___controlsText, ___pointer);
                 if (___pointer != null)
                     RotationControlsHint.AddOnSurfaceTo(___controlsText, ___pointer.GetHeldItem());
             }
@@ -84,7 +86,7 @@ namespace DeftHands.Patches
         }
 
         /// <summary>
-        /// Hides the keys of <see cref="HungPickupHint"/> along with the game's own key icons.
+        /// Hides the keys of <see cref="ModifierClickLine"/> along with the game's own key icons.
         /// </summary>
         [HarmonyPostfix]
         [HarmonyPatch(typeof(LookUI), "HideIcons")]
@@ -95,7 +97,7 @@ namespace DeftHands.Patches
 
             try
             {
-                HungPickupHint.Hide(__instance);
+                ModifierClickLine.Hide(__instance);
             }
             catch (Exception error)
             {

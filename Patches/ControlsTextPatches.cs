@@ -48,6 +48,31 @@ namespace DeftHands.Patches
         }
 
         /// <summary>
+        /// Clears the controls text before the game writes it for the surface looked at, while the held item is being
+        /// placed on that surface.
+        /// </summary>
+        [HarmonyPrefix]
+        [HarmonyPriority(Priority.First)]
+        [HarmonyPatch(typeof(LookUI), nameof(LookUI.ShowLookText))]
+        private static void BeforeShowLookText(TextMesh ___controlsText, GoPointer ___pointer)
+        {
+            if (!FeatureGuard.IsRunning(FeatureGuard.ControlsHints))
+                return;
+
+            try
+            {
+                if (___controlsText != null
+                    && ___pointer != null
+                    && FurniturePlacement.IsPlacing(___pointer.GetHeldItem()))
+                    ___controlsText.text = "";
+            }
+            catch (Exception error)
+            {
+                FeatureGuard.ReportError(FeatureGuard.ControlsHints, error);
+            }
+        }
+
+        /// <summary>
         /// Matches the controls text of the item looked at to the held tool through <see cref="ToolControlsHint"/>,
         /// then, unless the rules of the held item or the item looked at turn their hints off, adds the compass course
         /// line, the line for picking an item up as it hangs, the line for placing the held item with the rotation

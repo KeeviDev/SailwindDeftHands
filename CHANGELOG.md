@@ -3,6 +3,7 @@
 ### Fixed
 
 - Fixed key conflicts with Alt + LMB/F placement
+- Fixed controls hint lines repeating up the screen while placing an item on some surfaces
 
 ## [2.0.0] - 2026-12-11
 

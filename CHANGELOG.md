@@ -1,5 +1,9 @@
 # Changelog
 
+### Fixed
+
+- Fixed key conflicts with Alt + LMB/F placement
+
 ## [2.0.0] - 2026-12-11
 
 ### Added

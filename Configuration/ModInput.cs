@@ -12,8 +12,17 @@ namespace DeftHands.Configuration
     /// </summary>
     internal static class ModInput
     {
-        private static readonly KeyCode[] AllKeys =
-            ((KeyCode[])Enum.GetValues(typeof(KeyCode))).Where(key => key != KeyCode.None).Distinct().ToArray();
+        /// <summary>
+        /// The keyboard and mouse keys, without the lock keys, which read as held while they are toggled on.
+        /// </summary>
+        private static readonly KeyCode[] KeyboardAndMouseKeys = ((KeyCode[])Enum.GetValues(typeof(KeyCode)))
+            .Where(key => key != KeyCode.None
+                && key < KeyCode.JoystickButton0
+                && key != KeyCode.CapsLock
+                && key != KeyCode.Numlock
+                && key != KeyCode.ScrollLock)
+            .Distinct()
+            .ToArray();
 
         public static bool IsRotationModifierKeyHeld()
         {
@@ -21,8 +30,8 @@ namespace DeftHands.Configuration
         }
 
         /// <summary>
-        /// Returns whether the Rotation Modifier Key is held with no key other than it and the bindings of the game's
-        /// pickup input.
+        /// Returns whether the Rotation Modifier Key is held with no other keyboard or mouse key than the bindings of
+        /// the game's pickup input, and the Left Ctrl Windows sends with AltGr while the modifier key is Right Alt.
         /// </summary>
         public static bool IsOnlyRotationModifierKeyHeldWithPickup()
         {
@@ -33,14 +42,28 @@ namespace DeftHands.Configuration
             KeyCode pickupKey = GameInput.GetKeyCode(InputName.PickUp, input2: false, controller: false);
             KeyCode pickupKey2 = GameInput.GetKeyCode(InputName.PickUp, input2: true, controller: false);
             KeyCode pickupButton = GameInput.GetKeyCode(InputName.PickUp, input2: false, controller: true);
-            foreach (KeyCode key in AllKeys)
+            bool isAltGrModifier = modifierKey == KeyCode.RightAlt || modifierKey == KeyCode.AltGr;
+            foreach (KeyCode key in KeyboardAndMouseKeys)
             {
-                if (key != modifierKey && key != pickupKey && key != pickupKey2 && key != pickupButton
-                    && Input.GetKey(key))
+                bool isAllowed = key == modifierKey
+                    || key == pickupKey
+                    || key == pickupKey2
+                    || key == pickupButton
+                    || (isAltGrModifier && IsSentWithAltGr(key));
+                if (!isAllowed && Input.GetKey(key))
                     return false;
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Returns whether Windows reports <paramref name="key"/> held while the AltGr key is pressed: Right Alt, AltGr
+        /// and the Left Ctrl sent with them.
+        /// </summary>
+        private static bool IsSentWithAltGr(KeyCode key)
+        {
+            return key == KeyCode.RightAlt || key == KeyCode.AltGr || key == KeyCode.LeftControl;
         }
 
         /// <summary>

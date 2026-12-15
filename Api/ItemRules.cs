@@ -218,7 +218,7 @@ namespace DeftHands.Api
 
         /// <summary>
         /// Gives the mass, in the units of <c>ShipItem.mass</c>, Deft Hands works out how heavy the item feels from,
-        /// in place of the item's own. A set of rules gives either this or <see cref="Heaviness"/>.
+        /// in place of the item's own with its contents. A set of rules gives either this or <see cref="Heaviness"/>.
         /// </summary>
         public Func<PickupableItem, float> Mass;
 

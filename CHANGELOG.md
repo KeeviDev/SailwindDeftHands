@@ -1,5 +1,9 @@
 # Changelog
 
+### Changed
+
+- Weight simulation now counts the contents of containers
+
 ### Fixed
 
 - Fixed key conflicts with Alt + LMB/F placement

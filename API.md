@@ -156,7 +156,7 @@ and call it from a separate method, so your mod still works with an older Deft H
 | Rule | Type | What it does |
 |---|---|---|
 | `Heaviness` | float, 0 to 1 | How heavy the item feels when rotated and reset. Replaces the weight Deft Hands takes from the item's mass. 0: no inertia. 1: like the heaviest items. The player's weight preset still applies. |
-| `Mass` | float, `ShipItem.mass` units | The mass Deft Hands takes the weight from, instead of the item's own `ShipItem.mass`. For example, the sum of the crates on a pallet. |
+| `Mass` | float, `ShipItem.mass` units | The mass Deft Hands takes the weight from, instead of the item's own mass with its contents, as the game gives its rigidbody. For example, the sum of the crates on a pallet. |
 
 Set either `Heaviness` or `Mass` in one rule set. `AddRules` throws an `ArgumentException` if both are set. It checks
 this only when you add the rules: if you set the other one later, `Heaviness` wins.

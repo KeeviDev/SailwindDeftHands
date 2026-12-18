@@ -22,6 +22,15 @@ namespace DeftHands.Runtime
             AccessTools.FieldRefAccess<ShipItemBottle, float>("initialHoldDistance");
 
         /// <summary>
+        /// Returns how many times its heldRotationOffset the game tilts <paramref name="item"/> in the hand:
+        /// <see cref="TiltPerOffset"/> for a mug or bucket, 1 for any other item.
+        /// </summary>
+        public static float GetTiltPerOffset(PickupableItem item)
+        {
+            return item is ShipItemBottle bottle && IsMugOrBucket(bottle) ? TiltPerOffset : 1f;
+        }
+
+        /// <summary>
         /// Returns whether <paramref name="bottle"/> is a mug or bucket the game levels in the hand this frame, held in
         /// the hand, and its rules don't leave its pose to the item.
         /// </summary>

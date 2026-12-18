@@ -295,7 +295,7 @@ namespace DeftHands.Runtime
         /// Applies this frame's input to the held item's rotation, as to a big item for an item held like one, on the
         /// axes its rules and Lock Tilt allow; Lock Tilt applies to a small item in the hand only while
         /// <see cref="ExtendedHold.IsEnabled"/>, and only an item that <see cref="PickupableItemUtils.TiltsInHand"/>
-        /// tilts there.
+        /// tilts there, through <see cref="HeldItemTilt"/>.
         /// Horizontal movement on the roll axis also rolls wall-attachable small items for attaching; while
         /// <see cref="RotatesInHand"/> is false, that roll is all the input does. While
         /// <see cref="WallPlacement.TurnsOnWall"/>, the input tilts the item to its surface while
@@ -344,7 +344,7 @@ namespace DeftHands.Runtime
             else if (PickupableItemUtils.TiltsInHand(currentItem)
                 && (!ExtendedHold.IsEnabled || !ModInput.IsTiltLocked(currentItem)))
             {
-                currentItem.heldRotationOffset += tiltInput * singleAxisSensitivity;
+                HeldItemTilt.Add(currentItem, tiltInput * singleAxisSensitivity);
             }
         }
 

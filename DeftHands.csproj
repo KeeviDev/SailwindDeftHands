@@ -167,6 +167,7 @@
     <Compile Include="Runtime\AxisSnapping.cs" />
     <Compile Include="Runtime\MugPose.cs" />
     <Compile Include="Runtime\HeldItemHeading.cs" />
+    <Compile Include="Runtime\HeldItemTilt.cs" />
     <Compile Include="Runtime\BigItemFacing.cs" />
     <Compile Include="Patches\BigItemFacingPatch.cs" />
     <Compile Include="Runtime\RotationControlsHint.cs" />
@@ -189,6 +190,7 @@
     <Compile Include="Patches\UnheldBarrelPatch.cs" />
     <Compile Include="Patches\MugPosePatch.cs" />
     <Compile Include="Patches\HeldItemHeadingPatch.cs" />
+    <Compile Include="Patches\ScrollTiltPatch.cs" />
     <Compile Include="Compat\NandTweaksCompat.cs" />
     <Compile Include="Compat\KeeviFixesCompat.cs" />
     <Compile Include="Compat\HooksHangMoreCompat.cs" />

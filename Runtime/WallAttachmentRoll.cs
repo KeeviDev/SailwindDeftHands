@@ -13,7 +13,7 @@ namespace DeftHands.Runtime
     internal static class WallAttachmentRoll
     {
         /// <summary>Degrees of roll input the item stays upright for while turning through upright.</summary>
-        private const float UprightDeadzoneDegrees = 18f;
+        private const float UprightDeadzoneDegrees = 14f;
 
         /// <summary>
         /// Items facing more steeply up or down than this face a ceiling, floor or tabletop rather

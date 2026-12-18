@@ -15,7 +15,7 @@ namespace DeftHands.Runtime
     internal static class WallAttachmentAdjustment
     {
         /// <summary>Degrees of input the item stays upright or flat on an axis for while turning through it.</summary>
-        private const float DeadzoneDegrees = 18f;
+        private const float DeadzoneDegrees = 14f;
 
         /// <summary>Farthest the item hangs into or out from its surface, in metres.</summary>
         public const float MaxDepth = 0.8f;

@@ -11,6 +11,7 @@
 
 ### Fixed
 
+- Fixed mugs, the bucket, and pots in your hand suddenly jumping when you tilt them steeply (vanilla bug)
 - Fixed key conflicts with Alt + LMB/F placement
 - Fixed controls hint lines repeating up the screen while placing an item on some surfaces
 

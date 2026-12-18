@@ -8,7 +8,7 @@
 - **Predictable rotation:** items turn, roll and tilt around level axes, following the deck on a boat
 - **Push and pull:** scroll to move the held item closer or farther
   - Compasses, including the sun compass, can be pulled right up to your face, so it is easier to determine local noon
-- **Extended small items rotation:** turn, push or pull a small item to switch it to the extended state, where it gets full freedom of movement, like big items
+- **Extended small items rotation:** turn a small item to the side, push or pull it to switch it to the extended state, where it gets full freedom of movement, like big items
 - **Reworked item placement on furniture:** a more precise way to place items on tables, shelves and other furniture, with full rotation
 - **Improved wall attachment system:** the held item moves aside to clear the view, with the ability to set the rotation and depth of the item you hang
 - **Compass course alignment:** turn a compass lying on deck to the boat's course, or keep the one in your hand on course while you carry it or put it on a table
@@ -79,7 +79,7 @@ Tweak everything in `BepInEx/config/com.keevi.defthands.cfg`, or in-game with [C
 | Held Item Features | Mouse rotation control | On | Rotate the item in your hand by moving the mouse while the modifier key is held. |
 | Held Item Features | Push/pull control ¹ | Scroll | Scroll moves the held item closer or farther, or only together with the modifier key (Scroll With Modifier Key Only). |
 | Small Item Features | Compass course alignment | On | Press RMB on a compass you hold to keep it on the boat's course, or on one lying on deck to turn it to the course. |
-| Small Item Features | Extended small items rotation ² | On | Turn, push or pull a small item and it gets full freedom of movement, like big items. |
+| Small Item Features | Extended small items rotation ² | On | Turn a small item to the side, push or pull it and it gets full freedom of movement, like big items. |
 | Small Item Features | Neat item placement | On | Reworked, more precise placing of items on furniture, with full rotation. |
 | Wall Attachment Features | Easy wall hanging | On | Items hang exactly at the point where you look, and the item in your hand moves aside so you can see the spot. |
 | Wall Attachment Features | Wall attachment depth | On | Scroll with the modifier key to hang items deeper in or farther out. |

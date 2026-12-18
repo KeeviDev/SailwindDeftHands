@@ -30,6 +30,15 @@ namespace DeftHands.Utils
         }
 
         /// <summary>
+        /// Returns whether heldRotationOffset tilts <paramref name="item"/> in the hand: false for a compass whose pitch
+        /// the game holds at zero.
+        /// </summary>
+        public static bool TiltsInHand(PickupableItem item)
+        {
+            return !(item is ShipItemCompass compass && compass.lockX);
+        }
+
+        /// <summary>
         /// Returns whether the item's class overrides PickupableItem.OnScroll.
         /// </summary>
         public static bool OverridesOnScroll(PickupableItem item)

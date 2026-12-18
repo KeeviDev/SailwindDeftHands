@@ -60,8 +60,8 @@ namespace DeftHands.Api
         public Func<PickupableItem, bool> KeepsLevel;
 
         /// <summary>
-        /// Takes the frame's mouse movement for the rotated item, after inertia and before inversion, and returns true
-        /// when it used it, so Deft Hands does not rotate the item this frame.
+        /// Takes the frame's mouse movement for the rotated item, after axis snapping and inertia and before inversion,
+        /// and returns true when it used it, so Deft Hands does not rotate the item this frame.
         /// </summary>
         public Func<PickupableItem, Vector2, bool> HandleRotation;
 

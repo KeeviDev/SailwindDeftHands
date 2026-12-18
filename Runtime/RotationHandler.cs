@@ -40,6 +40,8 @@ namespace DeftHands.Runtime
 
         private readonly RotationInertia inertia = new RotationInertia();
 
+        private readonly AxisSnapping axisSnapping = new AxisSnapping();
+
         private readonly OrientationReset orientationReset = new OrientationReset();
 
         /// <summary>Gets whether the held item is still easing into the pose the last reset gave it.</summary>
@@ -126,6 +128,7 @@ namespace DeftHands.Runtime
         {
             currentItem = item;
             inertia.Reset();
+            axisSnapping.Reset();
             orientationReset.Stop();
         }
 
@@ -199,11 +202,34 @@ namespace DeftHands.Runtime
             }
             else if (!rotatesOnSurface)
             {
-                FurniturePlacement.GetInstance().ForgetRotation();
-                ExtendedHold.GetInstance().TryHoldLikeBig(currentItem);
+                if (!KeepsInHand(currentItem) && ExtendedHold.GetInstance().TryHoldLikeBig(currentItem))
+                    FurniturePlacement.GetInstance().ForgetRotation();
+
                 RotateHeldItem(input.x, input.y);
                 DeftHandsApi.RaiseRotated(currentItem);
             }
+        }
+
+        /// <summary>
+        /// Returns whether the current stroke leaves the small <paramref name="item"/> in the hand: the item
+        /// <see cref="DecidesInHand"/> and the stroke's direction is undecided or up/down.
+        /// </summary>
+        private bool KeepsInHand(PickupableItem item)
+        {
+            return DecidesInHand(item)
+                && (axisSnapping.Axis == AxisSnapping.StrokeAxis.Undecided
+                    || axisSnapping.Axis == AxisSnapping.StrokeAxis.Vertical);
+        }
+
+        /// <summary>
+        /// Returns whether the stroke decides if the small <paramref name="item"/> stays in the hand: the item isn't
+        /// held like a big item yet but can be, and it <see cref="PickupableItemUtils.TiltsInHand"/>.
+        /// </summary>
+        private static bool DecidesInHand(PickupableItem item)
+        {
+            return !ExtendedHold.IsHeldLikeBig(item)
+                && ExtendedHold.CanHoldLikeBig(item)
+                && PickupableItemUtils.TiltsInHand(item);
         }
 
         /// <summary>
@@ -218,12 +244,13 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
-        /// Returns this frame's mouse movement, smoothed according to the held item's weight when rotation inertia is
-        /// enabled.
+        /// Returns this frame's mouse movement as <see cref="AxisSnapping"/> lets it through, smoothed according to the
+        /// held item's weight when rotation inertia is enabled.
         /// </summary>
         private Vector2 ReadMouseInput()
         {
-            return inertia.Apply(new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y")), currentItem);
+            var mouse = new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y"));
+            return inertia.Apply(axisSnapping.Filter(mouse, DecidesInHand(currentItem)), currentItem);
         }
 
         private void BeginRotation()
@@ -246,6 +273,7 @@ namespace DeftHands.Runtime
         {
             wasRotating = false;
             inertia.Reset();
+            axisSnapping.Reset();
             WallAttachmentRoll.RecenterDeadzone();
             WallAttachmentAdjustment.RecenterDeadzone();
         }
@@ -265,7 +293,9 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Applies this frame's input to the held item's rotation, as to a big item for an item held like one, on the
-        /// axes its rules allow.
+        /// axes its rules and Lock Tilt allow; Lock Tilt applies to a small item in the hand only while
+        /// <see cref="ExtendedHold.IsEnabled"/>, and only an item that <see cref="PickupableItemUtils.TiltsInHand"/>
+        /// tilts there.
         /// Horizontal movement on the roll axis also rolls wall-attachable small items for attaching; while
         /// <see cref="RotatesInHand"/> is false, that roll is all the input does. While
         /// <see cref="WallPlacement.TurnsOnWall"/>, the input tilts the item to its surface while
@@ -311,7 +341,8 @@ namespace DeftHands.Runtime
                 BigItemRotation.Rotate(
                     currentItem, mainCamera, sideInput, tiltInput, sensitivity, turnsInsteadOfRolling);
             }
-            else
+            else if (PickupableItemUtils.TiltsInHand(currentItem)
+                && (!ExtendedHold.IsEnabled || !ModInput.IsTiltLocked(currentItem)))
             {
                 currentItem.heldRotationOffset += tiltInput * singleAxisSensitivity;
             }

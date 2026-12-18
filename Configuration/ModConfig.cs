@@ -130,8 +130,8 @@ namespace DeftHands.Configuration
                 "Extended small items rotation",
                 true,
                 new ConfigDescription(
-                    "Turn, push or pull a small item to switch it to the extended state, where it gets full freedom " +
-                    "of movement, like big items. Needs \"Mouse rotation control\" turned on."));
+                    "Turn a small item to the side, push or pull it to switch it to the extended state, where it " +
+                    "gets full freedom of movement, like big items. Needs \"Mouse rotation control\" turned on."));
 
             CompassCourseAlignment = config.Bind(
                 SmallItemFeaturesSection,

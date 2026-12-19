@@ -1,4 +1,5 @@
 using DeftHands.Configuration;
+using System;
 using UnityEngine;
 
 namespace DeftHands.Runtime
@@ -38,7 +39,9 @@ namespace DeftHands.Runtime
 
         private static bool NamesUseOfHeldItem(string pickupKeyLine)
         {
-            return pickupKeyLine.Length > 0 && pickupKeyLine != PlaceLine && pickupKeyLine != PickupLine;
+            return pickupKeyLine.Length > 0
+                && !string.Equals(pickupKeyLine, PlaceLine, StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(pickupKeyLine, PickupLine, StringComparison.OrdinalIgnoreCase);
         }
     }
 }

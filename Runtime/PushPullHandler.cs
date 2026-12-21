@@ -313,11 +313,15 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Returns the closest distance, in metres, the small <paramref name="item"/> is pulled to in the hand or held
-        /// like a big item.
+        /// like a big item: <see cref="CloseUpHold.MinDistance"/> for an item that can be held close up, otherwise
+        /// <see cref="MinHoldDistance"/> or the item's initial hold distance, whichever is closer.
         /// </summary>
         private static float MinSmallItemDistance(PickupableItem item)
         {
-            return CloseUpHold.CanHoldCloseUp(item) ? CloseUpHold.MinDistance : MinHoldDistance;
+            if (CloseUpHold.CanHoldCloseUp(item))
+                return CloseUpHold.MinDistance;
+
+            return Mathf.Min(MinHoldDistance, PickupableItemUtils.GetInitialHoldDistance(item));
         }
 
         /// <summary>

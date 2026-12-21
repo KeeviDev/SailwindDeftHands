@@ -16,6 +16,10 @@ namespace DeftHands.Utils
 
         private static readonly Dictionary<Type, Type> OnScrollOwnerByType = new Dictionary<Type, Type>();
 
+        private static PickupableItem lastInitialDistanceItem;
+
+        private static float lastInitialDistance;
+
         /// <summary>
         /// Returns whether the item reacts to the scroll wheel itself: its class overrides PickupableItem.OnScroll,
         /// except a compass without a latitude scale, whose override does nothing.
@@ -69,6 +73,24 @@ namespace DeftHands.Utils
         public static float GetPrefabHeldRotationOffset(PickupableItem item)
         {
             return TryGetPrefabItem(item, out PickupableItem prefabItem) ? prefabItem.heldRotationOffset : 0f;
+        }
+
+        /// <summary>
+        /// Returns the initial hold distance the rules of <paramref name="item"/> give, or the hold distance its prefab
+        /// gives it (<see cref="GetPrefabHoldDistance"/>), read once for each item in a row that is asked about.
+        /// </summary>
+        public static float GetInitialHoldDistance(PickupableItem item)
+        {
+            if (ItemRuleBook.TryGet(item, rules => rules.InitialHoldDistance, out float initialDistance))
+                return initialDistance;
+
+            if (!ReferenceEquals(item, lastInitialDistanceItem))
+            {
+                lastInitialDistanceItem = item;
+                lastInitialDistance = GetPrefabHoldDistance(item);
+            }
+
+            return lastInitialDistance;
         }
 
         /// <summary>

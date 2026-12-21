@@ -8,6 +8,7 @@
 
 - A small item in your hand now tilts the vanilla way when you move the mouse up or down, without switching to the extended state
 - Weight simulation now counts the contents of containers
+- Small items can now be pulled as close as they start in your hand
 
 ### Fixed
 

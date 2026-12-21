@@ -23,10 +23,6 @@ namespace DeftHands.Runtime
         /// </summary>
         private const float PullTargetMargin = 0.02f;
 
-        private static PickupableItem lastItem;
-
-        private static float lastInitialDistance;
-
         /// <summary>
         /// Returns whether <paramref name="item"/> can be pulled as close as <see cref="MinDistance"/>: as its rules
         /// say, or, when they don't, when it is a compass; never while they pause Deft Hands for it.
@@ -46,7 +42,7 @@ namespace DeftHands.Runtime
         {
             return CanHoldCloseUp(item)
                 && HoldDepth.TryGetPivotDepth(item, out float depth)
-                && depth <= InitialDistanceOf(item) + Tolerance;
+                && depth <= PickupableItemUtils.GetInitialHoldDistance(item) + Tolerance;
         }
 
         /// <summary>
@@ -58,30 +54,12 @@ namespace DeftHands.Runtime
             if (!CanHoldCloseUp(item) || !HoldDepth.TryGetPivotDepth(item, out float depth))
                 return false;
 
-            float initialDistance = InitialDistanceOf(item);
+            float initialDistance = PickupableItemUtils.GetInitialHoldDistance(item);
             if (depth < initialDistance - Tolerance)
                 return true;
 
             float targetDepth = depth + PushPullHandler.GetInstance().GetPendingOffset(item);
             return depth <= initialDistance + PullTargetMargin && targetDepth < initialDistance - Tolerance;
-        }
-
-        /// <summary>
-        /// Returns the initial hold distance the rules of <paramref name="item"/> give, or the hold distance its prefab
-        /// gives it, read once for each item in a row that is asked about.
-        /// </summary>
-        private static float InitialDistanceOf(PickupableItem item)
-        {
-            if (ItemRuleBook.TryGet(item, rules => rules.InitialHoldDistance, out float initialDistance))
-                return initialDistance;
-
-            if (!ReferenceEquals(item, lastItem))
-            {
-                lastItem = item;
-                lastInitialDistance = PickupableItemUtils.GetPrefabHoldDistance(item);
-            }
-
-            return lastInitialDistance;
         }
     }
 }

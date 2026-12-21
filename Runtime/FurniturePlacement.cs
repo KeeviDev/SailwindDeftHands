@@ -414,13 +414,16 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
-        /// Works out the pose the current item rests in on the surface looked at, moved out of what it would reach into
-        /// when it would stay where it is let go, and returns whether it can rest there.
+        /// Works out the pose the current item rests in on the surface looked at, against the real shape of an item
+        /// looked at (<see cref="SurfaceItemShape"/>), moved out of what it would reach into when it would stay where it
+        /// is let go, and returns whether it can rest there.
         /// </summary>
         private bool TryUpdatePose()
         {
             if (!SurfaceAim.TryGetHit(out Vector3 point, out Vector3 normal))
                 return false;
+
+            SurfaceItemShape.TryAimAtTwin(currentItem, ref point, ref normal);
 
             bool liesOnAnyFace = currentShape.IsFlat && !ExtendedHold.IsHeldLikeBig(currentItem);
             bool restsOnFace = RestsOnFace(currentItem, liesOnAnyFace, normal);

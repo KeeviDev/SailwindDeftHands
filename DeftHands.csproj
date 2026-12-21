@@ -168,6 +168,7 @@
     <Compile Include="Runtime\MugPose.cs" />
     <Compile Include="Runtime\HeldItemHeading.cs" />
     <Compile Include="Runtime\HeldItemTilt.cs" />
+    <Compile Include="Runtime\SurfaceItemShape.cs" />
     <Compile Include="Runtime\BigItemFacing.cs" />
     <Compile Include="Patches\BigItemFacingPatch.cs" />
     <Compile Include="Runtime\RotationControlsHint.cs" />

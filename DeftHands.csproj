@@ -133,6 +133,7 @@
     <Compile Include="Api\ItemRuleBook.cs" />
     <Compile Include="Api\ItemRules.cs" />
     <Compile Include="Runtime\CloseUpHold.cs" />
+    <Compile Include="Runtime\CloseUpLook.cs" />
     <Compile Include="Runtime\CompassCourseHint.cs" />
     <Compile Include="Runtime\WallAttachmentRoll.cs" />
     <Compile Include="Runtime\WallAttachmentAdjustment.cs" />
@@ -172,6 +173,7 @@
     <Compile Include="Runtime\BigItemFacing.cs" />
     <Compile Include="Patches\BigItemFacingPatch.cs" />
     <Compile Include="Runtime\RotationControlsHint.cs" />
+    <Compile Include="Patches\CloseUpHintsPatch.cs" />
     <Compile Include="Patches\ControlsTextPatches.cs" />
     <Compile Include="Patches\ModifierPickupClickPatch.cs" />
     <Compile Include="Patches\HeldItemTrackingPatches.cs" />

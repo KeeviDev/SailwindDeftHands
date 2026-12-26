@@ -8,7 +8,7 @@ namespace DeftHands.Runtime
 {
     /// <summary>
     /// Rotates the held item with mouse movement while a rotation key is held
-    /// (<see cref="ModInput.IsRotationKeyHeld"/>), optionally smoothed to make heavier items feel weighted.
+    /// (<see cref="IsRotationKeyHeld"/>), optionally smoothed to make heavier items feel weighted.
     /// </summary>
     public class RotationHandler : MonoBehaviour
     {
@@ -53,7 +53,7 @@ namespace DeftHands.Runtime
         /// a surface for items, or for a compass locked to the course.
         /// </summary>
         public bool IsRotating =>
-            ModInput.IsRotationKeyHeld(currentItem)
+            IsRotationKeyHeld(currentItem)
             && IsHoldingRotatableItem
             && TakesMouseRotation(currentItem)
             && !CompassAlignment.IsLockedToCourse(currentItem);
@@ -72,6 +72,18 @@ namespace DeftHands.Runtime
                 || !PickupableItemUtils.HasCustomOnScroll(currentItem)
                 || ExtendedHold.IsHeldLikeBig(currentItem)
                 || ExtendedHold.CanHoldLikeBig(currentItem));
+
+        /// <summary>
+        /// Returns whether the player holds a key that rotates <paramref name="item"/> with the mouse: the Rotation
+        /// Modifier Key, or, with Secondary Rotation with Modifier Key off, the Secondary Rotation Key on its own while
+        /// <see cref="ModInput.RotatesOnSecondaryAxis"/> or <see cref="WallAttachmentAdjustment.TakesTiltInput"/>.
+        /// </summary>
+        private static bool IsRotationKeyHeld(PickupableItem item)
+        {
+            return ModInput.IsRotationModifierKeyHeld()
+                || (!ModConfig.SecondaryRotationWithModifierKey.Value
+                    && (ModInput.RotatesOnSecondaryAxis(item) || WallAttachmentAdjustment.TakesTiltInput(item)));
+        }
 
         /// <summary>
         /// Returns whether mouse movement with a rotation key held turns the held <paramref name="item"/> where it is

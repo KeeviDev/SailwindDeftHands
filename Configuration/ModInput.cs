@@ -84,17 +84,6 @@ namespace DeftHands.Configuration
             return ModConfig.PushPullEnabled && (!PushPullNeedsModifierKey || IsRotationModifierKeyHeld());
         }
 
-        /// <summary>
-        /// Returns whether the player holds a key that rotates <paramref name="item"/> with the mouse: the Rotation
-        /// Modifier Key, or the Secondary Rotation Key on its own while <see cref="RotatesOnSecondaryAxis"/> and
-        /// Secondary Rotation with Modifier Key is off.
-        /// </summary>
-        public static bool IsRotationKeyHeld(PickupableItem item)
-        {
-            return IsRotationModifierKeyHeld()
-                || (!ModConfig.SecondaryRotationWithModifierKey.Value && RotatesOnSecondaryAxis(item));
-        }
-
         public static bool IsSecondaryRotationKeyHeld()
         {
             return IsMainKeyHeld(ModConfig.SecondaryRotationKey);

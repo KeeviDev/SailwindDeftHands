@@ -128,4 +128,4 @@ Report bugs in the [Deft Hands post](https://discord.com/channels/89825803078379
 
 Deft Hands has an API that lets other mods adapt it to their items: see [API.md](https://github.com/KeeviDev/SailwindDeftHands/blob/master/API.md).
 
-Current API version: 1
+Current API version: 2

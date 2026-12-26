@@ -225,6 +225,12 @@ namespace DeftHands.Api
         /// <summary>Decides whether Deft Hands adds its lines to the item's controls hint.</summary>
         public Func<PickupableItem, bool> ControlsHints;
 
+        /// <summary>
+        /// Decides whether the hints of the item looked at up close with empty hands hide: all of them for an item that
+        /// attaches to walls, only the controls for any other item.
+        /// </summary>
+        public Func<PickupableItem, bool> HidesCloseHints;
+
         /// <summary>Decides whether the item let go keeps the pose it was shown in.</summary>
         public Func<PickupableItem, bool> LetGoPose;
 

@@ -17,7 +17,7 @@ namespace DeftHands.Api
         /// Gets the version of the installed Deft Hands API. It grows when members are added; existing members keep
         /// their meaning.
         /// </summary>
-        public static int ApiVersion => 1;
+        public static int ApiVersion => 2;
 
         /// <summary>Occurs when Deft Hands starts tracking an item the player picked up.</summary>
         public static event Action<PickupableItem> PickedUp;

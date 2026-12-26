@@ -43,7 +43,8 @@ them again.
 
 `DeftHandsApi.ApiVersion` gives the version of the installed API. It grows when new rules and calls are added. If your
 mod uses something added in a later version, check the version first, for example `if (DeftHandsApi.ApiVersion >= 2)`,
-and call it from a separate method, so your mod still works with an older Deft Hands.
+and call it from a separate method, so your mod still works with an older Deft Hands. Rules and calls added after
+version 1 say so in their description.
 
 ## How rules work
 
@@ -82,7 +83,7 @@ and call it from a separate method, so your mod still works with an older Deft H
 | `AxisSwap` | bool | The secondary rotation key switches between rolling and turning. `false`: turns off the secondary axis, so the key does nothing. |
 | `Stabilization` | bool | An item held like a big item keeps facing the same way when the player looks up or down or turns around, as the player's "Horizontal stabilization" and "Heading stabilization" settings say. `false`: it follows the player's view. |
 | `KeepsLevel` | bool | `true`: the item rotates around level axes that follow the deck on a boat; `false`: around axes that follow the player's view. Replaces the player's "Keep turning/rolling/tilting level" settings for the item. |
-| `HandleRotation` | (item, `Vector2`) → bool | Called every frame the player rotates the item, with the mouse movement of the frame (x: left/right, y: up/down). Return `true` if your mod used it; then Deft Hands does not rotate the item this frame. |
+| `HandleRotation` | (item, `Vector2`) → bool | Called every frame the player rotates the item, with the mouse movement of the frame after axis snapping and rotation inertia (x: left/right, y: up/down). Return `true` if your mod used it; then Deft Hands does not rotate the item this frame. |
 
 ### Push and pull
 
@@ -166,6 +167,7 @@ this only when you add the rules: if you set the other one later, `Heaviness` wi
 | Rule | Type | What it does |
 |---|---|---|
 | `ControlsHints` | bool | Deft Hands adds its lines to the item's controls hint. |
+| `HidesCloseHints` | bool | The item's hints hide when the player looks at it up close with empty hands: all of them for an item that attaches to walls, only the controls for other items. `false`: they stay visible. Added in API version 2. |
 
 ### Other
 

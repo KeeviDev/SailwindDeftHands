@@ -11,6 +11,8 @@
 - Weight simulation now counts the contents of containers
 - Controls hints of an item now hide when you look at it up close with empty hands
 - Small items can now be pulled as close as they start in your hand
+- API for other mods is now version 2, see [API.md](https://github.com/KeeviDev/SailwindDeftHands/blob/master/API.md):
+  - New "HidesCloseHints" rule: lets a mod keep the hints of its item visible up close
 
 ### Fixed
 

@@ -26,9 +26,8 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Hides the hints <paramref name="lookUI"/> shows for the item <paramref name="button"/> when
-        /// <paramref name="pointer"/> holds nothing and they are closer to it than <see cref="HidingDistance"/>, or,
-        /// once hidden, no more than <see cref="ReturnMargin"/> beyond it; never while the item's rules pause Deft Hands
-        /// for it.
+        /// <paramref name="pointer"/> holds nothing, the item's rules allow it, and they are closer to the pointer than
+        /// <see cref="HidingDistance"/>, or, once hidden, no more than <see cref="ReturnMargin"/> beyond it.
         /// </summary>
         public static void HideCloseHints(
             LookUI lookUI,
@@ -55,7 +54,7 @@ namespace DeftHands.Runtime
             return item != null
                 && pointer != null
                 && pointer.GetHeldItem() == null
-                && !ItemRuleBook.IsPaused(item)
+                && ItemRuleBook.Allows(item, rules => rules.HidesCloseHints)
                 && Vector3.Distance(pointer.transform.position, lookUI.transform.position) < GetHidingDistance(item);
         }
 

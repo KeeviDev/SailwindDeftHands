@@ -7,8 +7,8 @@ using UnityEngine;
 namespace DeftHands.Runtime
 {
     /// <summary>
-    /// Rotates the held item with mouse movement while the rotation modifier key is held,
-    /// optionally smoothed to make heavier items feel weighted.
+    /// Rotates the held item with mouse movement while a rotation key is held
+    /// (<see cref="ModInput.IsRotationKeyHeld"/>), optionally smoothed to make heavier items feel weighted.
     /// </summary>
     public class RotationHandler : MonoBehaviour
     {
@@ -53,10 +53,16 @@ namespace DeftHands.Runtime
         /// a surface for items, or for a compass locked to the course.
         /// </summary>
         public bool IsRotating =>
-            ModInput.IsRotationModifierKeyHeld()
+            ModInput.IsRotationKeyHeld(currentItem)
             && IsHoldingRotatableItem
             && TakesMouseRotation(currentItem)
             && !CompassAlignment.IsLockedToCourse(currentItem);
+
+        /// <summary>
+        /// Gets whether the held item gets no other input than its mouse rotation: <see cref="IsRotating"/> with the
+        /// rotation modifier key held.
+        /// </summary>
+        public bool BlocksOtherInput => IsRotating && ModInput.IsRotationModifierKeyHeld();
 
         private bool IsHoldingRotatableItem =>
             currentItem != null
@@ -68,9 +74,9 @@ namespace DeftHands.Runtime
                 || ExtendedHold.CanHoldLikeBig(currentItem));
 
         /// <summary>
-        /// Returns whether mouse movement with the rotation modifier key turns the held <paramref name="item"/> where
-        /// it is now, unless its rules pause it or say it uses the keys: always on a surface for items it is placed on
-        /// or shown at (<see cref="IsAtSurface"/>); on its wall while <see cref="WallPlacement.TurnsOnWall"/>, while
+        /// Returns whether mouse movement with a rotation key held turns the held <paramref name="item"/> where it is
+        /// now, unless its rules pause it or say it uses the keys: always on a surface for items it is placed on or
+        /// shown at (<see cref="IsAtSurface"/>); on its wall while <see cref="WallPlacement.TurnsOnWall"/>, while
         /// <see cref="WallPlacement.RollsForHanging"/> or <see cref="WallAttachmentAdjustment.TakesTiltInput"/>; in
         /// the hand while <see cref="RotatesInHand"/>, or for an item being hung while
         /// <see cref="WallAttachmentRoll.IsActive"/>.

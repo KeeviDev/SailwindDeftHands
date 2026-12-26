@@ -84,43 +84,65 @@ namespace DeftHands.Configuration
             return ModConfig.PushPullEnabled && (!PushPullNeedsModifierKey || IsRotationModifierKeyHeld());
         }
 
-        public static bool IsAxisSwapKeyHeld()
+        /// <summary>
+        /// Returns whether the player holds a key that rotates <paramref name="item"/> with the mouse: the Rotation
+        /// Modifier Key, or the Secondary Rotation Key on its own while <see cref="RotatesOnSecondaryAxis"/> and
+        /// Secondary Rotation with Modifier Key is off.
+        /// </summary>
+        public static bool IsRotationKeyHeld(PickupableItem item)
         {
-            return IsMainKeyHeld(ModConfig.AxisSwapKey);
+            return IsRotationModifierKeyHeld()
+                || (!ModConfig.SecondaryRotationWithModifierKey.Value && RotatesOnSecondaryAxis(item));
+        }
+
+        public static bool IsSecondaryRotationKeyHeld()
+        {
+            return IsMainKeyHeld(ModConfig.SecondaryRotationKey);
         }
 
         /// <summary>
-        /// Returns whether the axis swap key is held and switches axes for <paramref name="item"/>, as its rules
-        /// allow.
+        /// Returns whether the Secondary Rotation Key is also one of the keys the player set for the game's
+        /// <paramref name="input"/>.
         /// </summary>
-        public static bool IsAxisSwappedFor(PickupableItem item)
+        public static bool SharesSecondaryRotationKey(InputName input)
         {
-            return IsAxisSwapKeyHeld() && ItemRuleBook.Allows(item, rules => rules.AxisSwap);
+            KeyCode secondaryKey = ModConfig.SecondaryRotationKey.Value.MainKey;
+            return secondaryKey == GameInput.GetKeyCode(input, input2: false, controller: false)
+                || secondaryKey == GameInput.GetKeyCode(input, input2: true, controller: false);
+        }
+
+        /// <summary>
+        /// Returns whether the Secondary Rotation Key is held and rotates <paramref name="item"/> on its secondary axis,
+        /// as the item's rules allow.
+        /// </summary>
+        public static bool RotatesOnSecondaryAxis(PickupableItem item)
+        {
+            return IsSecondaryRotationKeyHeld() && ItemRuleBook.Allows(item, rules => rules.AxisSwap);
         }
 
         /// <summary>
         /// Returns whether horizontal movement currently turns <paramref name="item"/> around the up axis instead of
         /// rolling it: Switch Turn/Roll Axes, or the side axis its rules give, flipped while
-        /// <see cref="IsAxisSwappedFor"/>.
+        /// <see cref="RotatesOnSecondaryAxis"/>.
         /// </summary>
         public static bool TurnsInsteadOfRolls(PickupableItem item)
         {
             bool turns = ItemRuleBook.TryGet(item, rules => rules.SideAxis, out RotationAxis axis)
                 ? axis == RotationAxis.Turn
                 : ModConfig.SwitchTurnRollAxes.Value;
-            return turns ^ IsAxisSwappedFor(item);
+            return turns ^ RotatesOnSecondaryAxis(item);
         }
 
         /// <summary>
-        /// Returns whether vertical movement currently leaves <paramref name="item"/> at its tilt: Lock Tilt is On Axis
-        /// Swap and <see cref="IsAxisSwappedFor"/>, or Without Axis Swap and not.
+        /// Returns whether vertical movement currently leaves <paramref name="item"/> at its tilt: Lock Tilt is On
+        /// Secondary Rotation and <see cref="RotatesOnSecondaryAxis"/>, or Without Secondary Rotation and not.
         /// </summary>
         public static bool IsTiltLocked(PickupableItem item)
         {
             switch (ModConfig.LockTilt.Value)
             {
-                case TiltLock.WithoutAxisSwap: return !IsAxisSwappedFor(item);
-                case TiltLock.OnAxisSwap: return IsAxisSwappedFor(item);
+                case TiltLock.WithoutAxisSwap: return !RotatesOnSecondaryAxis(item);
+                case TiltLock.OnAxisSwap: return RotatesOnSecondaryAxis(item);
                 default: return false;
             }
         }

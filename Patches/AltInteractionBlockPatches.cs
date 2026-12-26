@@ -8,30 +8,45 @@ using UnityEngine;
 namespace DeftHands.Patches
 {
     /// <summary>
-    /// Suppresses the game's alt interaction with the held item while it's being mouse-rotated,
-    /// whichever key the alt interaction is bound to. A press that starts during rotation stays
-    /// suppressed until it's released.
+    /// Suppresses the game's alt interaction with the held item while mouse rotation blocks it
+    /// (<see cref="IsBlocking"/>), whichever key the alt interaction is bound to. A press that starts then
+    /// stays suppressed until it's released.
     /// </summary>
     internal static class AltInteractionBlocker
     {
         private static bool isPressSuppressed;
 
         /// <summary>
-        /// Returns <paramref name="isDown"/>, or false for a press that starts while the held item
-        /// is being mouse-rotated; such a press stays suppressed until it's released.
+        /// Gets whether mouse rotation of the held item takes the alt interaction: it
+        /// <see cref="RotationHandler.BlocksOtherInput"/>, or the item is rotated by a Secondary Rotation Key that
+        /// is also a key of the alt interaction.
+        /// </summary>
+        private static bool IsBlocking
+        {
+            get
+            {
+                RotationHandler rotation = RotationHandler.GetInstance();
+                return rotation.BlocksOtherInput
+                    || (rotation.IsRotating && ModInput.SharesSecondaryRotationKey(InputName.Activate));
+            }
+        }
+
+        /// <summary>
+        /// Returns <paramref name="isDown"/>, or false for a press that starts while
+        /// <see cref="IsBlocking"/>; such a press stays suppressed until it's released.
         /// </summary>
         /// <param name="isDown">GoPointer's "alt button pressed this frame" result.</param>
         public static bool FilterDown(bool isDown)
         {
             if (isDown)
-                isPressSuppressed = RotationHandler.GetInstance().IsRotating;
+                isPressSuppressed = IsBlocking;
 
             return isDown && !isPressSuppressed;
         }
 
         /// <summary>
-        /// Returns <paramref name="isHeld"/>, or false while the held item is being mouse-rotated
-        /// or a suppressed press is still held.
+        /// Returns <paramref name="isHeld"/>, or false while <see cref="IsBlocking"/> or a suppressed press is
+        /// still held.
         /// </summary>
         /// <param name="isHeld">GoPointer's "alt button held" result.</param>
         public static bool FilterHeld(bool isHeld)
@@ -42,7 +57,7 @@ namespace DeftHands.Patches
                 return false;
             }
 
-            return !isPressSuppressed && !RotationHandler.GetInstance().IsRotating;
+            return !isPressSuppressed && !IsBlocking;
         }
     }
 

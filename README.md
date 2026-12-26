@@ -23,7 +23,7 @@ Highly recommended to use together with **[Keevi Fixes](https://github.com/Keevi
 | Key | Action | What it does |
 |---|---|---|
 | `Left Alt` + mouse | Mouse rotation | Rotate the item you hold, including while you place it on furniture or hang it on a wall |
-| `Left Alt` + `RMB` + mouse | Mouse rotation on another axis | Rotate the item on the secondary axis, following the mod's configuration |
+| `Q` + mouse | Secondary mouse rotation | Rotate the item on the secondary axis, following the mod's configuration |
 | `Scroll` | Held item distance | Push the held item farther or pull it closer |
 | `Left Alt` + `Scroll` | Wall attachment depth | While you hang an item, hang it deeper in or farther out |
 | `MMB` | Reset | Reset the orientation and state of the held item |
@@ -76,7 +76,7 @@ Tweak everything in `BepInEx/config/com.keevi.defthands.cfg`, or in-game with [C
 | Section | Setting | Default | What it does |
 |---|---|---|---|
 | Held Item Features | Legacy rotation control | On | Keeps the game's own scroll rotation alongside mouse rotation. Turn it off to disable the game's rotation completely and leave only mouse rotation. |
-| Held Item Features | Mouse rotation control | On | Rotate the item in your hand by moving the mouse while the modifier key is held. |
+| Held Item Features | Mouse rotation control | On | Rotate the item in your hand by moving the mouse while the modifier key or the secondary rotation key is held. |
 | Held Item Features | Push/pull control ¹ | Scroll | Scroll moves the held item closer or farther, or only together with the modifier key (Scroll With Modifier Key Only). |
 | Small Item Features | Compass course alignment | On | Press RMB on a compass you hold to keep it on the boat's course, or on one lying on deck to turn it to the course. |
 | Small Item Features | Extended small items rotation ² | On | Turn a small item to the side, push or pull it and it gets full freedom of movement, like big items. |
@@ -84,7 +84,7 @@ Tweak everything in `BepInEx/config/com.keevi.defthands.cfg`, or in-game with [C
 | Wall Attachment Features | Easy wall hanging | On | Items hang exactly at the point where you look, and the item in your hand moves aside so you can see the spot. |
 | Wall Attachment Features | Wall attachment depth | On | Scroll with the modifier key to hang items deeper in or farther out. |
 | Wall Attachment Features | Wall attachment rotation | On | Roll the items you hang to hang them at an angle. |
-| Wall Attachment Features | Wall attachment tilt ³ | On | Hold the modifier and axis swap keys to tilt the items you hang any way. |
+| Wall Attachment Features | Wall attachment tilt ³ | On | Hold the secondary rotation key to tilt the items you hang any way. |
 | Wall Attachment Features | Wall attachment top arrow | On | An arrow by the preview shows which way the top of the item you hang faces. |
 | Held Item Configuration | Heading stabilization | Off | Items you carry keep facing the same way, in the world or on deck, when you turn around. |
 | Held Item Configuration | Horizontal stabilization | On | Items you carry keep facing the same way, in the world or on deck, when you look up or down. |
@@ -95,13 +95,14 @@ Tweak everything in `BepInEx/config/com.keevi.defthands.cfg`, or in-game with [C
 | Item Rotation Configuration | Keep rolling level | On | Items roll around a level axis, following the deck on a boat, so rolling doesn't depend on where you look. |
 | Item Rotation Configuration | Keep tilting level | On | On a boat, items tilt around an axis level with the deck instead of with the horizon. |
 | Item Rotation Configuration | Keep turning level | On | Items turn around the vertical, or the deck's vertical on a boat, so turning doesn't depend on where you look. |
-| Item Rotation Configuration | Lock tilt | On Axis Swap | Up/down movement doesn't tilt items while you also hold the axis swap key (On Axis Swap) or only the modifier key (Without Axis Swap). |
+| Item Rotation Configuration | Lock tilt | On Secondary Rotation | Up/down movement doesn't tilt items while you hold the secondary rotation key (On Secondary Rotation) or only the modifier key (Without Secondary Rotation). |
 | Item Rotation Configuration | Rotation sensitivity | 2 | How fast items turn with mouse rotation (0.5–10). |
-| Item Rotation Configuration | Switch turn/roll axes | Off | Left/right movement turns items around the vertical instead of rolling them, and rolls them while you hold the axis swap key. |
-| Keys | Axis swap key | RMB | Hold it with the modifier key to switch left/right movement between rolling and turning, or to tilt an item you hang on a wall. |
+| Item Rotation Configuration | Switch turn/roll axes | Off | Left/right movement turns items around the vertical instead of rolling them, and rolls them while you hold the secondary rotation key. |
 | Keys | Reset orientation key | MMB | Sets the held item straight again, also on furniture or a wall; a small item returns to its vanilla state in your hand. |
 | Keys | Reset orientation with modifier key | Off | The reset key works only together with the modifier key. |
 | Keys | Rotation modifier key | Left Alt | Hold it and move the mouse to rotate items; it is also used in the mod's other key combinations. |
+| Keys | Secondary rotation key | Q | Hold it and move the mouse to turn items instead of rolling them, or to tilt an item you hang on a wall. |
+| Keys | Secondary rotation with modifier key | Off | The secondary rotation key works only together with the modifier key. |
 | Axis Inversion | Invert hanging turn | Off | Reverses left/right turning of the items you tilt while hanging them. |
 | Axis Inversion | Invert roll | Off | Reverses left/right rolling of items. |
 | Axis Inversion | Invert turn | Off | Reverses left/right turning of the held item around the vertical. |

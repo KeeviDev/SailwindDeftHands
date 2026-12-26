@@ -81,12 +81,12 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Returns whether mouse movement tilts the held <paramref name="item"/>:
-        /// <see cref="WallPlacement.TiltsForHanging"/>, the axis swap key is held and
+        /// <see cref="WallPlacement.TiltsForHanging"/>, the Secondary Rotation Key is held and
         /// <see cref="WallPlacement.TurnsOnWall"/>.
         /// </summary>
         public static bool TakesTiltInput(PickupableItem item)
         {
-            return WallPlacement.TiltsForHanging(item) && ModInput.IsAxisSwapKeyHeld()
+            return WallPlacement.TiltsForHanging(item) && ModInput.IsSecondaryRotationKeyHeld()
                 && WallPlacement.TurnsOnWall(item);
         }
 

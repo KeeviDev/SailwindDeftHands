@@ -131,77 +131,82 @@ namespace DeftHands.Runtime
 
         private static string Build(HintKind kind)
         {
-            KeyCode modifierKey = ModConfig.RotationModifierKey.Value.MainKey;
             if (kind == HintKind.Leveling)
-                return BuildResetLine(modifierKey, "level");
-
-            if (modifierKey == KeyCode.None)
-                return "";
+                return BuildResetLine("level");
 
             if (kind == HintKind.Placing)
-                return BuildPlacingHint(modifierKey);
+                return BuildPlacingHint();
 
             if (kind == HintKind.Rotating)
-                return BuildBigItemHint(modifierKey);
+                return BuildBigItemHint();
 
             var lines = new List<string>();
             if (kind != HintKind.CourseLocked)
-                lines.Add(BuildRotationLine(modifierKey));
+                lines.Add(BuildRotationLine());
 
             if (kind == HintKind.TurnedOnSurface)
-                lines.Add(BuildResetLine(modifierKey, "reset"));
+                lines.Add(BuildResetLine("reset"));
             else if (kind != HintKind.OnSurface)
-                lines.Add(BuildResetLine(modifierKey, "back to hand"));
+                lines.Add(BuildResetLine("back to hand"));
 
             return JoinLines(lines);
         }
 
-        private static string BuildBigItemHint(KeyCode modifierKey)
+        private static string BuildBigItemHint()
         {
             var lines = new List<string>();
             if (ModConfig.MouseRotationEnabled.Value)
-                lines.Add(BuildRotationLines(modifierKey));
-
-            if (ModConfig.PushPullEnabled)
             {
-                string scroll = ModInput.PushPullNeedsModifierKey ? NameOf(modifierKey) + " + Scroll" : "Scroll";
-                lines.Add(scroll + " push / pull");
+                bool turns = ModConfig.SwitchTurnRollAxes.Value;
+                bool locksTiltWithoutSecondary = ModConfig.LockTilt.Value == TiltLock.WithoutAxisSwap;
+                lines.Add(BuildLine(RotationKeyName, locksTiltWithoutSecondary ? SideAxisName(turns) : "rotate"));
+                lines.Add(BuildLine(SecondaryRotationKeys, locksTiltWithoutSecondary ? "rotate" : SideAxisName(!turns)));
             }
 
-            lines.Add(BuildResetLine(modifierKey, "reset"));
+            if (ModConfig.PushPullEnabled)
+                lines.Add(BuildLine(Combine(ModInput.PushPullNeedsModifierKey, "Scroll"), "push / pull"));
+
+            lines.Add(BuildResetLine("reset"));
             return JoinLines(lines);
         }
 
         /// <summary>
         /// Returns the lines naming the keys that roll, tilt, set the depth of and reset an item being hung.
         /// </summary>
-        private static string BuildPlacingHint(KeyCode modifierKey)
+        private static string BuildPlacingHint()
         {
             var lines = new List<string>();
+            bool tilts = FeatureGuard.IsOn(ModConfig.EasyWallHanging) && ModConfig.WallAttachmentTilt.Value;
             if (ModConfig.WallAttachmentRotationEnabled.Value)
-                lines.Add(NameOf(modifierKey) + " roll");
+            {
+                bool rollsOnPrimaryKey = tilts || RotationKeyName.Length > 0;
+                lines.Add(BuildLine(rollsOnPrimaryKey ? RotationKeyName : SecondaryRotationKeys, "roll"));
+            }
 
-            KeyCode swapKey = ModConfig.AxisSwapKey.Value.MainKey;
-            if (FeatureGuard.IsOn(ModConfig.EasyWallHanging) && ModConfig.WallAttachmentTilt.Value
-                && swapKey != KeyCode.None)
-                lines.Add(NameOf(modifierKey) + " + " + NameOf(swapKey) + " tilt");
+            if (tilts)
+                lines.Add(BuildLine(SecondaryRotationKeys, "tilt"));
 
             if (ModConfig.WallAttachmentDepth.Value)
-                lines.Add(NameOf(modifierKey) + " + Scroll depth");
+                lines.Add(BuildLine(Combine(true, "Scroll"), "depth"));
 
-            lines.Add(BuildResetLine(modifierKey, "reset"));
+            lines.Add(BuildResetLine("reset"));
             return JoinLines(lines);
         }
 
         /// <summary>
-        /// Returns one line naming the keys that rotate a small item held like a big item: the rotation modifier key,
-        /// and the axis swap key in brackets when one is set.
+        /// Returns one line naming the keys that rotate a small item held like a big item: the rotation modifier key
+        /// and the secondary rotation key, the latter in brackets when it works only together with the former.
         /// </summary>
-        private static string BuildRotationLine(KeyCode modifierKey)
+        private static string BuildRotationLine()
         {
-            KeyCode swapKey = ModConfig.AxisSwapKey.Value.MainKey;
-            string swap = swapKey == KeyCode.None ? "" : " (+" + NameOf(swapKey) + ")";
-            return NameOf(modifierKey) + swap + " rotate";
+            string secondaryKey = NameOrEmpty(ModConfig.SecondaryRotationKey);
+            if (ModConfig.SecondaryRotationWithModifierKey.Value
+                && RotationKeyName.Length > 0
+                && secondaryKey.Length > 0)
+                return BuildLine(RotationKeyName + " (+" + secondaryKey + ")", "rotate");
+
+            var usableKeys = new[] { RotationKeyName, SecondaryRotationKeys }.Where(keys => keys.Length > 0);
+            return BuildLine(string.Join(" / ", usableKeys), "rotate");
         }
 
         private static string JoinLines(List<string> lines)
@@ -209,33 +214,57 @@ namespace DeftHands.Runtime
             return string.Join("\n", lines.Where(line => line.Length > 0));
         }
 
-        private static string BuildRotationLines(KeyCode modifierKey)
-        {
-            KeyCode swapKey = ModConfig.AxisSwapKey.Value.MainKey;
-            bool switchesTurnAndRoll = ModConfig.SwitchTurnRollAxes.Value;
-            bool locksTiltWithoutSwap = ModConfig.LockTilt.Value == TiltLock.WithoutAxisSwap;
-
-            string action = locksTiltWithoutSwap ? SideAxisName(switchesTurnAndRoll) : "rotate";
-            string text = NameOf(modifierKey) + " " + action;
-            if (swapKey != KeyCode.None)
-                text += "\n" + NameOf(modifierKey) + " + " + NameOf(swapKey) + " "
-                    + (locksTiltWithoutSwap ? "rotate" : SideAxisName(!switchesTurnAndRoll));
-
-            return text;
-        }
-
         /// <summary>
         /// Returns a line naming the keys that reset the held item's orientation and <paramref name="action"/>, or an
         /// empty string when those keys can't be pressed.
         /// </summary>
-        private static string BuildResetLine(KeyCode modifierKey, string action)
+        private static string BuildResetLine(string action)
         {
-            KeyCode resetKey = ModConfig.ResetOrientationKey.Value.MainKey;
-            bool needsModifierKey = ModConfig.ResetOrientationWithModifierKey.Value;
-            if (resetKey == KeyCode.None || (needsModifierKey && modifierKey == KeyCode.None))
-                return "";
+            string resetKey = NameOrEmpty(ModConfig.ResetOrientationKey);
+            return BuildLine(Combine(ModConfig.ResetOrientationWithModifierKey.Value, resetKey), action);
+        }
 
-            return (needsModifierKey ? NameOf(modifierKey) + " + " : "") + NameOf(resetKey) + " " + action;
+        /// <summary>
+        /// Returns the line for <paramref name="keys"/> and <paramref name="action"/>, or an empty string when
+        /// <paramref name="keys"/> is empty.
+        /// </summary>
+        private static string BuildLine(string keys, string action)
+        {
+            return keys.Length == 0 ? "" : keys + " " + action;
+        }
+
+        /// <summary>Gets the rotation modifier key's name, or an empty string when none is set.</summary>
+        private static string ModifierKeyName => NameOrEmpty(ModConfig.RotationModifierKey);
+
+        /// <summary>
+        /// Gets the key that rotates an item on its primary axis, or an empty string when none is set or the rotation
+        /// modifier key is also the secondary rotation key.
+        /// </summary>
+        private static string RotationKeyName =>
+            ModifierKeyName == NameOrEmpty(ModConfig.SecondaryRotationKey) ? "" : ModifierKeyName;
+
+        /// <summary>
+        /// Gets the keys that rotate an item on its secondary axis, or an empty string when they can't be pressed.
+        /// </summary>
+        private static string SecondaryRotationKeys =>
+            Combine(ModConfig.SecondaryRotationWithModifierKey.Value, NameOrEmpty(ModConfig.SecondaryRotationKey));
+
+        /// <summary>
+        /// Returns <paramref name="key"/>, after the rotation modifier key while <paramref name="needsModifierKey"/>
+        /// and the two differ, or an empty string when a needed key isn't set.
+        /// </summary>
+        private static string Combine(bool needsModifierKey, string key)
+        {
+            if (!needsModifierKey || key.Length == 0 || key == ModifierKeyName)
+                return key;
+
+            return ModifierKeyName.Length == 0 ? "" : ModifierKeyName + " + " + key;
+        }
+
+        private static string NameOrEmpty(ConfigEntry<KeyboardShortcut> shortcut)
+        {
+            KeyCode key = shortcut.Value.MainKey;
+            return key == KeyCode.None ? "" : NameOf(key);
         }
 
         private static string SideAxisName(bool turns)

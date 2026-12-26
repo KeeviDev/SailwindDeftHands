@@ -43,7 +43,8 @@ namespace DeftHands.Configuration
         public static ConfigEntry<bool> KeepRollingLevel { get; private set; }
         public static ConfigEntry<bool> KeepTiltingLevel { get; private set; }
         public static ConfigEntry<KeyboardShortcut> RotationModifierKey { get; private set; }
-        public static ConfigEntry<KeyboardShortcut> AxisSwapKey { get; private set; }
+        public static ConfigEntry<KeyboardShortcut> SecondaryRotationKey { get; private set; }
+        public static ConfigEntry<bool> SecondaryRotationWithModifierKey { get; private set; }
         public static ConfigEntry<KeyboardShortcut> ResetOrientationKey { get; private set; }
         public static ConfigEntry<bool> ResetOrientationWithModifierKey { get; private set; }
         public static ConfigEntry<bool> InvertVertical { get; private set; }
@@ -103,7 +104,8 @@ namespace DeftHands.Configuration
                 "Mouse rotation control",
                 true,
                 new ConfigDescription(
-                    "Hold the modifier key and move the mouse to rotate the item in your hand."));
+                    "Hold the modifier key or the secondary rotation key and move the mouse to rotate the item in " +
+                    "your hand."));
 
             PushPullControl = config.Bind(
                 HeldItemFeaturesSection,
@@ -119,8 +121,8 @@ namespace DeftHands.Configuration
                 "Legacy rotation control",
                 true,
                 new ConfigDescription(
-                    "This checkbox allows you to disable the game's original scroll-wheel rotation (plain scroll, " +
-                    "plus the Q axis) and NANDTweaks' third axis, to rotate items with the mouse-drag method only."));
+                    "This checkbox allows you to disable the game's original scroll-wheel rotation (scroll and " +
+                    "Q + scroll) and NANDTweaks' third axis, to rotate items with the mouse-drag method only."));
         }
 
         private static void BindSmallItemFeatures(ConfigFile config)
@@ -173,8 +175,8 @@ namespace DeftHands.Configuration
                 "Wall attachment tilt",
                 true,
                 new ConfigDescription(
-                    "Hold the modifier key and the axis swap key and move the mouse to tilt the item you hang at any " +
-                    "angle to the wall, ceiling or floor. Needs \"Easy wall hanging\" turned on."));
+                    "Hold the secondary rotation key and move the mouse to tilt the item you hang at any angle to the " +
+                    "wall, ceiling or floor. Needs \"Easy wall hanging\" turned on."));
 
             WallAttachmentDepth = config.Bind(
                 WallAttachmentFeaturesSection,
@@ -269,16 +271,16 @@ namespace DeftHands.Configuration
                 false,
                 new ConfigDescription(
                     "Left/right mouse movement turns items around the vertical instead of rolling them, and the " +
-                    "other way round while you hold the axis swap key."));
+                    "other way round while you hold the secondary rotation key."));
 
             LockTilt = config.Bind(
                 ItemRotationConfigurationSection,
                 "Lock tilt",
                 TiltLock.OnAxisSwap,
                 new ConfigDescription(
-                    "Up/down mouse movement doesn't tilt items: with \"Without Axis Swap\" while you hold only the " +
-                    "modifier key, with \"On Axis Swap\" while you also hold the axis swap key; with \"Off\", " +
-                    "tilting works in both cases."));
+                    "Up/down mouse movement doesn't tilt items: with \"Without Secondary Rotation\" while you hold " +
+                    "only the modifier key, with \"On Secondary Rotation\" while you hold the secondary rotation key; " +
+                    "with \"Off\", tilting works in both cases."));
 
             KeepTurningLevel = config.Bind(
                 ItemRotationConfigurationSection,
@@ -314,13 +316,20 @@ namespace DeftHands.Configuration
                     "The key or mouse button you hold to rotate the held item with the mouse and in the mod's other " +
                     "key combinations."));
 
-            AxisSwapKey = config.Bind(
+            SecondaryRotationKey = config.Bind(
                 KeysSection,
-                "Axis swap key",
-                new KeyboardShortcut(KeyCode.Mouse1),
+                "Secondary rotation key",
+                new KeyboardShortcut(KeyCode.Q),
                 new ConfigDescription(
-                    "Hold it together with the modifier key to switch left/right mouse movement between rolling and " +
-                    "turning items."));
+                    "Hold it and move the mouse to rotate items on the secondary axis: left/right movement turns " +
+                    "them instead of rolling them, or rolls them with \"Switch turn/roll axes\" on."));
+
+            SecondaryRotationWithModifierKey = config.Bind(
+                KeysSection,
+                "Secondary rotation with modifier key",
+                false,
+                new ConfigDescription(
+                    "The secondary rotation key works only while you hold the modifier key."));
 
             ResetOrientationKey = config.Bind(
                 KeysSection,
@@ -360,15 +369,15 @@ namespace DeftHands.Configuration
                 false,
                 new ConfigDescription(
                     "Reverses which way left/right mouse movement turns the held item around the vertical, with " +
-                    "\"Switch turn/roll axes\" or the axis swap key."));
+                    "\"Switch turn/roll axes\" or the secondary rotation key."));
 
             InvertHangingTurn = config.Bind(
                 AxisInversionSection,
                 "Invert hanging turn",
                 false,
                 new ConfigDescription(
-                    "Reverses which way left/right mouse movement turns an item in wall-hanging mode while you also " +
-                    "hold the axis swap key."));
+                    "Reverses which way left/right mouse movement turns an item in wall-hanging mode while you hold " +
+                    "the secondary rotation key."));
         }
 
         private static void BindWeightSimulation(ConfigFile config)

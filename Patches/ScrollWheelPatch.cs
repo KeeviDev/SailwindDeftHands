@@ -120,7 +120,7 @@ namespace DeftHands.Patches
                 return false;
             }
 
-            if (RotationHandler.GetInstance().IsRotating)
+            if (RotationHandler.GetInstance().BlocksOtherInput)
                 return false;
 
             return GameRotation.TurnsInHand(item);

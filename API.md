@@ -74,12 +74,12 @@ and call it from a separate method, so your mod still works with an older Deft H
 
 | Rule | Type | What it does |
 |---|---|---|
-| `MouseRotation` | bool | Modifier key + mouse rotates the item in the hand. |
+| `MouseRotation` | bool | The mouse rotates the item in the hand while the modifier key or the secondary rotation key is held. |
 | `Tilt` | bool | Up/down mouse movement tilts the item. |
 | `Roll` | bool | Left/right mouse movement rolls the item, for items held like big items. |
 | `Turn` | bool | Left/right mouse movement turns the item, for items held like big items. |
 | `SideAxis` | `RotationAxis` | `Roll` or `Turn`: what left/right mouse movement does. Replaces the player's "Switch turn/roll axes" setting for the item. |
-| `AxisSwap` | bool | The axis swap key switches between rolling and turning. |
+| `AxisSwap` | bool | The secondary rotation key switches between rolling and turning. `false`: turns off the secondary axis, so the key does nothing. |
 | `Stabilization` | bool | An item held like a big item keeps facing the same way when the player looks up or down or turns around, as the player's "Horizontal stabilization" and "Heading stabilization" settings say. `false`: it follows the player's view. |
 | `KeepsLevel` | bool | `true`: the item rotates around level axes that follow the deck on a boat; `false`: around axes that follow the player's view. Replaces the player's "Keep turning/rolling/tilting level" settings for the item. |
 | `HandleRotation` | (item, `Vector2`) → bool | Called every frame the player rotates the item, with the mouse movement of the frame (x: left/right, y: up/down). Return `true` if your mod used it; then Deft Hands does not rotate the item this frame. |

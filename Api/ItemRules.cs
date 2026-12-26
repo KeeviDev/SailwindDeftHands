@@ -26,7 +26,7 @@ namespace DeftHands.Api
         /// </summary>
         public Func<PickupableItem, bool> OwnsPose;
 
-        /// <summary>Decides whether the modifier key and the mouse rotate the item in the hand.</summary>
+        /// <summary>Decides whether the mouse rotates the item in the hand while a rotation key is held.</summary>
         public Func<PickupableItem, bool> MouseRotation;
 
         /// <summary>
@@ -45,12 +45,12 @@ namespace DeftHands.Api
         public Func<PickupableItem, bool> Turn;
 
         /// <summary>
-        /// Gives the axis left/right mouse movement drives without the axis swap key, instead of the player's "Switch
-        /// turn/roll axes" setting.
+        /// Gives the axis left/right mouse movement drives without the secondary rotation key, instead of the player's
+        /// "Switch turn/roll axes" setting.
         /// </summary>
         public Func<PickupableItem, RotationAxis> SideAxis;
 
-        /// <summary>Decides whether the axis swap key switches the axis left/right mouse movement drives.</summary>
+        /// <summary>Decides whether the secondary rotation key rotates the item on the secondary axis.</summary>
         public Func<PickupableItem, bool> AxisSwap;
 
         /// <summary>
@@ -241,7 +241,7 @@ namespace DeftHands.Api
     /// <summary>Names a Deft Hands feature whose state <see cref="DeftHandsApi.IsFeatureOn"/> gives.</summary>
     public enum Feature
     {
-        /// <summary>Rotating the item in the hand with the modifier key and the mouse.</summary>
+        /// <summary>Rotating the item in the hand with the mouse.</summary>
         MouseRotation,
 
         /// <summary>

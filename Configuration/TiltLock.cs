@@ -1,3 +1,5 @@
+using System.ComponentModel;
+
 namespace DeftHands.Configuration
 {
     /// <summary>
@@ -6,7 +8,11 @@ namespace DeftHands.Configuration
     public enum TiltLock
     {
         Off,
+
+        [Description("Without Secondary Rotation")]
         WithoutAxisSwap,
+
+        [Description("On Secondary Rotation")]
         OnAxisSwap
     }
 }

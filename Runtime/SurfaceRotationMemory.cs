@@ -115,7 +115,7 @@ namespace DeftHands.Runtime
             if (body == null || shape == null)
                 return;
 
-            if (PickupSurface.LayOnSurfaceForItems(item, shape, out Vector3 supportNormal))
+            if (PickupSurface.LiesOnSurfaceForItems(item, shape, out Vector3 supportNormal))
             {
                 itemRotations.Remove(item);
                 if (takesItsPose)

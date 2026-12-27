@@ -5,8 +5,8 @@ using UnityEngine;
 namespace DeftHands.Runtime
 {
     /// <summary>
-    /// Finds whether an item just picked up lay on a table or other surface for items, directly or on other items
-    /// there.
+    /// Finds whether an item lies, or lay until it was just picked up, on a table or other surface for items, directly
+    /// or on other items there.
     /// </summary>
     internal static class PickupSurface
     {
@@ -27,18 +27,18 @@ namespace DeftHands.Runtime
             Comparer<RaycastHit>.Create((first, second) => first.distance.CompareTo(second.distance));
 
         /// <summary>
-        /// The item being checked and the items riding in its box, whose colliders are none of what it lay on.
+        /// The item being checked and the items riding in its box, whose colliders are none of what it lies on.
         /// </summary>
         private static readonly ItemParts OwnParts = new ItemParts();
 
         /// <summary>
-        /// Returns whether <paramref name="item"/>, just picked up, lay on a table or other surface for items it can be
-        /// put down on, directly or on other items lying there. Must be called before its physics twin leaves where it
-        /// lay.
+        /// Returns whether <paramref name="item"/> lies on a table or other surface for items it can be put down on,
+        /// directly or on other items lying there. For an item just picked up, must be called before its physics twin
+        /// leaves where it lay.
         /// </summary>
-        /// <param name="supportNormal">The normal, in the visible world, of what the item lay right on, when it lay on
-        /// such a surface.</param>
-        public static bool LayOnSurfaceForItems(ShipItem item, ItemShape shape, out Vector3 supportNormal)
+        /// <param name="supportNormal">The normal, in the visible world, of what the item lies right on, when it lies
+        /// on such a surface.</param>
+        public static bool LiesOnSurfaceForItems(ShipItem item, ItemShape shape, out Vector3 supportNormal)
         {
             supportNormal = Vector3.up;
             ItemRigidbody body = item.GetItemRigidbody();

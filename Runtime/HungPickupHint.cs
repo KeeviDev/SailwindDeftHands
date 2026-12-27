@@ -15,12 +15,21 @@ namespace DeftHands.Runtime
 
         private const string PickupLine = "pick up\n";
 
+        /// <summary>The item <see cref="liesOnSurfaceForItems"/> was found for.</summary>
+        private static ShipItem checkedItem;
+
+        /// <summary>The last frame <see cref="checkedItem"/> was looked at in.</summary>
+        private static int lastLookFrame;
+
+        private static bool liesOnSurfaceForItems;
+
         /// <summary>
         /// Adds the line for picking up the item <paramref name="button"/> stands for as it hangs above the pickup line
         /// in <paramref name="controlsText"/> of <paramref name="lookUI"/>, with the keys next to it, when
-        /// <paramref name="pointer"/> holds nothing, the item <see cref="HungItemPose.HangsSinceLoad"/>, the game shows
-        /// its pickup line, <see cref="WallPlacement.AdjustsHangingPose"/>, and the item's rules allow the line and
-        /// restoring the hung pose.
+        /// <paramref name="pointer"/> holds nothing, the item <see cref="HungItemPose.HangsSinceLoad"/> and doesn't lie
+        /// on a table or other surface for items, the game shows its pickup line,
+        /// <see cref="WallPlacement.AdjustsHangingPose"/>, and the item's rules allow the line and restoring the hung
+        /// pose.
         /// </summary>
         public static void AddToLookText(
             LookUI lookUI,
@@ -36,10 +45,26 @@ namespace DeftHands.Runtime
                 || !ItemRuleBook.Allows(hungItem, rules => rules.HungPickupHint)
                 || !ItemRuleBook.Allows(hungItem, rules => rules.RestoreHungPose)
                 || !controlsText.text.StartsWith(PickupLine, StringComparison.Ordinal)
-                || !HungItemPose.HangsSinceLoad(hungItem))
+                || !HungItemPose.HangsSinceLoad(hungItem)
+                || LiesOnSurfaceForItems(hungItem))
                 return;
 
             ModifierClickLine.TryAdd(lookUI, controlsText, Line);
+        }
+
+        /// <summary>
+        /// Returns whether <paramref name="item"/>, looked at in this frame, lies on a table or other surface for items,
+        /// as it was when the player started looking at it.
+        /// </summary>
+        private static bool LiesOnSurfaceForItems(ShipItem item)
+        {
+            bool isNewLook = item != checkedItem || Time.frameCount > lastLookFrame + 1;
+            checkedItem = item;
+            lastLookFrame = Time.frameCount;
+            if (isNewLook)
+                liesOnSurfaceForItems = FurniturePlacement.GetInstance().LiesOnSurfaceForItems(item);
+
+            return liesOnSurfaceForItems;
         }
     }
 }

@@ -186,6 +186,23 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
+        /// Returns whether <paramref name="item"/>, held by no one, lies on a table or other surface for items it can be
+        /// put down on (<see cref="PickupSurface.LiesOnSurfaceForItems"/>).
+        /// </summary>
+        public bool LiesOnSurfaceForItems(ShipItem item)
+        {
+            ItemShape shape = SurfaceAim.CanBePutOnSurfacesForItems(item)
+                ? ItemShape.Measure(item, measuringRoot)
+                : null;
+            if (shape == null)
+                return false;
+
+            bool liesOnSurface = PickupSurface.LiesOnSurfaceForItems(item, shape, out _);
+            shape.Discard();
+            return liesOnSurface;
+        }
+
+        /// <summary>
         /// Registers the currently held item and forgets the previous one's rotation on a surface. The surfaces the
         /// new item is aimed at as a small item start it at the rotation <see cref="SurfaceRotationMemory"/>
         /// remembers for it.

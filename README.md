@@ -92,6 +92,7 @@ Tweak everything in `BepInEx/config/com.keevi.defthands.cfg`, or in-game with [C
 | Small Item Configuration | Keep placement rotation ⁵ | Off | Items turned on furniture keep their rotation when you look away, drop them or put them away. |
 | Small Item Configuration | Placement reach ⁵ | 1.8 | How far from you furniture can be to place an item on it, in meters (1.2–1.8). |
 | Wall Attachment Configuration | Wall attachment reach ³ | 1.1 | How far from the held item a wall can be to hang the item on it, in meters (0.3–1.8). Move the item farther from you to reach farther. The game's default is 1.3. |
+| Item Rotation Configuration | Keep legacy rotation level | On | "Keep rolling level", "Keep tilting level" and "Keep turning level" also apply to the game's own scroll rotation and NANDTweaks' third axis. |
 | Item Rotation Configuration | Keep rolling level | On | Items roll around a level axis, following the deck on a boat, so rolling doesn't depend on where you look. |
 | Item Rotation Configuration | Keep tilting level | On | On a boat, items tilt around an axis level with the deck instead of with the horizon. |
 | Item Rotation Configuration | Keep turning level | On | Items turn around the vertical, or the deck's vertical on a boat, so turning doesn't depend on where you look. |

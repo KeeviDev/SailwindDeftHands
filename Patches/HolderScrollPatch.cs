@@ -11,7 +11,8 @@ namespace DeftHands.Patches
     /// <summary>
     /// Lets GoPointer.LateUpdate turn or scroll the held item with the scroll wheel only where
     /// <see cref="HeldItemScroll.LetsHolderReadScroll"/> allows it, and notes each scroll it reads as use of the item
-    /// for <see cref="ExtendedHold"/>.
+    /// for <see cref="ExtendedHold"/>. A scroll that rotates the item around a level axis
+    /// (<see cref="GameRotation.TryRotateLevel"/>) is not passed on.
     /// </summary>
     [HarmonyPatch(typeof(GoPointer), "LateUpdate")]
     public static class HolderScrollPatch
@@ -65,12 +66,29 @@ namespace DeftHands.Patches
                     return 0f;
 
                 ExtendedHold.GetInstance().NoteActivity(heldItem);
-                return input;
+                return RotatesLevel(input) ? 0f : input;
             }
             catch (Exception error)
             {
                 FeatureGuard.ReportError(FeatureGuard.Core, error);
                 return input;
+            }
+        }
+
+        /// <summary>
+        /// Rotates the held item around a level axis by the scroll <paramref name="input"/>, and returns whether it did
+        /// (<see cref="GameRotation.TryRotateLevel"/>); false after an error, so the game rotates the item instead.
+        /// </summary>
+        private static bool RotatesLevel(float input)
+        {
+            try
+            {
+                return GameRotation.TryRotateLevel(heldItem, input);
+            }
+            catch (Exception error)
+            {
+                FeatureGuard.ReportError(ModConfig.KeepLegacyRotationLevel, error);
+                return false;
             }
         }
     }

@@ -42,6 +42,7 @@ namespace DeftHands.Configuration
         public static ConfigEntry<bool> KeepTurningLevel { get; private set; }
         public static ConfigEntry<bool> KeepRollingLevel { get; private set; }
         public static ConfigEntry<bool> KeepTiltingLevel { get; private set; }
+        public static ConfigEntry<bool> KeepLegacyRotationLevel { get; private set; }
         public static ConfigEntry<KeyboardShortcut> RotationModifierKey { get; private set; }
         public static ConfigEntry<KeyboardShortcut> SecondaryRotationKey { get; private set; }
         public static ConfigEntry<bool> SecondaryRotationWithModifierKey { get; private set; }
@@ -304,6 +305,14 @@ namespace DeftHands.Configuration
                 true,
                 new ConfigDescription(
                     "On a boat, items tilt around an axis level with the deck instead of with the horizon."));
+
+            KeepLegacyRotationLevel = config.Bind(
+                ItemRotationConfigurationSection,
+                "Keep legacy rotation level",
+                true,
+                new ConfigDescription(
+                    "\"Keep turning level\", \"Keep rolling level\" and \"Keep tilting level\" also apply to the " +
+                    "game's own scroll rotation and NANDTweaks' third axis."));
         }
 
         private static void BindKeys(ConfigFile config)

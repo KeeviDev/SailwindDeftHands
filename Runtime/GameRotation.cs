@@ -1,12 +1,15 @@
+using DeftHands.Api;
+using DeftHands.Compat;
 using DeftHands.Configuration;
 using DeftHands.Patches;
+using DeftHands.Utils;
 using UnityEngine;
 
 namespace DeftHands.Runtime
 {
     /// <summary>
-    /// Tells where the game's own rotation of the held item with the scroll wheel works, and turns an item placed on a
-    /// surface for items with it.
+    /// Tells where the game's own rotation of the held item with the scroll wheel works, turns an item placed on a
+    /// surface for items with it, and moves it to level axes for an item held like a big item.
     /// </summary>
     internal static class GameRotation
     {
@@ -15,6 +18,11 @@ namespace DeftHands.Runtime
 
         /// <summary>Degrees the game tilts a held item by per unit of scroll input.</summary>
         private const float TiltPerInput = 3f;
+
+        /// <summary>
+        /// Degrees NANDTweaks rolls a held big item by per unit of scroll input with its rotate key held.
+        /// </summary>
+        private const float RollPerInput = 4f;
 
         /// <summary>
         /// Gets whether the game's rotate key is kept for the game's scroll-wheel rotation: on the surface for items
@@ -77,6 +85,68 @@ namespace DeftHands.Runtime
 
             FurniturePlacement placement = FurniturePlacement.GetInstance();
             placement.Turn(Quaternion.AngleAxis(input * TiltPerInput, placement.GetTiltAxis(mainCamera.transform)));
+        }
+
+        /// <summary>
+        /// Rotates the held <paramref name="item"/> around a level axis by the scroll <paramref name="input"/> its
+        /// holder read, in place of the game's turn with its rotate key held or the roll with NANDTweaks' rotate key
+        /// held, and returns whether it did: only while <see cref="UsesLevelAxes"/> and the item keeps that rotation
+        /// level.
+        /// </summary>
+        public static bool TryRotateLevel(PickupableItem item, float input)
+        {
+            if (!UsesLevelAxes(item))
+                return false;
+
+            if (GameInput.GetKey(InputName.RotateH))
+                return BigItemRotation.TryTurnLevel(item, input * TurnPerInput);
+
+            return RollsWithNandTweaks(item) && BigItemRotation.TryRollLevel(item, input * RollPerInput);
+        }
+
+        /// <summary>
+        /// Moves the tilt the game's scroll just gave the held <paramref name="item"/> through its heldRotationOffset
+        /// to a level axis, and returns whether it did: only while <see cref="UsesLevelAxes"/> and the item keeps
+        /// tilting level.
+        /// </summary>
+        /// <param name="offsetBefore">The item's heldRotationOffset before the scroll.</param>
+        public static bool TryMoveTiltToLevel(PickupableItem item, float offsetBefore)
+        {
+            if (!UsesLevelAxes(item))
+                return false;
+
+            float offsetAfter = item.heldRotationOffset;
+            item.heldRotationOffset = offsetBefore;
+            if (BigItemRotation.TryTiltLevel(item, offsetAfter - offsetBefore))
+                return true;
+
+            item.heldRotationOffset = offsetAfter;
+            return false;
+        }
+
+        /// <summary>
+        /// Returns whether the scroll wheel rotates <paramref name="item"/> around the axes mouse rotation uses: Keep
+        /// Legacy Rotation Level is on and runs, the item is held like a big item and not placed on a surface for items,
+        /// and its rules leave neither the scroll wheel nor its pose to it.
+        /// </summary>
+        private static bool UsesLevelAxes(PickupableItem item)
+        {
+            return FeatureGuard.IsOn(ModConfig.KeepLegacyRotationLevel)
+                && item != null
+                && item.held != null
+                && ExtendedHold.IsHeldLikeBig(item)
+                && !FurniturePlacement.IsPlacing(item)
+                && !HeldItemScroll.LeavesScrollToItem(item)
+                && !ItemRuleBook.Says(item, rules => rules.OwnsPose);
+        }
+
+        /// <summary>
+        /// Returns whether NANDTweaks rolls the held <paramref name="item"/> with the scroll wheel right now: its
+        /// rotate key is held, and the item is big and has no scroll behaviour of its own.
+        /// </summary>
+        private static bool RollsWithNandTweaks(PickupableItem item)
+        {
+            return item.big && NandTweaksCompat.IsRotateKeyPressed() && !PickupableItemUtils.OverridesOnScroll(item);
         }
     }
 }

@@ -58,7 +58,7 @@ namespace DeftHands.Patches
         /// Returns whether the rules of <paramref name="item"/> leave the scroll wheel to it: they pause Deft Hands for
         /// it or say the scroll wheel belongs to it.
         /// </summary>
-        private static bool LeavesScrollToItem(PickupableItem item)
+        public static bool LeavesScrollToItem(PickupableItem item)
         {
             return ItemRuleBook.IsPaused(item) || ItemRuleBook.Says(item, rules => rules.ScrollBelongsToItem);
         }

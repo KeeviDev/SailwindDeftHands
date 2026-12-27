@@ -53,6 +53,47 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
+        /// Turns the held big <paramref name="item"/> by <paramref name="degrees"/> around the up axis of
+        /// <see cref="RotationFrame"/>, and returns whether it did: only while the item turns around a level axis.
+        /// </summary>
+        public static bool TryTurnLevel(PickupableItem item, float degrees)
+        {
+            return TryRotateLevel(item, ModConfig.KeepTurningLevel, RotationFrame.Up, degrees);
+        }
+
+        /// <summary>
+        /// Rolls the held big <paramref name="item"/> by <paramref name="degrees"/> around the level axis along its
+        /// holder's view, and returns whether it did: only while the item rolls around a level axis.
+        /// </summary>
+        public static bool TryRollLevel(PickupableItem item, float degrees)
+        {
+            return TryRotateLevel(
+                item, ModConfig.KeepRollingLevel, GetLevelForward(item.held.transform), degrees);
+        }
+
+        /// <summary>
+        /// Tilts the held big <paramref name="item"/> by <paramref name="degrees"/> around the level axis across its
+        /// holder's view, and returns whether it did: only while the item tilts around a level axis.
+        /// </summary>
+        public static bool TryTiltLevel(PickupableItem item, float degrees)
+        {
+            return TryRotateLevel(
+                item, ModConfig.KeepTiltingLevel, RotationFrame.Flatten(item.held.transform.right), degrees);
+        }
+
+        private static bool TryRotateLevel(
+            PickupableItem item, ConfigEntry<bool> setting, Vector3 levelAxis, float degrees)
+        {
+            if (GoPointerFields.BigItemLocalRot == null || !KeepsLevel(item, setting))
+                return false;
+
+            TurnToHolderPose(item);
+            item.transform.Rotate(levelAxis, degrees, Space.World);
+            StoreRotation(item);
+            return true;
+        }
+
+        /// <summary>
         /// Returns the rotation that stands a big item <paramref name="holder"/> carries upright in
         /// <see cref="RotationFrame"/>, facing the player's heading.
         /// </summary>
@@ -71,8 +112,16 @@ namespace DeftHands.Runtime
         private static Vector3 GetRollAxis(PickupableItem item, Transform camera)
         {
             return KeepsLevel(item, ModConfig.KeepRollingLevel)
-                ? Vector3.Cross(RotationFrame.Flatten(camera.right), RotationFrame.Up)
+                ? GetLevelForward(camera)
                 : camera.forward;
+        }
+
+        /// <summary>
+        /// Returns the forward direction of <paramref name="view"/> level in <see cref="RotationFrame"/>.
+        /// </summary>
+        private static Vector3 GetLevelForward(Transform view)
+        {
+            return Vector3.Cross(RotationFrame.Flatten(view.right), RotationFrame.Up);
         }
 
         private static Vector3 GetTiltAxis(PickupableItem item, Transform camera)

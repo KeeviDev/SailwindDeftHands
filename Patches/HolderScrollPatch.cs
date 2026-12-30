@@ -65,6 +65,9 @@ namespace DeftHands.Patches
                 if (!HeldItemScroll.LetsHolderReadScroll(heldItem, input))
                     return 0f;
 
+                if (GameRotation.TurnsOnScroll(heldItem))
+                    GameRotation.ForgetSurfaceRotation(heldItem);
+
                 ExtendedHold.GetInstance().NoteActivity(heldItem);
                 return RotatesLevel(input) ? 0f : input;
             }

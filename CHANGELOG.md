@@ -8,6 +8,8 @@
 
 - **New Q hotkey replaces Alt + RMB for rotating items on the other axis:** "Axis swap key" is now called "Secondary rotation key" and is reset to Q; to go back to Alt + RMB, set the key to Mouse1 and turn on "Secondary rotation with modifier key"
 - Vanilla scroll rotation of big items now uses the same level axes as mouse rotation, so it no longer depends on where you look (can be turned off with the new "Keep legacy rotation level" option)
+- Vanilla Q + scroll now turns small items too, by switching them to the extended state if "Extended small items rotation" is enabled
+- "Extended small items rotation" no longer needs "Mouse rotation control" enabled
 - A small item in your hand now tilts the vanilla way when you move the mouse up or down, without switching to the extended state
 - Weight simulation now counts the contents of containers
 - Controls hints of an item now hide when you look at it up close with empty hands

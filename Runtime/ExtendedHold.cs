@@ -43,6 +43,15 @@ namespace DeftHands.Runtime
 
         private int placedFrame = -1;
 
+        /// <summary>Whether the game's rotate key was held in the last frame with the same item.</summary>
+        private bool wasRotateKeyHeld;
+
+        /// <summary>
+        /// Whether the game's rotate key, while held, was pressed with the item at a surface for items
+        /// (<see cref="RotationHandler.IsAtSurface"/>).
+        /// </summary>
+        private bool turnsAtSurface;
+
         /// <summary>
         /// Gets whether GoPointer.LateUpdate places the small item held like a big item as a big item.
         /// </summary>
@@ -139,6 +148,7 @@ namespace DeftHands.Runtime
 
             currentItem = item;
             isExtended = false;
+            wasRotateKeyHeld = false;
             if (item == null)
                 return;
 
@@ -205,12 +215,37 @@ namespace DeftHands.Runtime
         {
             try
             {
+                NoteRotateKey();
+                HoldTurnedItem();
                 KeepOrEndHold();
             }
             catch (Exception error)
             {
                 FeatureGuard.ReportError(ModConfig.ExtendedSmallItemsRotation, error);
             }
+        }
+
+        private void NoteRotateKey()
+        {
+            bool isHeld = GameInput.GetKey(InputName.RotateH);
+            if (isHeld && !wasRotateKeyHeld)
+                turnsAtSurface = RotationHandler.IsAtSurface(currentItem);
+
+            wasRotateKeyHeld = isHeld;
+        }
+
+        /// <summary>
+        /// Starts holding the current item like a big item when this frame's scroll turns it in the hand
+        /// (<see cref="GameRotation.TurnsOnScroll"/>), unless the rotate key was pressed at a surface for items.
+        /// </summary>
+        private void HoldTurnedItem()
+        {
+            if (!isExtended
+                && !turnsAtSurface
+                && GameRotation.TurnsOnScroll(currentItem)
+                && GameInput.GetScrollAxis() != 0f
+                && !RotationHandler.GetInstance().IsResetting)
+                TryHoldLikeBig(currentItem);
         }
 
         /// <summary>
@@ -239,6 +274,7 @@ namespace DeftHands.Runtime
             }
 
             bool isActive = RotationHandler.GetInstance().IsRotating
+                || IsRotationKeyHeld(currentItem)
                 || PushPullHandler.GetInstance().IsMoving
                 || CompassAlignment.IsLockedToCourse(currentItem)
                 || CloseUpHold.IsWithinInitialDistance(currentItem);
@@ -254,6 +290,17 @@ namespace DeftHands.Runtime
             float idleTime = ItemRuleBook.Get(currentItem, rules => rules.IdleReturnTime, IdleTime);
             if (!ModConfig.KeepExtendedState.Value && Time.time - lastActivityTime >= idleTime)
                 EaseBackIntoHand();
+        }
+
+        /// <summary>
+        /// Returns whether the player holds the rotation modifier key, or the game's rotate key while
+        /// <see cref="GameRotation.TurnsOnScroll"/>, and the rules of <paramref name="item"/> don't say it uses the
+        /// keys.
+        /// </summary>
+        private static bool IsRotationKeyHeld(PickupableItem item)
+        {
+            return GameRotation.TurnsOnScroll(item)
+                || (ModInput.IsRotationModifierKeyHeld() && !ItemRuleBook.Says(item, rules => rules.UsesKeys));
         }
 
         /// <summary>

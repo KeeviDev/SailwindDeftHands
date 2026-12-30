@@ -141,7 +141,8 @@ namespace DeftHands.Runtime
                 return BuildBigItemHint();
 
             var lines = new List<string>();
-            if (kind != HintKind.CourseLocked)
+            if (kind != HintKind.CourseLocked
+                && (kind != HintKind.ReturningToHand || ModConfig.MouseRotationEnabled.Value))
                 lines.Add(BuildRotationLine());
 
             if (kind == HintKind.TurnedOnSurface)

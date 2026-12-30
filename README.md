@@ -79,19 +79,19 @@ Tweak everything in `BepInEx/config/com.keevi.defthands.cfg`, or in-game with [C
 | Held Item Features | Mouse rotation control | On | Rotate the item in your hand by moving the mouse while the modifier key or the secondary rotation key is held. |
 | Held Item Features | Push/pull control ¹ | Scroll | Scroll moves the held item closer or farther, or only together with the modifier key (Scroll With Modifier Key Only). |
 | Small Item Features | Compass course alignment | On | Press RMB on a compass you hold to keep it on the boat's course, or on one lying on deck to turn it to the course. |
-| Small Item Features | Extended small items rotation ² | On | Turn a small item to the side, push or pull it and it gets full freedom of movement, like big items. |
+| Small Item Features | Extended small items rotation | On | Turn a small item to the side, push or pull it and it gets full freedom of movement, like big items. |
 | Small Item Features | Neat item placement | On | Reworked, more precise placing of items on furniture, with full rotation. |
 | Wall Attachment Features | Easy wall hanging | On | Items hang exactly at the point where you look, and the item in your hand moves aside so you can see the spot. |
 | Wall Attachment Features | Wall attachment depth | On | Scroll with the modifier key to hang items deeper in or farther out. |
 | Wall Attachment Features | Wall attachment rotation | On | Roll the items you hang to hang them at an angle. |
-| Wall Attachment Features | Wall attachment tilt ³ | On | Hold the secondary rotation key to tilt the items you hang any way. |
+| Wall Attachment Features | Wall attachment tilt ² | On | Hold the secondary rotation key to tilt the items you hang any way. |
 | Wall Attachment Features | Wall attachment top arrow | On | An arrow by the preview shows which way the top of the item you hang faces. |
 | Held Item Configuration | Heading stabilization | Off | Items you carry keep facing the same way, in the world or on deck, when you turn around. |
 | Held Item Configuration | Horizontal stabilization | On | Items you carry keep facing the same way, in the world or on deck, when you look up or down. |
-| Small Item Configuration | Keep extended state ⁴ | Off | Small items no longer go back into your hand after a few seconds without rotation. |
-| Small Item Configuration | Keep placement rotation ⁵ | Off | Items turned on furniture keep their rotation when you look away, drop them or put them away. |
-| Small Item Configuration | Placement reach ⁵ | 1.8 | How far from you furniture can be to place an item on it, in meters (1.2–1.8). |
-| Wall Attachment Configuration | Wall attachment reach ³ | 1.1 | How far from the held item a wall can be to hang the item on it, in meters (0.3–1.8). Move the item farther from you to reach farther. The game's default is 1.3. |
+| Small Item Configuration | Keep extended state ³ | Off | Small items no longer go back into your hand after a few seconds without rotation. |
+| Small Item Configuration | Keep placement rotation ⁴ | Off | Items turned on furniture keep their rotation when you look away, drop them or put them away. |
+| Small Item Configuration | Placement reach ⁴ | 1.8 | How far from you furniture can be to place an item on it, in meters (1.2–1.8). |
+| Wall Attachment Configuration | Wall attachment reach ² | 1.1 | How far from the held item a wall can be to hang the item on it, in meters (0.3–1.8). Move the item farther from you to reach farther. The game's default is 1.3. |
 | Item Rotation Configuration | Keep legacy rotation level | On | "Keep rolling level", "Keep tilting level" and "Keep turning level" also apply to the game's own scroll rotation and NANDTweaks' third axis. |
 | Item Rotation Configuration | Keep rolling level | On | Items roll around a level axis, following the deck on a boat, so rolling doesn't depend on where you look. |
 | Item Rotation Configuration | Keep tilting level | On | On a boat, items tilt around an axis level with the deck instead of with the horizon. |
@@ -113,13 +113,11 @@ Tweak everything in `BepInEx/config/com.keevi.defthands.cfg`, or in-game with [C
 
 ¹ With "Mouse rotation control" off and "Legacy rotation control" on, push/pull always requires the modifier key, to leave plain scroll for the game's own rotation.
 
-² "Extended small items rotation" requires "Mouse rotation control" to be enabled, and turning it on turns mouse rotation on as well.
+² "Wall attachment tilt" and "Wall attachment reach" require "Easy wall hanging" to be enabled.
 
-³ "Wall attachment tilt" and "Wall attachment reach" require "Easy wall hanging" to be enabled.
+³ "Keep extended state" requires "Extended small items rotation" to be enabled.
 
-⁴ "Keep extended state" requires "Extended small items rotation" to be enabled.
-
-⁵ "Keep placement rotation" and "Placement reach" require "Neat item placement" to be enabled.
+⁴ "Keep placement rotation" and "Placement reach" require "Neat item placement" to be enabled.
 
 ## Reporting bugs
 

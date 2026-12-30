@@ -282,7 +282,7 @@ namespace DeftHands.Runtime
         /// Returns whether <paramref name="item"/> is placed on a table or other surface for items, or shown at one
         /// where turning it with the mouse starts placing it (<see cref="ToolAtFurniture.CanStartPlacing"/>).
         /// </summary>
-        private static bool IsAtSurface(PickupableItem item)
+        public static bool IsAtSurface(PickupableItem item)
         {
             return FurniturePlacement.IsPlacing(item) || ToolAtFurniture.CanStartPlacing(item);
         }

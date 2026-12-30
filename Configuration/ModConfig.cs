@@ -60,7 +60,7 @@ namespace DeftHands.Configuration
 
         /// <summary>
         /// Binds every setting to <paramref name="config"/>, section by section in the order Configuration Manager
-        /// shows the sections, and keeps Extended Small Items Rotation off while Mouse Rotation Control is off.
+        /// shows the sections.
         /// </summary>
         public static void Bind(ConfigFile config)
         {
@@ -74,28 +74,6 @@ namespace DeftHands.Configuration
             BindKeys(config);
             BindAxisInversion(config);
             BindWeightSimulation(config);
-            TieExtendedRotationToMouseRotation();
-        }
-
-        /// <summary>
-        /// Turns Extended Small Items Rotation off now and whenever Mouse Rotation Control is turned off, and turns
-        /// Mouse Rotation Control on whenever Extended Small Items Rotation is turned on.
-        /// </summary>
-        private static void TieExtendedRotationToMouseRotation()
-        {
-            TurnExtendedRotationOffWithoutMouseRotation();
-            MouseRotationEnabled.SettingChanged += (sender, args) => TurnExtendedRotationOffWithoutMouseRotation();
-            ExtendedSmallItemsRotation.SettingChanged += (sender, args) =>
-            {
-                if (ExtendedSmallItemsRotation.Value)
-                    MouseRotationEnabled.Value = true;
-            };
-        }
-
-        private static void TurnExtendedRotationOffWithoutMouseRotation()
-        {
-            if (!MouseRotationEnabled.Value)
-                ExtendedSmallItemsRotation.Value = false;
         }
 
         private static void BindHeldItemFeatures(ConfigFile config)
@@ -134,7 +112,7 @@ namespace DeftHands.Configuration
                 true,
                 new ConfigDescription(
                     "Turn a small item to the side, push or pull it to switch it to the extended state, where it " +
-                    "gets full freedom of movement, like big items. Needs \"Mouse rotation control\" turned on."));
+                    "gets full freedom of movement, like big items."));
 
             CompassCourseAlignment = config.Bind(
                 SmallItemFeaturesSection,

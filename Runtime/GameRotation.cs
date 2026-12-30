@@ -55,6 +55,32 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
+        /// Returns whether the scroll wheel turns the held <paramref name="item"/> in the hand now: the game's rotate
+        /// key is held, <see cref="TurnsInHand"/>, the item is no compass locked to the course, and its rules neither
+        /// leave the scroll wheel to it nor say it uses the keys.
+        /// </summary>
+        public static bool TurnsOnScroll(PickupableItem item)
+        {
+            return item != null
+                && GameInput.GetKey(InputName.RotateH)
+                && TurnsInHand(item)
+                && !CompassAlignment.IsLockedToCourse(item)
+                && !HeldItemScroll.LeavesScrollToItem(item)
+                && !ItemRuleBook.Says(item, rules => rules.UsesKeys);
+        }
+
+        /// <summary>
+        /// Forgets the rotation the held <paramref name="item"/> had on the last surface for items while it is held
+        /// like a big item, so that the next surface takes its rotation in the hand. Must be called when the game
+        /// rotates the item in the hand.
+        /// </summary>
+        public static void ForgetSurfaceRotation(PickupableItem item)
+        {
+            if (ExtendedHold.IsHeldLikeBig(item))
+                FurniturePlacement.GetInstance().ForgetRotation();
+        }
+
+        /// <summary>
         /// Returns whether the game's scroll-wheel rotation turns the held <paramref name="item"/> placed on a surface
         /// for items: Legacy Rotation Control is on.
         /// </summary>

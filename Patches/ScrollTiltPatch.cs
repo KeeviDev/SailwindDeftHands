@@ -9,7 +9,8 @@ namespace DeftHands.Patches
     /// <summary>
     /// Moves the tilt the game's own scroll gives a held item to a level axis
     /// (<see cref="GameRotation.TryMoveTiltToLevel"/>), or else keeps it within half a turn of upright
-    /// (<see cref="HeldItemTilt.KeepWithinHalfTurn"/>).
+    /// (<see cref="HeldItemTilt.KeepWithinHalfTurn"/>). The tilt of an item held like a big item makes it
+    /// forget its rotation on the last surface for items (<see cref="GameRotation.ForgetSurfaceRotation"/>).
     /// </summary>
     [HarmonyPatch(typeof(PickupableItem), nameof(PickupableItem.OnScroll))]
     public static class ScrollTiltPatch
@@ -32,8 +33,12 @@ namespace DeftHands.Patches
 
             try
             {
-                if (__runOriginal && MovesTiltToLevel(__instance, __state))
-                    return;
+                if (__runOriginal)
+                {
+                    GameRotation.ForgetSurfaceRotation(__instance);
+                    if (MovesTiltToLevel(__instance, __state))
+                        return;
+                }
 
                 if (!ItemRuleBook.Says(__instance, rules => rules.OwnsPose))
                     HeldItemTilt.KeepWithinHalfTurn(__instance);

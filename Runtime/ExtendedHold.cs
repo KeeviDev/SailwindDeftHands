@@ -340,7 +340,7 @@ namespace DeftHands.Runtime
         /// </summary>
         public static bool IsPickedUpWithModifierKey(PickupableItem item)
         {
-            return ModInput.IsRotationModifierKeyHeld()
+            return ModInput.IsClickModifierHeld()
                 && ItemRuleBook.AllowsInput(item, rules => rules.PickupInPlace)
                 && item.held != null
                 && GoPointerFields.PointedAtButton != null

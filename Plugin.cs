@@ -50,8 +50,18 @@ namespace DeftHands
             Log.LogInfo("Configuration:");
             foreach (KeyValuePair<ConfigDefinition, ConfigEntryBase> setting in Config)
             {
-                Log.LogInfo(string.Format("  {0}: {1}", setting.Key.Key, setting.Value.BoxedValue));
+                Log.LogInfo(string.Format("  {0}: {1}", GetLogName(setting.Key), setting.Value.BoxedValue));
             }
+        }
+
+        /// <summary>
+        /// Returns the name of <paramref name="setting"/>, after its section for the controller's settings.
+        /// </summary>
+        private static string GetLogName(ConfigDefinition setting)
+        {
+            return setting.Section == ModConfig.ControllerSection
+                ? setting.Section + " / " + setting.Key
+                : setting.Key;
         }
 
         /// <summary>

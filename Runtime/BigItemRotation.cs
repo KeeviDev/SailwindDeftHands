@@ -19,14 +19,14 @@ namespace DeftHands.Runtime
         /// ignored while <see cref="ModInput.IsTiltLocked"/>. Wall-attachable items roll through a dead zone at
         /// upright.
         /// </summary>
-        /// <param name="horizontalInput">Raw horizontal input; inverted here per the active axis's setting.</param>
-        /// <param name="tiltInput">Vertical input with vertical inversion already applied.</param>
+        /// <param name="horizontalInput">Horizontal input in degrees; inverted here per the active axis's
+        /// setting.</param>
+        /// <param name="tiltInput">Vertical input in degrees, with vertical inversion already applied.</param>
         public static void Rotate(
             PickupableItem item,
             Camera mainCamera,
             float horizontalInput,
             float tiltInput,
-            float sensitivity,
             bool turnsInsteadOfRolling)
         {
             Transform camera = mainCamera.transform;
@@ -34,17 +34,17 @@ namespace DeftHands.Runtime
 
             if (turnsInsteadOfRolling)
             {
-                float turn = ModInput.ApplyInversion(horizontalInput, ModConfig.InvertTurn) * sensitivity;
+                float turn = ModInput.ApplyInversion(horizontalInput, ModConfig.InvertTurn);
                 item.transform.Rotate(GetTurnAxis(item, camera), turn, Space.World);
             }
             else
             {
-                float roll = -ModInput.ApplyInversion(horizontalInput, ModConfig.InvertRoll) * sensitivity;
+                float roll = -ModInput.ApplyInversion(horizontalInput, ModConfig.InvertRoll);
                 Roll(item, GetRollAxis(item, camera), roll);
             }
 
             if (!ModInput.IsTiltLocked(item))
-                item.transform.Rotate(GetTiltAxis(item, camera), tiltInput * sensitivity, Space.World);
+                item.transform.Rotate(GetTiltAxis(item, camera), tiltInput, Space.World);
 
             if (WallAttachmentRoll.IsActive)
                 WallAttachmentRoll.HoldBigItemUpright(item.transform);

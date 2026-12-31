@@ -101,7 +101,7 @@ namespace DeftHands.Patches
         /// Returns whether Deft Hands acts on the right mouse button for the held <paramref name="item"/>: its rules
         /// don't pause it, say it uses the keys or leave the button to it.
         /// </summary>
-        private static bool TakesRightClick(PickupableItem item)
+        internal static bool TakesRightClick(PickupableItem item)
         {
             return !ItemRuleBook.IsPaused(item)
                 && !ItemRuleBook.Says(item, rules => rules.UsesKeys)

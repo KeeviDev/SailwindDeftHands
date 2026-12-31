@@ -42,6 +42,17 @@ namespace DeftHands.Runtime
         /// </summary>
         private const float PushOutOverrideStopRate = 0.45f;
 
+        /// <summary>
+        /// Metres per second the controller's stick pushes or pulls the item, pushed all the way.
+        /// </summary>
+        private const float StickPushSpeed = 3f;
+
+        /// <summary>
+        /// Metres per second the controller's stick moves an item being hung into or out from its surface, pushed all
+        /// the way.
+        /// </summary>
+        private const float StickDepthSpeed = 0.4f;
+
         private const float MinHoldDistance = 0.5f;
 
         private const float MaxHoldDistance = 2f;
@@ -219,12 +230,31 @@ namespace DeftHands.Runtime
         {
             try
             {
+                MoveWithStick();
                 EaseHeldItem();
             }
             catch (Exception error)
             {
                 FeatureGuard.ReportError(FeatureGuard.Core, error);
             }
+        }
+
+        /// <summary>
+        /// Pushes or pulls the held item, or moves an item being hung into or out from its surface, by this frame's
+        /// up/down push of the controller's right stick, as <see cref="ControllerControls.Move"/> says, unless the item
+        /// is easing into the pose of a reset.
+        /// </summary>
+        private void MoveWithStick()
+        {
+            ControllerControls.StickMove move = ControllerControls.Move;
+            if (move == ControllerControls.StickMove.None || RotationHandler.GetInstance().IsResetting)
+                return;
+
+            float push = ControllerControls.Stick.y * Time.deltaTime;
+            if (move == ControllerControls.StickMove.PushPull)
+                Nudge(push * StickPushSpeed);
+            else if (WallAttachmentAdjustment.CanSetDepth(currentItem))
+                WallAttachmentAdjustment.AddDepth(push * StickDepthSpeed);
         }
 
         /// <summary>

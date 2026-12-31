@@ -1,6 +1,9 @@
 using BepInEx.Configuration;
+using DeftHands.Api;
 using DeftHands.Configuration;
+using DeftHands.Patches;
 using DeftHands.Utils;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -16,7 +19,9 @@ namespace DeftHands.Runtime
         private enum HintKind
         {
             Rotating,
+            RotatingAtWall,
             Placing,
+            PlacingFromHand,
             ReturningToHand,
             CourseLocked,
             Leveling,
@@ -24,7 +29,41 @@ namespace DeftHands.Runtime
             TurnedOnSurface
         }
 
+        /// <summary>The features that work for the held item, whose keys a hint names.</summary>
+        [Flags]
+        private enum HintLines
+        {
+            None = 0,
+            Rotation = 1,
+            PushPull = 2,
+            WallRoll = 4,
+            WallTilt = 8,
+            WallDepth = 16,
+            Reset = 32
+        }
+
         private static readonly Dictionary<HintKind, string> Hints = new Dictionary<HintKind, string>();
+
+        private static bool areForController;
+
+        private static bool arePlayStationNames;
+
+        /// <summary>The controller's buttons <see cref="Hints"/> name.</summary>
+        private static ControllerButton namedModifier;
+        private static ControllerButton namedSecondary;
+        private static ControllerButton namedReset;
+        private static ControllerButton namedScrollDown;
+        private static ControllerButton namedScrollUp;
+
+        /// <summary>The features <see cref="Hints"/> name the keys of.</summary>
+        private static HintLines namedLines;
+
+        /// <summary>
+        /// Gets whether the player rotates the held item or moves it with the controller's right stick, so that no
+        /// hints show for it.
+        /// </summary>
+        public static bool IsHeldItemMoved =>
+            RotationHandler.GetInstance().IsRotating || ControllerControls.Move != ControllerControls.StickMove.None;
 
         /// <summary>
         /// Rebuilds the hint after any setting in <paramref name="config"/> changes.
@@ -36,33 +75,44 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Adds the hint for <paramref name="item"/> above the text in <paramref name="controlsText"/>, unless the
-        /// game's controls text is off or the item is being rotated or draws nothing. Each line names keys whose
-        /// setting is on.
+        /// game's controls text is off, the item is being rotated or draws nothing, or its rules say it uses the keys.
+        /// Each line names the keys of a feature that works for the item (<see cref="GetLines"/>).
         /// </summary>
         public static void AddTo(TextMesh controlsText, PickupableItem item)
         {
             if (controlsText == null || !ShowsHintFor(item))
                 return;
 
-            AddAbove(controlsText, GetHint(GetKind(item)));
+            AddAbove(controlsText, GetHint(GetKind(item), item));
         }
 
         /// <summary>
         /// Adds the hint for the held <paramref name="item"/> placed on a surface for items above the text in
-        /// <paramref name="controlsText"/>, unless the game's controls text is off, or the item is being rotated or is
-        /// a compass locked to the course.
+        /// <paramref name="controlsText"/>, unless the game's controls text is off, the item is being rotated or is a
+        /// compass locked to the course, or its rules say it uses the keys.
         /// </summary>
         public static void AddOnSurfaceTo(TextMesh controlsText, PickupableItem item)
         {
             if (controlsText == null
                 || !Settings.controlsTextEnabled
                 || !FurniturePlacement.IsPlacing(item)
-                || RotationHandler.GetInstance().IsRotating
-                || CompassAlignment.IsLockedToCourse(item))
+                || IsHeldItemMoved
+                || !IsRotatedWithLastDevice(item)
+                || CompassAlignment.IsLockedToCourse(item)
+                || ItemRuleBook.Says(item, rules => rules.UsesKeys))
                 return;
 
             HintKind kind = FurniturePlacement.GetInstance().IsTurned ? HintKind.TurnedOnSurface : HintKind.OnSurface;
-            AddAbove(controlsText, GetHint(kind));
+            AddAbove(controlsText, GetHint(kind, item));
+        }
+
+        /// <summary>
+        /// Returns whether the device the player used last rotates the held <paramref name="item"/>: the keyboard and
+        /// mouse always, a controller while its rotation buttons don't scroll the item.
+        /// </summary>
+        private static bool IsRotatedWithLastDevice(PickupableItem item)
+        {
+            return !LastInputDevice.IsController || ControllerControls.HasRotationButton(item);
         }
 
         private static void AddAbove(TextMesh controlsText, string hint)
@@ -78,8 +128,9 @@ namespace DeftHands.Runtime
         {
             if (!Settings.controlsTextEnabled
                 || item == null
-                || RotationHandler.GetInstance().IsRotating
-                || HeldItemVisibility.IsHidden(item))
+                || IsHeldItemMoved
+                || HeldItemVisibility.IsHidden(item)
+                || ItemRuleBook.Says(item, rules => rules.UsesKeys))
                 return false;
 
             return ExtendedHold.IsHeldLikeBig(item) || ShowsPlacingHint(item) || IsTiltedQuadrant(item);
@@ -88,14 +139,26 @@ namespace DeftHands.Runtime
         /// <summary>
         /// Returns whether <paramref name="item"/> gets the hint for an item being hung: it
         /// <see cref="WallPlacement.TurnsOnWall"/>, or it is held in the hand, not like a big item, and
-        /// <see cref="WallPlacement.IsBeingHung"/> with Wall Attachment Rotation or Depth on.
+        /// <see cref="WallPlacement.IsBeingHung"/> while <see cref="WallPlacement.RollsForHanging"/> or
+        /// <see cref="WallPlacement.SetsHangingDepth"/>.
         /// </summary>
         private static bool ShowsPlacingHint(PickupableItem item)
         {
             return WallPlacement.TurnsOnWall(item)
                 || (!ExtendedHold.IsHeldLikeBig(item)
                     && WallPlacement.IsBeingHung(item)
-                    && (ModConfig.WallAttachmentRotationEnabled.Value || ModConfig.WallAttachmentDepth.Value));
+                    && (WallPlacement.RollsForHanging(item) || WallPlacement.SetsHangingDepth(item)));
+        }
+
+        /// <summary>
+        /// Returns whether the device the player used last rotates <paramref name="item"/> in the hand
+        /// (<see cref="RotationHandler.RotatesInHand"/>), the controller also with the game's own controls while Right
+        /// Stick Rotation is off.
+        /// </summary>
+        private static bool IsRotatedInHand(PickupableItem item)
+        {
+            bool isController = LastInputDevice.IsController;
+            return RotationHandler.RotatesInHand(item, isController) || (isController && !ControllerControls.IsOn);
         }
 
         private static bool IsTiltedQuadrant(PickupableItem item)
@@ -107,122 +170,189 @@ namespace DeftHands.Runtime
         private static HintKind GetKind(PickupableItem item)
         {
             if (ShowsPlacingHint(item))
-                return HintKind.Placing;
+                return WallPlacement.TurnsOnWall(item) ? HintKind.Placing : HintKind.PlacingFromHand;
 
             if (!ExtendedHold.IsHeldLikeBig(item))
                 return HintKind.Leveling;
 
             if (item.big)
-                return HintKind.Rotating;
+                return IsHungWithController(item) ? HintKind.RotatingAtWall : HintKind.Rotating;
 
             return CompassAlignment.IsLockedToCourse(item) ? HintKind.CourseLocked : HintKind.ReturningToHand;
         }
 
-        private static string GetHint(HintKind kind)
+        /// <summary>
+        /// Returns whether the controller was used last and the held <paramref name="item"/>
+        /// <see cref="WallPlacement.IsBeingHung"/>, where the controller's buttons set its depth and roll.
+        /// </summary>
+        private static bool IsHungWithController(PickupableItem item)
         {
+            return LastInputDevice.IsController && WallPlacement.IsBeingHung(item);
+        }
+
+        /// <summary>
+        /// Returns the hint of <paramref name="kind"/> for the held <paramref name="item"/> and the device the player
+        /// used last.
+        /// </summary>
+        private static string GetHint(HintKind kind, PickupableItem item)
+        {
+            HintLines lines = GetLines(item);
+            ForgetOutdatedHints(lines);
             if (!Hints.TryGetValue(kind, out string hint))
             {
-                hint = Build(kind);
+                hint = Build(kind, lines);
                 Hints[kind] = hint;
             }
 
             return hint;
         }
 
-        private static string Build(HintKind kind)
+        /// <summary>
+        /// Returns the features that work for the held <paramref name="item"/> with the device the player used last, as
+        /// the settings and the item's rules decide.
+        /// </summary>
+        private static HintLines GetLines(PickupableItem item)
         {
+            bool isRotated = IsRotatedWithLastDevice(item);
+            bool isScrolled = !HeldItemScroll.LeavesScrollToItem(item);
+            bool isTiltedOnWall = WallPlacement.AimsForHanging(item) && WallPlacement.TiltsForHanging(item);
+            bool isPushed = ModConfig.PushPullEnabled && ItemRuleBook.Allows(item, rules => rules.PushPull);
+            return LinesIf(isRotated && IsRotatedInHand(item), HintLines.Rotation)
+                | LinesIf(isRotated && WallPlacement.RollsForHanging(item), HintLines.WallRoll)
+                | LinesIf(isRotated && isTiltedOnWall, HintLines.WallTilt)
+                | LinesIf(isScrolled && WallPlacement.SetsHangingDepth(item), HintLines.WallDepth)
+                | LinesIf(isScrolled && isPushed, HintLines.PushPull)
+                | LinesIf(RotationHandler.AllowsReset(item), HintLines.Reset);
+        }
+
+        private static HintLines LinesIf(bool condition, HintLines lines)
+        {
+            return condition ? lines : HintLines.None;
+        }
+
+        /// <summary>
+        /// Clears <see cref="Hints"/> when they name another device, another type of controller, other controller
+        /// buttons or other features than <paramref name="lines"/>.
+        /// </summary>
+        private static void ForgetOutdatedHints(HintLines lines)
+        {
+            bool isController = LastInputDevice.IsController;
+            bool areOutdated = NoteChange(ref areForController, isController)
+                | NoteChange(ref arePlayStationNames, isController && ControllerNames.ArePlayStation)
+                | NoteChange(ref namedModifier, ControllerBindings.Modifier)
+                | NoteChange(ref namedSecondary, ControllerBindings.Secondary)
+                | NoteChange(ref namedReset, ControllerBindings.Reset)
+                | NoteChange(ref namedScrollDown, ControllerInput.ScrollDownButton)
+                | NoteChange(ref namedScrollUp, ControllerInput.ScrollUpButton)
+                | NoteChange(ref namedLines, lines);
+            if (areOutdated)
+                Hints.Clear();
+        }
+
+        /// <summary>
+        /// Sets <paramref name="noted"/> to <paramref name="current"/>, and returns whether that changed it.
+        /// </summary>
+        private static bool NoteChange<T>(ref T noted, T current)
+        {
+            if (EqualityComparer<T>.Default.Equals(noted, current))
+                return false;
+
+            noted = current;
+            return true;
+        }
+
+        /// <summary>
+        /// Returns the text of the hint of <paramref name="kind"/> with the lines of the features in
+        /// <paramref name="shown"/>.
+        /// </summary>
+        private static string Build(HintKind kind, HintLines shown)
+        {
+            HintKeys keys = HintKeys.ForLastDevice();
             if (kind == HintKind.Leveling)
-                return BuildResetLine("level");
+                return Shows(shown, HintLines.Reset) ? BuildLine(keys.Reset, "level") : "";
 
-            if (kind == HintKind.Placing)
-                return BuildPlacingHint();
+            if (kind == HintKind.Placing || kind == HintKind.PlacingFromHand)
+                return BuildPlacingHint(keys, shown, kind == HintKind.PlacingFromHand);
 
-            if (kind == HintKind.Rotating)
-                return BuildBigItemHint();
+            if (kind == HintKind.Rotating || kind == HintKind.RotatingAtWall)
+                return BuildBigItemHint(keys, shown, kind == HintKind.RotatingAtWall);
 
             var lines = new List<string>();
-            if (kind != HintKind.CourseLocked
-                && (kind != HintKind.ReturningToHand || ModConfig.MouseRotationEnabled.Value))
-                lines.Add(BuildRotationLine());
+            if (kind != HintKind.CourseLocked && (kind != HintKind.ReturningToHand || Shows(shown, HintLines.Rotation)))
+                lines.Add(BuildLine(keys.Rotation, "rotate"));
 
-            if (kind == HintKind.TurnedOnSurface)
-                lines.Add(BuildResetLine("reset"));
-            else if (kind != HintKind.OnSurface)
-                lines.Add(BuildResetLine("back to hand"));
+            if (kind != HintKind.OnSurface && Shows(shown, HintLines.Reset))
+                lines.Add(BuildLine(keys.Reset, kind == HintKind.TurnedOnSurface ? "reset" : "back to hand"));
 
             return JoinLines(lines);
         }
 
-        private static string BuildBigItemHint()
+        private static bool Shows(HintLines shown, HintLines line)
+        {
+            return (shown & line) != HintLines.None;
+        }
+
+        private static string BuildBigItemHint(HintKeys keys, HintLines shown, bool isAtWall)
         {
             var lines = new List<string>();
-            if (ModConfig.MouseRotationEnabled.Value)
+            if (Shows(shown, HintLines.Rotation))
             {
+                bool rollsAtWall = isAtWall && Shows(shown, HintLines.WallRoll);
+                lines.Add(BuildLine(keys.GameTilt, "tilt"));
+                lines.Add(BuildLine(keys.GameTurn, rollsAtWall ? "roll" : "turn"));
                 bool turns = ModConfig.SwitchTurnRollAxes.Value;
                 bool locksTiltWithoutSecondary = ModConfig.LockTilt.Value == TiltLock.WithoutAxisSwap;
-                lines.Add(BuildLine(RotationKeyName, locksTiltWithoutSecondary ? SideAxisName(turns) : "rotate"));
-                lines.Add(BuildLine(SecondaryRotationKeys, locksTiltWithoutSecondary ? "rotate" : SideAxisName(!turns)));
+                lines.Add(BuildLine(
+                    keys.PrimaryRotation, locksTiltWithoutSecondary ? SideAxisName(turns) : "rotate"));
+                lines.Add(BuildLine(
+                    keys.SecondaryRotation, locksTiltWithoutSecondary ? "rotate" : SideAxisName(!turns)));
             }
 
-            if (ModConfig.PushPullEnabled)
-                lines.Add(BuildLine(Combine(ModInput.PushPullNeedsModifierKey, "Scroll"), "push / pull"));
+            if (isAtWall && Shows(shown, HintLines.WallDepth))
+                lines.Add(BuildLine(keys.Depth, "depth"));
+            else if (Shows(shown, HintLines.PushPull))
+                lines.Add(BuildLine(keys.PushPull, "push/pull"));
 
-            lines.Add(BuildResetLine("reset"));
+            if (Shows(shown, HintLines.Reset))
+                lines.Add(BuildLine(keys.Reset, "reset"));
+
             return JoinLines(lines);
         }
 
         /// <summary>
-        /// Returns the lines naming the keys that roll, tilt, set the depth of and reset an item being hung.
+        /// Returns the lines naming the keys that roll, tilt, set the depth of and reset an item being hung, for the
+        /// features in <paramref name="shown"/>.
         /// </summary>
-        private static string BuildPlacingHint()
+        private static string BuildPlacingHint(HintKeys keys, HintLines shown, bool isInHand)
         {
             var lines = new List<string>();
-            bool tilts = FeatureGuard.IsOn(ModConfig.EasyWallHanging) && ModConfig.WallAttachmentTilt.Value;
-            if (ModConfig.WallAttachmentRotationEnabled.Value)
+            bool tilts = Shows(shown, HintLines.WallTilt);
+            if (isInHand && Shows(shown, HintLines.Rotation))
+                lines.Add(BuildLine(keys.GameTilt, "tilt"));
+
+            if (Shows(shown, HintLines.WallRoll))
             {
-                bool rollsOnPrimaryKey = tilts || RotationKeyName.Length > 0;
-                lines.Add(BuildLine(rollsOnPrimaryKey ? RotationKeyName : SecondaryRotationKeys, "roll"));
+                bool rollsOnPrimaryKey = tilts || keys.PrimaryRotation.Length > 0;
+                string rotationKeys = rollsOnPrimaryKey ? keys.PrimaryRotation : keys.SecondaryRotation;
+                string rollButtons = isInHand ? keys.GameTurn : keys.GameTilt;
+                lines.Add(BuildLine(rollButtons.Length > 0 ? rollButtons : rotationKeys, "roll"));
             }
 
             if (tilts)
-                lines.Add(BuildLine(SecondaryRotationKeys, "tilt"));
+                lines.Add(BuildLine(keys.SecondaryRotation, "tilt"));
 
-            if (ModConfig.WallAttachmentDepth.Value)
-                lines.Add(BuildLine(Combine(true, "Scroll"), "depth"));
+            if (Shows(shown, HintLines.WallDepth))
+                lines.Add(BuildLine(keys.Depth, "depth"));
 
-            lines.Add(BuildResetLine("reset"));
+            if (Shows(shown, HintLines.Reset))
+                lines.Add(BuildLine(keys.Reset, "reset"));
+
             return JoinLines(lines);
-        }
-
-        /// <summary>
-        /// Returns one line naming the keys that rotate a small item held like a big item: the rotation modifier key
-        /// and the secondary rotation key, the latter in brackets when it works only together with the former.
-        /// </summary>
-        private static string BuildRotationLine()
-        {
-            string secondaryKey = NameOrEmpty(ModConfig.SecondaryRotationKey);
-            if (ModConfig.SecondaryRotationWithModifierKey.Value
-                && RotationKeyName.Length > 0
-                && secondaryKey.Length > 0)
-                return BuildLine(RotationKeyName + " (+" + secondaryKey + ")", "rotate");
-
-            var usableKeys = new[] { RotationKeyName, SecondaryRotationKeys }.Where(keys => keys.Length > 0);
-            return BuildLine(string.Join(" / ", usableKeys), "rotate");
         }
 
         private static string JoinLines(List<string> lines)
         {
             return string.Join("\n", lines.Where(line => line.Length > 0));
-        }
-
-        /// <summary>
-        /// Returns a line naming the keys that reset the held item's orientation and <paramref name="action"/>, or an
-        /// empty string when those keys can't be pressed.
-        /// </summary>
-        private static string BuildResetLine(string action)
-        {
-            string resetKey = NameOrEmpty(ModConfig.ResetOrientationKey);
-            return BuildLine(Combine(ModConfig.ResetOrientationWithModifierKey.Value, resetKey), action);
         }
 
         /// <summary>
@@ -232,40 +362,6 @@ namespace DeftHands.Runtime
         private static string BuildLine(string keys, string action)
         {
             return keys.Length == 0 ? "" : keys + " " + action;
-        }
-
-        /// <summary>Gets the rotation modifier key's name, or an empty string when none is set.</summary>
-        private static string ModifierKeyName => NameOrEmpty(ModConfig.RotationModifierKey);
-
-        /// <summary>
-        /// Gets the key that rotates an item on its primary axis, or an empty string when none is set or the rotation
-        /// modifier key is also the secondary rotation key.
-        /// </summary>
-        private static string RotationKeyName =>
-            ModifierKeyName == NameOrEmpty(ModConfig.SecondaryRotationKey) ? "" : ModifierKeyName;
-
-        /// <summary>
-        /// Gets the keys that rotate an item on its secondary axis, or an empty string when they can't be pressed.
-        /// </summary>
-        private static string SecondaryRotationKeys =>
-            Combine(ModConfig.SecondaryRotationWithModifierKey.Value, NameOrEmpty(ModConfig.SecondaryRotationKey));
-
-        /// <summary>
-        /// Returns <paramref name="key"/>, after the rotation modifier key while <paramref name="needsModifierKey"/>
-        /// and the two differ, or an empty string when a needed key isn't set.
-        /// </summary>
-        private static string Combine(bool needsModifierKey, string key)
-        {
-            if (!needsModifierKey || key.Length == 0 || key == ModifierKeyName)
-                return key;
-
-            return ModifierKeyName.Length == 0 ? "" : ModifierKeyName + " + " + key;
-        }
-
-        private static string NameOrEmpty(ConfigEntry<KeyboardShortcut> shortcut)
-        {
-            KeyCode key = shortcut.Value.MainKey;
-            return key == KeyCode.None ? "" : NameOf(key);
         }
 
         private static string SideAxisName(bool turns)

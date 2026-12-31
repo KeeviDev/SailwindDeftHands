@@ -13,6 +13,7 @@
 - **Improved wall attachment system:** the held item moves aside to clear the view, with the ability to set the rotation and depth of the item you hang
 - **Compass course alignment:** turn a compass lying on deck to the boat's course, or keep the one in your hand on course while you carry it or put it on a table
 - **Weight simulation:** heavier items take a moment to get going and drift to a stop when you turn them
+- **Controller and Steam Deck support:** control the held item with the triggers and the right stick
 
 The game's own scroll rotation stays available and can be turned off in the settings.
 
@@ -33,6 +34,19 @@ Highly recommended to use together with **[Keevi Fixes](https://github.com/Keevi
 *LMB — left mouse button, RMB — right mouse button, MMB — middle mouse button (press the scroll wheel)*
 
 You can change every key in the settings, set key combinations instead of single keys, and swap the turn and roll axes.
+
+### Controller
+
+| Xbox | PlayStation | Action | What it does |
+|---|---|---|---|
+| `LT` + right stick | `L2` + right stick | Rotation | Rotate the item you hold, including while you place it on furniture or hang it on a wall |
+| `RT` + right stick | `R2` + right stick | Secondary rotation | Rotate the item on the secondary axis, following the mod's configuration |
+| `LT` + `RT` +<br>right stick up/down | `L2` + `R2` +<br>right stick up/down | Held item distance /<br>Wall attachment depth | Push the held item farther or pull it closer; while you hang an item, hang it deeper in or farther out |
+| `LT` + `X` | `L2` + `▢` | Reset | Reset the orientation and state of the held item |
+| `LT` + `A` | `L2` + `✕` | Pick up in place | Pick up an item keeping its rotation, and its depth if it hangs on a wall |
+| `B` on a compass | `⭘` on a compass | Course alignment | Lock the compass in your hand to the boat's course, or align a compass lying on deck |
+
+The buttons follow the game's own controls, and you can pick others in the settings.
 
 ## Showcase
 
@@ -104,6 +118,12 @@ Tweak everything in `BepInEx/config/com.keevi.defthands.cfg`, or in-game with [C
 | Keys | Rotation modifier key | Left Alt | Hold it and move the mouse to rotate items; it is also used in the mod's other key combinations. |
 | Keys | Secondary rotation key | Q | Hold it and move the mouse to turn items instead of rolling them, or to tilt an item you hang on a wall. |
 | Keys | Secondary rotation with modifier key | Off | The secondary rotation key works only together with the modifier key. |
+| Controller Settings | Controller type | Auto | The controller whose button names the hints and these settings show. |
+| Controller Settings | Modifier button ⁵ | Default | Hold it and move the right stick to rotate items; it is also used in the mod's other button combinations. |
+| Controller Settings | Reset button | Default | Press it together with the modifier button to set the held item straight again. |
+| Controller Settings | Right stick rotation | On | Rotate the item in your hand with the right stick while the modifier or the secondary rotation button is held. Turn it off to use the game's own rotation with the triggers. |
+| Controller Settings | Rotation sensitivity ⁵ | 4 | How fast items turn with the right stick (0.5–10). |
+| Controller Settings | Secondary rotation button ⁵ | Default | Hold it and move the right stick to turn items instead of rolling them, or to tilt an item you hang on a wall. |
 | Axis Inversion | Invert hanging turn | Off | Reverses left/right turning of the items you tilt while hanging them. |
 | Axis Inversion | Invert roll | Off | Reverses left/right rolling of items. |
 | Axis Inversion | Invert turn | Off | Reverses left/right turning of the held item around the vertical. |
@@ -118,6 +138,8 @@ Tweak everything in `BepInEx/config/com.keevi.defthands.cfg`, or in-game with [C
 ³ "Keep extended state" requires "Extended small items rotation" to be enabled.
 
 ⁴ "Keep placement rotation" and "Placement reach" require "Neat item placement" to be enabled.
+
+⁵ "Modifier button", "Rotation sensitivity" and "Secondary rotation button" require "Right stick rotation" to be enabled.
 
 ## Reporting bugs
 

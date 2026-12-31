@@ -1,4 +1,3 @@
-using DeftHands.Configuration;
 using DeftHands.Utils;
 using HarmonyLib;
 using System.Collections.Generic;
@@ -50,15 +49,15 @@ namespace DeftHands.Runtime
         /// <summary>
         /// Adds <paramref name="line"/> right above the pickup key's line of <paramref name="controlsText"/> of
         /// <paramref name="lookUI"/>, with the rotation modifier key's name and a copy of the pickup key next to it, and
-        /// returns whether it did: not while the game's controls text is off, the text has no pickup key line, no
-        /// rotation modifier key is set or the pickup key's icon can't be copied.
+        /// returns whether it did: not while the game's controls text is off, the text has no pickup key line, the
+        /// device the player used last has no rotation modifier or the pickup key's icon can't be copied.
         /// </summary>
         public static bool TryAdd(LookUI lookUI, TextMesh controlsText, string line)
         {
-            KeyCode modifierKey = ModConfig.RotationModifierKey.Value.MainKey;
+            string modifierName = HintKeys.ClickModifier;
             if (!Settings.controlsTextEnabled
                 || controlsText == null
-                || modifierKey == KeyCode.None)
+                || modifierName.Length == 0)
                 return false;
 
             List<string> lines = controlsText.text.Split('\n').ToList();
@@ -67,7 +66,7 @@ namespace DeftHands.Runtime
 
             lines.Insert(lines.Count - 2, line);
             controlsText.text = string.Join("\n", lines);
-            ShowKeys(lookUI, RotationControlsHint.NameOf(modifierKey));
+            ShowKeys(lookUI, modifierName);
             return true;
         }
 

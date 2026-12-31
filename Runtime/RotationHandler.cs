@@ -7,18 +7,20 @@ using UnityEngine;
 namespace DeftHands.Runtime
 {
     /// <summary>
-    /// Rotates the held item with mouse movement while a rotation key is held
+    /// Rotates the held item with the mouse or the controller's right stick while a rotation key is held
     /// (<see cref="IsRotationKeyHeld"/>), optionally smoothed to make heavier items feel weighted.
     /// </summary>
     public class RotationHandler : MonoBehaviour
     {
         /// <summary>
-        /// Rotation speed of single-axis rotations (small items, wall-attachment roll)
-        /// relative to big items.
+        /// Speed, relative to big items, at which the mouse tilts small items in the hand and rolls them for hanging.
         /// </summary>
-        private const float SingleAxisSpeedMultiplier = 2f;
+        private const float SmallItemMouseSpeed = 2f;
 
-        /// <summary>Mouse movement below this on both axes is ignored.</summary>
+        /// <summary>Speed, relative to big items, at which the stick tilts a mug or bucket in the hand.</summary>
+        private const float MugStickSpeed = 1.5f;
+
+        /// <summary>Rotation, in degrees, below this on both axes is ignored.</summary>
         private const float MinAppliedInput = 0.001f;
 
         /// <summary>Mouse movement is ignored for this many seconds after rotating starts.</summary>
@@ -48,19 +50,15 @@ namespace DeftHands.Runtime
         public bool IsResetting => orientationReset.IsEasing;
 
         /// <summary>
-        /// Gets whether the player is currently mouse-rotating the held item where <see cref="TakesMouseRotation"/>;
-        /// never true for items with their own OnScroll behaviour that can't be held like a big item, unless placed on
-        /// a surface for items, or for a compass locked to the course.
+        /// Gets whether the player is currently rotating the held item with the mouse or the controller's right stick
+        /// where <see cref="TakesRotation"/>; never true for items with their own OnScroll behaviour that can't be held
+        /// like a big item, unless placed on a surface for items, or for a compass locked to the course.
         /// </summary>
-        public bool IsRotating =>
-            IsRotationKeyHeld(currentItem)
-            && IsHoldingRotatableItem
-            && TakesMouseRotation(currentItem)
-            && !CompassAlignment.IsLockedToCourse(currentItem);
+        public bool IsRotating => IsRotatedWith(isController: false) || IsRotatedWith(isController: true);
 
         /// <summary>
-        /// Gets whether the held item gets no other input than its mouse rotation: <see cref="IsRotating"/> with the
-        /// rotation modifier key held.
+        /// Gets whether the held item gets no other input than its rotation: <see cref="IsRotating"/> with the rotation
+        /// modifier key held.
         /// </summary>
         public bool BlocksOtherInput => IsRotating && ModInput.IsRotationModifierKeyHeld();
 
@@ -74,26 +72,53 @@ namespace DeftHands.Runtime
                 || ExtendedHold.CanHoldLikeBig(currentItem));
 
         /// <summary>
-        /// Returns whether the player holds a key that rotates <paramref name="item"/> with the mouse: the Rotation
-        /// Modifier Key, or, with Secondary Rotation with Modifier Key off, the Secondary Rotation Key on its own while
+        /// Returns whether the player rotates the held item with a device now (<see cref="IsRotating"/>): the
+        /// controller's right stick, or the mouse while <paramref name="isController"/> is false.
+        /// </summary>
+        private bool IsRotatedWith(bool isController)
+        {
+            return IsRotationKeyHeld(currentItem, isController)
+                && IsHoldingRotatableItem
+                && TakesRotation(currentItem, isController)
+                && !CompassAlignment.IsLockedToCourse(currentItem);
+        }
+
+        /// <summary>
+        /// Returns whether the player holds a key that rotates <paramref name="item"/> with the mouse, or a button that
+        /// rotates it with the right stick while <paramref name="isController"/>: the Rotation Modifier Key, or the
+        /// Secondary Rotation Key on its own, unless Secondary Rotation with Modifier Key is on for the keyboard, while
         /// <see cref="ModInput.RotatesOnSecondaryAxis"/> or <see cref="WallAttachmentAdjustment.TakesTiltInput"/>.
         /// </summary>
-        private static bool IsRotationKeyHeld(PickupableItem item)
+        private static bool IsRotationKeyHeld(PickupableItem item, bool isController)
         {
-            return ModInput.IsRotationModifierKeyHeld()
-                || (!ModConfig.SecondaryRotationWithModifierKey.Value
+            return ModInput.IsRotationModifierKeyHeld(isController)
+                || (ModInput.IsSecondaryRotationKeyHeld(isController)
+                    && (isController || !ModConfig.SecondaryRotationWithModifierKey.Value)
                     && (ModInput.RotatesOnSecondaryAxis(item) || WallAttachmentAdjustment.TakesTiltInput(item)));
         }
 
         /// <summary>
-        /// Returns whether mouse movement with a rotation key held turns the held <paramref name="item"/> where it is
-        /// now, unless its rules pause it or say it uses the keys: always on a surface for items it is placed on or
-        /// shown at (<see cref="IsAtSurface"/>); on its wall while <see cref="WallPlacement.TurnsOnWall"/>, while
-        /// <see cref="WallPlacement.RollsForHanging"/> or <see cref="WallAttachmentAdjustment.TakesTiltInput"/>; in
-        /// the hand while <see cref="RotatesInHand"/>, or for an item being hung while
-        /// <see cref="WallAttachmentRoll.IsActive"/>.
+        /// Returns whether the mouse, or the right stick while <paramref name="isController"/>, turns the held
+        /// <paramref name="item"/> where it is now with a rotation key held, unless its rules pause it or say it uses
+        /// the keys: always on a surface for items it is placed on or shown at (<see cref="IsAtSurface"/>); on its wall
+        /// while <see cref="WallPlacement.TurnsOnWall"/>, while <see cref="WallPlacement.RollsForHanging"/> or
+        /// <see cref="WallAttachmentAdjustment.TakesTiltInput"/>; in the hand while <see cref="RotatesInHand"/>, or for
+        /// an item being hung while <see cref="WallAttachmentRoll.IsActive"/>.
         /// </summary>
-        private static bool TakesMouseRotation(PickupableItem item)
+        private static bool TakesRotation(PickupableItem item, bool isController)
+        {
+            return CanRotate(item, isController)
+                && (IsAtSurface(item)
+                    || !WallPlacement.TurnsOnWall(item)
+                    || WallPlacement.RollsForHanging(item)
+                    || WallAttachmentAdjustment.TakesTiltInput(item));
+        }
+
+        /// <summary>
+        /// Returns whether some rotation key lets the player turn the held <paramref name="item"/> where it is now with
+        /// the mouse, or with the controller's right stick while <paramref name="isController"/>.
+        /// </summary>
+        public static bool CanRotate(PickupableItem item, bool isController)
         {
             if (ItemRuleBook.IsPaused(item) || ItemRuleBook.Says(item, rules => rules.UsesKeys))
                 return false;
@@ -102,18 +127,21 @@ namespace DeftHands.Runtime
                 return true;
 
             if (WallPlacement.TurnsOnWall(item))
-                return WallPlacement.RollsForHanging(item) || WallAttachmentAdjustment.TakesTiltInput(item);
+                return WallPlacement.RollsForHanging(item) || WallPlacement.TiltsForHanging(item);
 
-            return RotatesInHand(item) || (WallAttachmentRoll.IsActive && WallPlacement.IsBeingHung(item));
+            return RotatesInHand(item, isController)
+                || (WallAttachmentRoll.IsActive && WallPlacement.IsBeingHung(item));
         }
 
         /// <summary>
-        /// Returns whether the mouse rotates <paramref name="item"/> in the hand: Mouse Rotation Control is on, its
-        /// rules allow it, and they don't leave its pose to the item.
+        /// Returns whether the mouse, or the controller's right stick while <paramref name="isController"/>, rotates
+        /// <paramref name="item"/> in the hand: Mouse Rotation Control, or Right Stick Rotation, is on, the item's rules
+        /// allow it, and they don't leave its pose to the item.
         /// </summary>
-        public static bool RotatesInHand(PickupableItem item)
+        public static bool RotatesInHand(PickupableItem item, bool isController)
         {
-            return ModConfig.MouseRotationEnabled.Value
+            bool isOn = isController ? ControllerControls.IsOn : ModConfig.MouseRotationEnabled.Value;
+            return isOn
                 && ItemRuleBook.Allows(item, rules => rules.MouseRotation)
                 && !ItemRuleBook.Says(item, rules => rules.OwnsPose);
         }
@@ -165,6 +193,7 @@ namespace DeftHands.Runtime
 
         private void Update()
         {
+            NoteInputDevice();
             try
             {
                 ResetOrRotate();
@@ -172,6 +201,18 @@ namespace DeftHands.Runtime
             catch (Exception error)
             {
                 FeatureGuard.ReportError(FeatureGuard.Core, error);
+            }
+        }
+
+        private static void NoteInputDevice()
+        {
+            try
+            {
+                LastInputDevice.Update();
+            }
+            catch (Exception error)
+            {
+                FeatureGuard.ReportError(FeatureGuard.ControllerSupport, error);
             }
         }
 
@@ -202,7 +243,7 @@ namespace DeftHands.Runtime
             if (IsResetting || Time.unscaledTime - rotationStartTime < RotationStartDelay)
                 return;
 
-            Vector2 input = ReadMouseInput();
+            Vector2 input = ReadInput();
             if (Mathf.Abs(input.x) < MinAppliedInput && Mathf.Abs(input.y) < MinAppliedInput)
                 return;
 
@@ -251,24 +292,42 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
-        /// Returns whether the reset key resets the held item: its rules allow resetting, don't leave its pose to the
-        /// item, and none of their reset handlers reset it instead.
+        /// Returns whether the rules of <paramref name="item"/> leave the reset key to Deft Hands: they allow resetting
+        /// and say neither that the item uses the keys nor that it sets its own pose.
         /// </summary>
-        private bool ResetsHeldItem()
+        public static bool AllowsReset(PickupableItem item)
         {
-            return ItemRuleBook.AllowsInput(currentItem, rules => rules.Reset)
-                && !ItemRuleBook.Says(currentItem, rules => rules.OwnsPose)
-                && !ItemRuleBook.Says(currentItem, rules => rules.HandleReset);
+            return ItemRuleBook.AllowsInput(item, rules => rules.Reset)
+                && !ItemRuleBook.Says(item, rules => rules.OwnsPose);
         }
 
         /// <summary>
-        /// Returns this frame's mouse movement as <see cref="AxisSnapping"/> lets it through, smoothed according to the
-        /// held item's weight when rotation inertia is enabled.
+        /// Returns whether the reset key resets the held item: <see cref="AllowsReset"/>, and none of the reset
+        /// handlers of its rules reset it instead.
         /// </summary>
-        private Vector2 ReadMouseInput()
+        private bool ResetsHeldItem()
         {
-            var mouse = new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y"));
-            return inertia.Apply(axisSnapping.Filter(mouse, DecidesInHand(currentItem)), currentItem);
+            return AllowsReset(currentItem) && !ItemRuleBook.Says(currentItem, rules => rules.HandleReset);
+        }
+
+        /// <summary>
+        /// Returns the degrees the player turns the held item by in this frame, left/right and up/down: with the
+        /// controller's stick while it is pushed and the controller's button rotates the item, or else with the mouse
+        /// where it can rotate the item, at the sensitivity of the device, as <see cref="AxisSnapping"/> lets it
+        /// through, smoothed according to the item's weight when rotation inertia is enabled.
+        /// </summary>
+        private Vector2 ReadInput()
+        {
+            Vector2 movement = IsRotatedWith(isController: true) ? ControllerControls.StickMovement : Vector2.zero;
+            float degreesPerMovement = ControllerControls.DegreesPerMovement;
+            if (movement == Vector2.zero && CanRotate(currentItem, isController: false))
+            {
+                movement = new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y"));
+                degreesPerMovement = ModConfig.RotationSensitivity.Value;
+            }
+
+            Vector2 snapped = axisSnapping.Filter(movement, DecidesInHand(currentItem));
+            return inertia.Apply(snapped * degreesPerMovement, currentItem);
         }
 
         private void BeginRotation()
@@ -292,6 +351,9 @@ namespace DeftHands.Runtime
             wasRotating = false;
             inertia.Reset();
             axisSnapping.Reset();
+            if (WallAttachmentRoll.IsScrolled)
+                return;
+
             WallAttachmentRoll.RecenterDeadzone();
             WallAttachmentAdjustment.RecenterDeadzone();
         }
@@ -310,8 +372,8 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
-        /// Applies this frame's input to the held item's rotation, as to a big item for an item held like one, on the
-        /// axes its rules and Lock Tilt allow; Lock Tilt applies to a small item in the hand only while
+        /// Applies this frame's input, in degrees, to the held item's rotation, as to a big item for an item held like
+        /// one, on the axes its rules and Lock Tilt allow; Lock Tilt applies to a small item in the hand only while
         /// <see cref="ExtendedHold.IsEnabled"/>, and only an item that <see cref="PickupableItemUtils.TiltsInHand"/>
         /// tilts there, through <see cref="HeldItemTilt"/>.
         /// Horizontal movement on the roll axis also rolls wall-attachable small items for attaching; while
@@ -339,9 +401,7 @@ namespace DeftHands.Runtime
             if (mainCamera == null)
                 return;
 
-            bool turnsInHand = RotatesInHand(currentItem);
-            float sensitivity = ModConfig.RotationSensitivity.Value;
-            float singleAxisSensitivity = sensitivity * SingleAxisSpeedMultiplier;
+            bool turnsInHand = RotatesInHand(currentItem, IsRotatedWith(isController: true));
             float tiltInput = turnsInHand && ItemRuleBook.Allows(currentItem, rules => rules.Tilt)
                 ? ModInput.ApplyInversion(verticalInput, ModConfig.InvertVertical)
                 : 0f;
@@ -351,19 +411,30 @@ namespace DeftHands.Runtime
             if (WallAttachmentRoll.IsActive && !currentItem.big)
             {
                 float roll = -ModInput.ApplyInversion(horizontalInput, ModConfig.InvertRoll);
-                WallAttachmentRoll.AddRollInput(roll * singleAxisSensitivity);
+                WallAttachmentRoll.AddRollInput(roll * GetSmallItemSpeed());
             }
 
             if (ExtendedHold.IsHeldLikeBig(currentItem))
             {
-                BigItemRotation.Rotate(
-                    currentItem, mainCamera, sideInput, tiltInput, sensitivity, turnsInsteadOfRolling);
+                BigItemRotation.Rotate(currentItem, mainCamera, sideInput, tiltInput, turnsInsteadOfRolling);
             }
             else if (PickupableItemUtils.TiltsInHand(currentItem)
                 && (!ExtendedHold.IsEnabled || !ModInput.IsTiltLocked(currentItem)))
             {
-                HeldItemTilt.Add(currentItem, tiltInput * singleAxisSensitivity);
+                HeldItemTilt.Add(currentItem, tiltInput * GetSmallItemSpeed());
             }
+        }
+
+        /// <summary>
+        /// Returns the speed, relative to big items, at which the device that rotates the held small item now tilts it
+        /// in the hand and rolls it for hanging.
+        /// </summary>
+        private float GetSmallItemSpeed()
+        {
+            if (!IsRotatedWith(isController: true))
+                return SmallItemMouseSpeed;
+
+            return MugPose.IsMugOrBucket(currentItem) ? MugStickSpeed : 1f;
         }
 
         /// <summary>
@@ -378,31 +449,30 @@ namespace DeftHands.Runtime
         }
 
         /// <summary>
-        /// Tilts the held item being hung to its surface: <paramref name="horizontalInput"/> around the axis running up
-        /// the surface, <paramref name="verticalInput"/> around the axis running across it.
+        /// Tilts the held item being hung to its surface: <paramref name="horizontalInput"/> degrees around the axis
+        /// running up the surface, <paramref name="verticalInput"/> degrees around the axis running across it.
         /// </summary>
         private static void TiltToSurface(float horizontalInput, float verticalInput)
         {
-            float sensitivity = ModConfig.RotationSensitivity.Value;
             WallAttachmentAdjustment.AddTilt(
-                -ModInput.ApplyInversion(horizontalInput, ModConfig.InvertHangingTurn) * sensitivity,
-                ModInput.ApplyInversion(verticalInput, ModConfig.InvertVertical) * sensitivity);
+                -ModInput.ApplyInversion(horizontalInput, ModConfig.InvertHangingTurn),
+                ModInput.ApplyInversion(verticalInput, ModConfig.InvertVertical));
         }
 
         /// <summary>
-        /// Rolls the held item being hung around its surface's normal by <paramref name="horizontalInput"/>, a small
-        /// item at the single-axis speed.
+        /// Rolls the held item being hung around its surface's normal by <paramref name="horizontalInput"/> degrees, a
+        /// small item at <see cref="GetSmallItemSpeed"/>.
         /// </summary>
         private void TurnAroundSurfaceAxis(float horizontalInput)
         {
-            float speed = currentItem.big ? 1f : SingleAxisSpeedMultiplier;
+            float speed = currentItem.big ? 1f : GetSmallItemSpeed();
             float roll = -ModInput.ApplyInversion(horizontalInput, ModConfig.InvertRoll);
-            WallAttachmentAdjustment.AddRoll(roll * ModConfig.RotationSensitivity.Value * speed);
+            WallAttachmentAdjustment.AddRoll(roll * speed);
         }
 
         /// <summary>
-        /// Turns <paramref name="item"/>, placed on a surface for items, by this frame's input the way a big item
-        /// turns, around axes level with the surface, on the axes its rules allow.
+        /// Turns <paramref name="item"/>, placed on a surface for items, by this frame's input, in degrees, the way a
+        /// big item turns, around axes level with the surface, on the axes its rules allow.
         /// </summary>
         private static void TurnOnSurface(PickupableItem item, float horizontalInput, float verticalInput)
         {
@@ -413,10 +483,9 @@ namespace DeftHands.Runtime
             FurniturePlacement placement = FurniturePlacement.GetInstance();
             Vector3 up = placement.SurfaceUp;
             Vector3 tiltAxis = placement.GetTiltAxis(mainCamera.transform);
-            float sensitivity = ModConfig.RotationSensitivity.Value;
             Vector3 rollAxis = Vector3.Cross(tiltAxis, up);
-            float turnAngle = ModInput.ApplyInversion(horizontalInput, ModConfig.InvertTurn) * sensitivity;
-            float rollAngle = -ModInput.ApplyInversion(horizontalInput, ModConfig.InvertRoll) * sensitivity;
+            float turnAngle = ModInput.ApplyInversion(horizontalInput, ModConfig.InvertTurn);
+            float rollAngle = -ModInput.ApplyInversion(horizontalInput, ModConfig.InvertRoll);
             bool turns = ModInput.TurnsInsteadOfRolls(item);
             Quaternion turn = !TakesSideInput(item, turns)
                 ? Quaternion.identity
@@ -425,7 +494,7 @@ namespace DeftHands.Runtime
                     : Quaternion.AngleAxis(rollAngle, rollAxis);
             if (!ModInput.IsTiltLocked(item) && ItemRuleBook.Allows(item, rules => rules.Tilt))
             {
-                float tilt = ModInput.ApplyInversion(verticalInput, ModConfig.InvertVertical) * sensitivity;
+                float tilt = ModInput.ApplyInversion(verticalInput, ModConfig.InvertVertical);
                 turn = Quaternion.AngleAxis(tilt, tiltAxis) * turn;
             }
 

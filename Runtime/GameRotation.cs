@@ -25,23 +25,44 @@ namespace DeftHands.Runtime
         private const float RollPerInput = 4f;
 
         /// <summary>
-        /// Gets whether the game's rotate key is kept for the game's scroll-wheel rotation: on the surface for items
-        /// the held item is placed on while Legacy Rotation Control is on, and anywhere else while
-        /// <see cref="WorksInHand"/> for the held item.
+        /// Gets whether the game's rotate key, held on the keyboard or the controller, is kept for the game's own
+        /// rotation: it <see cref="IsOnFor"/> that device, or the held item isn't placed on a surface for items and
+        /// Deft Hands doesn't rotate it in the hand with the device (<see cref="RotationHandler.RotatesInHand"/>).
         /// </summary>
-        public static bool KeepsRotateKey =>
-            FurniturePlacement.IsPlacingHeldItem
-                ? ModConfig.LegacyRotationEnabled.Value
-                : WorksInHand(HeldItemTracker.CurrentItem);
+        public static bool KeepsRotateKey
+        {
+            get
+            {
+                bool isController = IsRotateButtonHeld;
+                return IsOnFor(isController)
+                    || (!FurniturePlacement.IsPlacingHeldItem
+                        && !RotationHandler.RotatesInHand(HeldItemTracker.CurrentItem, isController));
+            }
+        }
+
+        private static bool IsRotateButtonHeld =>
+            ControllerInput.IsEnabled && Input.GetKey(GameInput.GetControllerKeyCode(InputName.RotateH));
+
+        /// <summary>Gets whether the game's own rotation <see cref="IsOnFor"/> the device that scrolls now.</summary>
+        private static bool IsOn => IsOnFor(ControllerInput.IsScrollFromController);
 
         /// <summary>
-        /// Returns whether the game's scroll-wheel rotation works for <paramref name="item"/> in the hand: Legacy
-        /// Rotation Control is on, or the mouse doesn't rotate the item there
+        /// Returns whether the game's own rotation is on for a device: for the controller while Right Stick Rotation is
+        /// off, for the keyboard and mouse while Legacy Rotation Control is on.
+        /// </summary>
+        private static bool IsOnFor(bool isController)
+        {
+            return isController ? !ControllerControls.IsOn : ModConfig.LegacyRotationEnabled.Value;
+        }
+
+        /// <summary>
+        /// Returns whether the game's own rotation works for <paramref name="item"/> in the hand: it
+        /// <see cref="IsOn"/>, or Deft Hands doesn't rotate the item there with the device that scrolls now
         /// (<see cref="RotationHandler.RotatesInHand"/>).
         /// </summary>
         private static bool WorksInHand(PickupableItem item)
         {
-            return ModConfig.LegacyRotationEnabled.Value || !RotationHandler.RotatesInHand(item);
+            return IsOn || !RotationHandler.RotatesInHand(item, ControllerInput.IsScrollFromController);
         }
 
         /// <summary>
@@ -82,11 +103,11 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Returns whether the game's scroll-wheel rotation turns the held <paramref name="item"/> placed on a surface
-        /// for items: Legacy Rotation Control is on.
+        /// for items: it <see cref="IsOn"/>.
         /// </summary>
         public static bool TurnsOnFurniture(PickupableItem item)
         {
-            return ModConfig.LegacyRotationEnabled.Value && FurniturePlacement.IsPlacing(item);
+            return IsOn && FurniturePlacement.IsPlacing(item);
         }
 
         /// <summary>
@@ -111,6 +132,35 @@ namespace DeftHands.Runtime
 
             FurniturePlacement placement = FurniturePlacement.GetInstance();
             placement.Turn(Quaternion.AngleAxis(input * TiltPerInput, placement.GetTiltAxis(mainCamera.transform)));
+        }
+
+        /// <summary>
+        /// Returns whether <see cref="TiltExtended"/> stands in for the game's tilt of the held
+        /// <paramref name="item"/>: the controller scrolls, the game's rotation <see cref="WorksInHand"/>, and the item
+        /// is a small one held like a big item whose class replaces the game's tilt, and no compass locked to the
+        /// course.
+        /// </summary>
+        public static bool TiltsExtended(PickupableItem item)
+        {
+            return ControllerInput.IsScrollFromController
+                && WorksInHand(item)
+                && !item.big
+                && ExtendedHold.IsHeldLikeBig(item)
+                && PickupableItemUtils.OverridesOnScroll(item)
+                && !CompassAlignment.IsLockedToCourse(item);
+        }
+
+        /// <summary>
+        /// Tilts the small <paramref name="item"/> held like a big item by the scroll <paramref name="input"/> its
+        /// holder read, as the game's scroll tilts a big item.
+        /// </summary>
+        public static void TiltExtended(PickupableItem item, float input)
+        {
+            float offsetBefore = item.heldRotationOffset;
+            item.heldRotationOffset += input * TiltPerInput;
+            ForgetSurfaceRotation(item);
+            if (!TryMoveTiltToLevel(item, offsetBefore))
+                HeldItemTilt.KeepWithinHalfTurn(item);
         }
 
         /// <summary>

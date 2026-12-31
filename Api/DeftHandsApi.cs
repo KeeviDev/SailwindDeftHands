@@ -14,8 +14,7 @@ namespace DeftHands.Api
     public static class DeftHandsApi
     {
         /// <summary>
-        /// Gets the version of the installed Deft Hands API. It grows when members are added; existing members keep
-        /// their meaning.
+        /// Gets the version of the installed Deft Hands API. It grows when members are added or change their meaning.
         /// </summary>
         public static int ApiVersion => 2;
 
@@ -25,7 +24,9 @@ namespace DeftHands.Api
         /// <summary>Occurs when Deft Hands stops tracking the item the player held.</summary>
         public static event Action<PickupableItem> LetGo;
 
-        /// <summary>Occurs every frame Deft Hands rotates the held item with the mouse.</summary>
+        /// <summary>
+        /// Occurs every frame Deft Hands rotates the held item with the mouse or the controller's right stick.
+        /// </summary>
         public static event Action<PickupableItem> Rotated;
 
         /// <summary>Occurs when the reset key starts resetting the held item.</summary>
@@ -74,7 +75,9 @@ namespace DeftHands.Api
         /// <summary>Gets the item the player holds as Deft Hands tracks it, or null.</summary>
         public static PickupableItem HeldItem => HeldItemTracker.CurrentItem;
 
-        /// <summary>Gets whether the player is rotating the held item with the mouse.</summary>
+        /// <summary>
+        /// Gets whether the player is rotating the held item with the mouse or the controller's right stick.
+        /// </summary>
         public static bool IsRotating => RotationHandler.GetInstance().IsRotating;
 
         /// <summary>Gets whether the held item is still easing into the pose the reset key gave it.</summary>
@@ -98,7 +101,7 @@ namespace DeftHands.Api
             switch (feature)
             {
                 case Feature.MouseRotation:
-                    return RotationHandler.RotatesInHand(item);
+                    return RotationHandler.RotatesInHand(item, isController: false);
                 case Feature.Stabilization:
                     return BigItemFacing.IsEnabled() && ItemRuleBook.Allows(item, rules => rules.Stabilization);
                 case Feature.PushPull:
@@ -123,9 +126,10 @@ namespace DeftHands.Api
                 case Feature.WallDepth:
                     return hangs && WallPlacement.SetsHangingDepth(item);
                 case Feature.Reset:
-                    return ModConfig.ResetOrientationKey.Value.MainKey != KeyCode.None
-                        && ItemRuleBook.AllowsInput(item, rules => rules.Reset)
-                        && !ItemRuleBook.Says(item, rules => rules.OwnsPose);
+                    return ModInput.HasReset && RotationHandler.AllowsReset(item);
+                case Feature.StickRotation:
+                    return RotationHandler.RotatesInHand(item, isController: true)
+                        && ControllerControls.HasRotationButton(item);
                 default:
                     return false;
             }

@@ -41,10 +41,10 @@ internal static class DeftHandsSupport
 `AddRules(match, rules)` applies `rules` to every item for which `match` returns true. `RemoveRules(rules)` removes
 them again.
 
-`DeftHandsApi.ApiVersion` gives the version of the installed API. It grows when new rules and calls are added. If your
-mod uses something added in a later version, check the version first, for example `if (DeftHandsApi.ApiVersion >= 2)`,
-and call it from a separate method, so your mod still works with an older Deft Hands. Rules and calls added after
-version 1 say so in their description.
+`DeftHandsApi.ApiVersion` gives the version of the installed API. It grows when rules and calls are added or changed.
+If your mod uses something added in a later version, check the version first, for example
+`if (DeftHandsApi.ApiVersion >= 2)`, and call it from a separate method, so your mod still works with an older Deft
+Hands. Rules and calls added or changed after version 1 say so in their description.
 
 ## How rules work
 
@@ -59,6 +59,23 @@ version 1 say so in their description.
 - `match` is called only once for each item, so don't put the item's changing state in it.
 - If a rule throws an exception, Deft Hands writes it to the log once and works as usual for that rule.
 
+## Controller
+
+Rules about the mouse, the scroll wheel and the keys also work for what replaces them on a controller. By default it is:
+
+| Mouse and keyboard | Controller, "Right stick rotation" on | Controller, "Right stick rotation" off |
+|---|---|---|
+| Mouse movement | Right stick | Nothing: the game's own rotation works |
+| Modifier key | LT | The game's "rotate held item" button |
+| Secondary rotation key | RT | Nothing |
+| Scroll wheel for push/pull and hanging depth | LT + RT + right stick | Modifier button + right stick |
+| Reset key | LT + X | Modifier button + X |
+
+- LT and RT are also the scroll wheel of the game. With `ScrollBelongsToItem` they scroll the item, so the right stick
+  can't rotate it.
+- The game's `GameState.lookingWithController` tells whether the player used the controller last. Deft Hands keeps it up
+  to date.
+
 ## Rules
 
 `bool` rules turn something on or off. Return `false` to turn it off for the item, unless the text says otherwise.
@@ -68,7 +85,7 @@ version 1 say so in their description.
 | Rule | Type | What it does |
 |---|---|---|
 | `IsPaused` | bool | `true`: all Deft Hands features are off for the item. |
-| `UsesKeys` | bool | `true`: Deft Hands ignores its keys for the held item. Use it while the player presses keys of your mod that Deft Hands also uses. |
+| `UsesKeys` | bool | `true`: Deft Hands ignores its keys for the held item and hides their hints. Use it while the player presses keys of your mod that Deft Hands also uses. |
 | `OwnsPose` | bool | `true`: your mod sets the item's tilt and rotation in the hand. Deft Hands does not rotate it, does not reset it and does not switch it to the extended state. |
 
 ### Mouse rotation
@@ -83,7 +100,9 @@ version 1 say so in their description.
 | `AxisSwap` | bool | The secondary rotation key switches between rolling and turning. `false`: turns off the secondary axis, so the key does nothing. |
 | `Stabilization` | bool | An item held like a big item keeps facing the same way when the player looks up or down or turns around, as the player's "Horizontal stabilization" and "Heading stabilization" settings say. `false`: it follows the player's view. |
 | `KeepsLevel` | bool | `true`: the item rotates around level axes that follow the deck on a boat; `false`: around axes that follow the player's view. Replaces the player's "Keep turning/rolling/tilting level" settings for the item. |
-| `HandleRotation` | (item, `Vector2`) → bool | Called every frame the player rotates the item, with the mouse movement of the frame after axis snapping and rotation inertia (x: left/right, y: up/down). Return `true` if your mod used it; then Deft Hands does not rotate the item this frame. |
+| `HandleRotation` | (item, `Vector2`) → bool | Called every frame the player rotates the item with the mouse or the right stick, with the turn in degrees (x: left/right, y: up/down), sensitivity and inertia included. Return `true` if your mod used it; then Deft Hands does not rotate the item this frame. In API version 1 it was mouse movement, not degrees. |
+
+`Tilt`, `Roll` and `Turn` don't limit the game's own rotation with the scroll wheel.
 
 ### Push and pull
 
@@ -107,7 +126,7 @@ version 1 say so in their description.
 | Rule | Type | What it does |
 |---|---|---|
 | `ExtendedRotation` | bool | The small item can switch to the extended state, where it is held like a big item. |
-| `IdleReturnTime` | float, seconds | How long without rotation before the item goes back into the hand. `float.PositiveInfinity`: never. |
+| `IdleReturnTime` | float, seconds | How long without rotation before the item goes back into the hand. `float.PositiveInfinity`: never. Not used while the player's "Keep extended state" is on: the item then stays in the extended state. |
 | `PickupInPlace` | bool | Modifier key + pick up takes the item as it lies or hangs. |
 
 ### Neat item placement
@@ -181,7 +200,7 @@ this only when you add the rules: if you set the other one later, `Heaviness` wi
 | Call | What it does |
 |---|---|
 | `HeldItem` | The item the player holds, or null. |
-| `IsRotating` | `true` while the player rotates the held item with the mouse. |
+| `IsRotating` | `true` while the player rotates the held item with the mouse or the controller's right stick, not with the game's own rotation. |
 | `IsResetting` | `true` while the held item is still moving into the pose of a reset. |
 | `LevelUp` | The up direction items are kept level to: the deck's on a boat, the world's otherwise. |
 | `IsHeldLikeBig(item)` | `true` for a big item, held or not, and for the held small item in the extended state. |
@@ -198,7 +217,7 @@ this only when you add the rules: if you set the other one later, `Heaviness` wi
 | `StopPlacing(item)` | Stops placing the held item the player started placing with a click (`ClickToPlace`), so it stays in the hand until the next click. Returns `true` if it was being placed. |
 | `TryGetPlacementRotation(item, out rotation)`, `SetPlacementRotation(item, rotation)` | The rotation of the held item shown on furniture, relative to the furniture surface facing the player. |
 | `IsCourseLocked(item)`, `SetCourseLocked(item, locked)` | Whether the compass is locked to the course. |
-| `IsFeatureOn(item, feature)` | `true` if the feature works for the item right now, with the player's settings and the rules of all mods. `feature` is one of `Feature.MouseRotation`, `Stabilization`, `PushPull`, `ExtendedRotation`, `NeatPlacement`, `CourseAlignment`, `EasyWallHanging`, `WallRoll`, `WallTilt`, `WallDepth`, `Reset`. |
+| `IsFeatureOn(item, feature)` | `true` if the feature works for the item right now, with the player's settings and the rules of all mods. `feature` is one of `Feature.MouseRotation`, `Stabilization`, `PushPull`, `ExtendedRotation`, `NeatPlacement`, `CourseAlignment`, `EasyWallHanging`, `WallRoll`, `WallTilt`, `WallDepth`, `Reset`, `StickRotation` (added in API version 2). |
 | `HandBack(item, keepHungPose)` | Makes Deft Hands start the held item over, as if it was just picked up: it measures the item again. Call it after your mod changes the held item's size, meshes or `wallAttachment`. |
 | `KeyName(key)` | The short key name Deft Hands' hints use, for example "LAlt" or "RMB". |
 
@@ -208,7 +227,7 @@ this only when you add the rules: if you set the other one later, `Heaviness` wi
 |---|---|
 | `PickedUp` | The player picked up an item. |
 | `LetGo` | The player let go of the held item. |
-| `Rotated` | Each frame Deft Hands rotated the held item with the mouse. |
+| `Rotated` | Each frame Deft Hands rotated the held item with the mouse or the controller's right stick. |
 | `ResetStarted` | The reset key started resetting the held item. |
 | `EnteredExtendedHold`, `LeftExtendedHold` | A small item switched to the extended state, or left it. |
 | `Placed` | Deft Hands put the item down on furniture. |

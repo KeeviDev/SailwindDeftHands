@@ -2,6 +2,7 @@
 
 ### Added
 
+- **Controller and Steam Deck support:** two ways to control the held item with the triggers and the right stick (new "Controller Settings" config section)
 - **Axis snapping:** makes it easier to rotate items on one axis only, ignoring slight movement on the other axis
 
 ### Changed
@@ -16,6 +17,9 @@
 - Small items can now be pulled as close as they start in your hand
 - API for other mods is now version 2, see [API.md](https://github.com/KeeviDev/SailwindDeftHands/blob/master/API.md):
   - New "HidesCloseHints" rule: lets a mod keep the hints of its item visible up close
+  - New "StickRotation" feature for "IsFeatureOn", and the existing rules and events now cover the controller too
+  - "HandleRotation" now gives degrees, with the player's sensitivity included, instead of mouse movement
+  - Controls hints now leave out the features that the rules of an item turn off, and hide while "UsesKeys" is on
 
 ### Fixed
 

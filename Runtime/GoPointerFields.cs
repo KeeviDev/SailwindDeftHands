@@ -28,6 +28,10 @@ namespace DeftHands.Runtime
         public static readonly AccessTools.FieldRef<GoPointer, float> TimerAfterPickup =
             ReflectionUtils.FindFieldRef<GoPointer, float>("timerAfterPickup");
 
+        /// <summary>How long the holder has been winding up a throw, in seconds, up to 1.</summary>
+        public static readonly AccessTools.FieldRef<GoPointer, float> CurrentThrowPower =
+            ReflectionUtils.FindFieldRef<GoPointer, float>("currentThrowPower");
+
         /// <summary>The button or item the holder points at, or null if it points at none.</summary>
         public static readonly AccessTools.FieldRef<GoPointer, GoPointerButton> PointedAtButton =
             ReflectionUtils.FindFieldRef<GoPointer, GoPointerButton>("pointedAtButton");

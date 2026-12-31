@@ -163,7 +163,7 @@ namespace DeftHands.Runtime
         /// </summary>
         public static bool PlacesOnModifierClick(PickupableItem item)
         {
-            return ModConfig.RotationModifierKey.Value.MainKey != KeyCode.None
+            return ModInput.HasRotationModifier
                 && !ItemRuleBook.Says(item, rules => rules.UsesKeys)
                 && IsPlacing(item);
         }

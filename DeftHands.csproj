@@ -110,12 +110,23 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Plugin.cs" />
+    <Compile Include="Configuration\ControllerBindings.cs" />
+    <Compile Include="Configuration\ControllerButton.cs" />
+    <Compile Include="Configuration\ControllerButtonNameAttribute.cs" />
+    <Compile Include="Configuration\ControllerInput.cs" />
+    <Compile Include="Configuration\ControllerKind.cs" />
+    <Compile Include="Configuration\ControllerNames.cs" />
     <Compile Include="Configuration\FeatureGuard.cs" />
     <Compile Include="Configuration\ModConfig.cs" />
     <Compile Include="Configuration\ModInput.cs" />
+    <Compile Include="Configuration\PlayStationSymbols.cs" />
     <Compile Include="Configuration\PushPullMode.cs" />
     <Compile Include="Configuration\RotationWeightPreset.cs" />
     <Compile Include="Configuration\TiltLock.cs" />
+    <Compile Include="Configuration\XboxSymbols.cs" />
+    <Compile Include="Runtime\ControllerControls.cs" />
+    <Compile Include="Runtime\LastInputDevice.cs" />
+    <Compile Include="Runtime\HintKeys.cs" />
     <Compile Include="Runtime\RotationHandler.cs" />
     <Compile Include="Runtime\RotationInertia.cs" />
     <Compile Include="Runtime\ItemWeight.cs" />
@@ -182,6 +193,7 @@
     <Compile Include="Patches\AltInteractionBlockPatches.cs" />
     <Compile Include="Patches\HolderScrollPatch.cs" />
     <Compile Include="Patches\MouseLookPatches.cs" />
+    <Compile Include="Patches\ControllerPatches.cs" />
     <Compile Include="Patches\WallAttachmentPatches.cs" />
     <Compile Include="Patches\WallAttachmentAimPatch.cs" />
     <Compile Include="Patches\PreviewTopArrowPatch.cs" />
@@ -195,10 +207,12 @@
     <Compile Include="Patches\HeldItemHeadingPatch.cs" />
     <Compile Include="Patches\ScrollTiltPatch.cs" />
     <Compile Include="Compat\NandTweaksCompat.cs" />
+    <Compile Include="Compat\ConfigurationManagerCompat.cs" />
     <Compile Include="Compat\KeeviFixesCompat.cs" />
     <Compile Include="Compat\HooksHangMoreCompat.cs" />
     <Compile Include="Utils\ReflectionUtils.cs" />
     <Compile Include="Utils\PersistentObject.cs" />
+    <Compile Include="Utils\RichText.cs" />
     <Compile Include="Utils\VectorUtils.cs" />
     <Compile Include="Utils\PickupableItemUtils.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

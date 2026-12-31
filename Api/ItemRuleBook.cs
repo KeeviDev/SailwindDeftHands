@@ -241,9 +241,10 @@ namespace DeftHands.Api
         }
 
         /// <summary>
-        /// Gives this frame's mouse <paramref name="input"/> to the rotation handlers of the rules of
+        /// Gives this frame's rotation <paramref name="input"/> to the rotation handlers of the rules of
         /// <paramref name="item"/>, and returns whether one of them used it.
         /// </summary>
+        /// <param name="input">Degrees left/right and up/down.</param>
         public static bool HandlesRotation(PickupableItem item, Vector2 input)
         {
             foreach (ItemRules rules in RulesFor(item))

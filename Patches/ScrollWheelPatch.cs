@@ -26,12 +26,18 @@ namespace DeftHands.Patches
         /// rotate key held, an item placed on a surface for items is turned around the surface's up instead, while
         /// <see cref="GameRotation.TurnsOnFurniture"/>. While the item eases into the pose of a reset
         /// (<see cref="RotationHandler.IsResetting"/>), the holder reads it only for the item's own scroll behaviour.
-        /// The holder always reads it while <see cref="LeavesScrollToItem"/>.
+        /// The holder always reads it while <see cref="LeavesScrollToItem"/>, and never reads the controller's scroll
+        /// while <see cref="ControllerControls.TakesControllerScroll"/>. With the rotate key held, the controller's
+        /// scroll rolls an item being hung instead while <see cref="WallAttachmentRoll.TakesScrollInput"/>, and the
+        /// holder doesn't read it while <see cref="OnlyResetsTilt"/>.
         /// </summary>
         public static bool LetsHolderReadScroll(PickupableItem item, float input)
         {
             if (item == null || LeavesScrollToItem(item))
                 return true;
+
+            if (ControllerInput.IsScrollFromController && ControllerControls.TakesControllerScroll(item))
+                return false;
 
             if (RotationHandler.GetInstance().IsResetting)
                 return RunsOwnScrollWhileResetting(item) && !GameInput.GetKey(InputName.RotateH);
@@ -46,6 +52,12 @@ namespace DeftHands.Patches
 
             if (PickupableItemUtils.HasCustomOnScroll(item) || NandTweaksCompat.IsPushKeyPressed())
                 return true;
+
+            if (WallAttachmentRoll.TakesScrollInput(item))
+                return !GameInput.GetKey(InputName.RotateH) || RollHungItem(input);
+
+            if (OnlyResetsTilt(item))
+                return false;
 
             bool isRotateKeyHeld = GameInput.GetKey(InputName.RotateH) || NandTweaksCompat.IsRotateKeyPressed();
             return GameRotation.TurnsInHand(item)
@@ -75,6 +87,28 @@ namespace DeftHands.Patches
             return false;
         }
 
+        /// <summary>
+        /// Returns whether the game's turn of the held <paramref name="item"/> by the controller's scroll with the
+        /// rotate key held does nothing but reset its tilt: the item is small and wall-attachable.
+        /// </summary>
+        private static bool OnlyResetsTilt(PickupableItem item)
+        {
+            return ControllerInput.IsScrollFromController
+                && GameInput.GetKey(InputName.RotateH)
+                && !item.big
+                && item is ShipItem shipItem
+                && shipItem.wallAttachment;
+        }
+
+        /// <summary>
+        /// Rolls the held item being hung by scroll <paramref name="input"/>, and returns false.
+        /// </summary>
+        private static bool RollHungItem(float input)
+        {
+            WallAttachmentRoll.AddScrollInput(input);
+            return false;
+        }
+
         private static bool LetsScrollReachPlacedItem(PickupableItem item)
         {
             return (PickupableItemUtils.HasCustomOnScroll(item) && !ExtendedHold.IsHeldLikeBig(item))
@@ -89,7 +123,8 @@ namespace DeftHands.Patches
         /// <summary>
         /// Returns whether the scroll behaviour of <paramref name="item"/>, the game's tilt included, runs for this
         /// scroll <paramref name="input"/>. When it doesn't, the wheel may push or pull the item, set how deep it
-        /// hangs, or tilt it on the surface for items it is placed on; while the item eases into the pose of a reset
+        /// hangs, or tilt it on the surface for items it is placed on, and the controller's scroll may roll an item
+        /// being hung or tilt a small one held like a big item; while the item eases into the pose of a reset
         /// (<see cref="RotationHandler.IsResetting"/>), it does none of these. It always runs while
         /// <see cref="LeavesScrollToItem"/>.
         /// </summary>
@@ -109,6 +144,18 @@ namespace DeftHands.Patches
 
             if (FurniturePlacement.IsPlacing(item))
                 return LetsPlacedItemScroll(item, input);
+
+            if (WallAttachmentRoll.TakesScrollInput(item))
+            {
+                WallAttachmentRoll.AddScrollInput(input);
+                return false;
+            }
+
+            if (GameRotation.TiltsExtended(item))
+            {
+                GameRotation.TiltExtended(item, input);
+                return false;
+            }
 
             if (PickupableItemUtils.HasCustomOnScroll(item))
                 return LetsOwnScrollRun(item, input);
@@ -152,7 +199,7 @@ namespace DeftHands.Patches
             bool pushesOrPulls = isHeldLikeBig
                 ? ModInput.IsPushPullScrollActive()
                 : ModConfig.PushPullEnabled
-                    && ModInput.IsRotationModifierKeyHeld()
+                    && ModInput.IsModifierScroll()
                     && ExtendedHold.CanHoldLikeBig(item);
             if (pushesOrPulls
                 && !NandTweaksCompat.IsAnyKeyPressed()

@@ -8,7 +8,8 @@ using System.Reflection.Emit;
 namespace DeftHands.Patches
 {
     /// <summary>
-    /// Blocks camera rotation while the player is mouse-rotating a held item.
+    /// Blocks camera rotation while the player rotates the held item, or the controller's right stick moves it
+    /// (<see cref="ControllerControls.TakesStickFromCamera"/>).
     /// </summary>
     [HarmonyPatch(typeof(MouseLook), "Update")]
     public static class DisableCameraRotationPatch
@@ -20,7 +21,7 @@ namespace DeftHands.Patches
 
             try
             {
-                return !RotationHandler.GetInstance().IsRotating;
+                return !ControllerControls.TakesStickFromCamera() && !RotationHandler.GetInstance().IsRotating;
             }
             catch (Exception error)
             {

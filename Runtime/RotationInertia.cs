@@ -4,7 +4,7 @@ using UnityEngine;
 namespace DeftHands.Runtime
 {
     /// <summary>
-    /// Smooths mouse movement by the weight of the held item while Rotation Inertia is on, so that heavier items take a
+    /// Smooths the rotation of the held item by its weight while Rotation Inertia is on, so that heavier items take a
     /// moment to get going and drift to a stop.
     /// </summary>
     internal sealed class RotationInertia
@@ -12,7 +12,7 @@ namespace DeftHands.Runtime
         private const float StandardSmoothTime = 0.25f;
         private const float LightSmoothTime = 0.1f;
 
-        /// <summary>Weight-smoothed replacement for this frame's raw mouse delta.</summary>
+        /// <summary>Weight-smoothed replacement for this frame's input.</summary>
         private float smoothedX;
         private float smoothedY;
 
@@ -21,8 +21,8 @@ namespace DeftHands.Runtime
         private float dampVelocityY;
 
         /// <summary>
-        /// Returns <paramref name="input"/>, this frame's mouse movement, smoothed according to the weight of
-        /// <paramref name="item"/> while Rotation Inertia is on. The smoothing keeps decaying after the mouse stops.
+        /// Returns <paramref name="input"/>, this frame's rotation, smoothed according to the weight of
+        /// <paramref name="item"/> while Rotation Inertia is on. The smoothing keeps decaying after the input stops.
         /// </summary>
         public Vector2 Apply(Vector2 input, PickupableItem item)
         {

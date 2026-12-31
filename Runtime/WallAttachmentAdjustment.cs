@@ -92,14 +92,22 @@ namespace DeftHands.Runtime
 
         /// <summary>
         /// Returns whether the scroll wheel sets how deep the held <paramref name="item"/> hangs:
-        /// <see cref="WallPlacement.SetsHangingDepth"/>, its rules don't say it uses the keys, the rotation modifier
-        /// key is held and the item <see cref="WallPlacement.IsBeingHung"/>.
+        /// <see cref="CanSetDepth"/>, and the wheel scrolls with the rotation modifier key held.
         /// </summary>
         public static bool TakesDepthInput(PickupableItem item)
         {
+            return ModInput.IsModifierScroll() && CanSetDepth(item);
+        }
+
+        /// <summary>
+        /// Returns whether the player can set how deep the held <paramref name="item"/> hangs:
+        /// <see cref="WallPlacement.SetsHangingDepth"/>, its rules don't say it uses the keys, and the item
+        /// <see cref="WallPlacement.IsBeingHung"/>.
+        /// </summary>
+        public static bool CanSetDepth(PickupableItem item)
+        {
             return WallPlacement.SetsHangingDepth(item)
                 && !ItemRuleBook.Says(item, rules => rules.UsesKeys)
-                && ModInput.IsRotationModifierKeyHeld()
                 && WallPlacement.IsBeingHung(item);
         }
 
@@ -124,7 +132,16 @@ namespace DeftHands.Runtime
         /// </summary>
         public static void AddScrollInput(float input)
         {
-            depth = Mathf.Clamp(depth + input * DepthPerScrollInput, -MaxDepth, MaxDepth);
+            AddDepth(input * DepthPerScrollInput);
+        }
+
+        /// <summary>
+        /// Moves the item <paramref name="metres"/> deeper into its surface, or out from it when negative, within the
+        /// depth limits.
+        /// </summary>
+        public static void AddDepth(float metres)
+        {
+            depth = Mathf.Clamp(depth + metres, -MaxDepth, MaxDepth);
         }
 
         /// <summary>

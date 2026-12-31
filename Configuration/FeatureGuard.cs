@@ -8,7 +8,8 @@ namespace DeftHands.Configuration
     /// <summary>
     /// Keeps a part of Deft Hands running through occasional errors, and turns it off until the game restarts once its
     /// code keeps throwing for <see cref="StreakToStop"/> seconds, putting back what that part changed. A part is a
-    /// feature, named by its setting, the controls hints, or <see cref="Core"/>, whose stop turns every part off.
+    /// feature, named by its setting, the controls hints, the controller support, or <see cref="Core"/>, whose stop
+    /// turns every part off.
     /// </summary>
     internal static class FeatureGuard
     {
@@ -17,6 +18,9 @@ namespace DeftHands.Configuration
 
         /// <summary>The lines Deft Hands adds to the game's controls text.</summary>
         public const string ControlsHints = "the controls hints";
+
+        /// <summary>Everything Deft Hands does with the controller.</summary>
+        public const string ControllerSupport = "controller support";
 
         /// <summary>Seconds a part has to keep throwing before it is turned off.</summary>
         private const float StreakToStop = 5f;

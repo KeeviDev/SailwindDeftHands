@@ -1,6 +1,7 @@
 using DeftHands.Api;
 using DeftHands.Compat;
 using DeftHands.Configuration;
+using DeftHands.Utils;
 using UnityEngine;
 
 namespace DeftHands.Runtime
@@ -20,6 +21,9 @@ namespace DeftHands.Runtime
         /// than a wall.
         /// </summary>
         private const float MaxWallFacingY = 0.8f;
+
+        /// <summary>Degrees a scrolled item rolls by per unit of the holder's scroll input.</summary>
+        private const float RollPerScrollInput = 1.5f;
 
         private const float HalfDeadzone = UprightDeadzoneDegrees / 2f;
         private const float InputPeriod = 360f + UprightDeadzoneDegrees;
@@ -46,6 +50,9 @@ namespace DeftHands.Runtime
         /// </summary>
         private static Component hookTurnOwner;
 
+        /// <summary>The frame in which scrolling last rolled the held item.</summary>
+        private static int scrolledFrame = -2;
+
         /// <summary>
         /// Gets whether the held item currently takes roll input: it's wall-attachable and
         /// <see cref="WallPlacement.RollsForHanging"/>.
@@ -54,6 +61,56 @@ namespace DeftHands.Runtime
             currentItem != null
             && currentItem.wallAttachment
             && WallPlacement.RollsForHanging(currentItem);
+
+        /// <summary>
+        /// Gets whether scrolling rolls the held item now: it did in this frame or the last one.
+        /// </summary>
+        public static bool IsScrolled => Time.frameCount - scrolledFrame <= 1;
+
+        /// <summary>
+        /// Returns whether the controller's scroll rolls the held <paramref name="item"/>: Right Stick Rotation is off,
+        /// <see cref="IsActive"/>, the item's rules don't say it uses the keys, it has no scroll behaviour of its own,
+        /// it <see cref="WallPlacement.IsBeingHung"/>, and the game's rotate key <see cref="IsScrollKeyRight"/>.
+        /// </summary>
+        public static bool TakesScrollInput(PickupableItem item)
+        {
+            return ControllerInput.IsScrollFromController
+                && !ControllerControls.IsOn
+                && IsActive
+                && item == currentItem
+                && !ItemRuleBook.Says(item, rules => rules.UsesKeys)
+                && !PickupableItemUtils.HasCustomOnScroll(item)
+                && WallPlacement.IsBeingHung(item)
+                && IsScrollKeyRight(item);
+        }
+
+        /// <summary>
+        /// Returns whether the game's rotate key is as rolling the held <paramref name="item"/> by scroll needs it: up
+        /// while <see cref="WallPlacement.TurnsOnWall"/>; otherwise, where scroll alone tilts the item in the hand,
+        /// held, unless HooksHangMore turns the item with it.
+        /// </summary>
+        private static bool IsScrollKeyRight(PickupableItem item)
+        {
+            bool isKeyHeld = GameInput.GetKey(InputName.RotateH);
+            return WallPlacement.TurnsOnWall(item) ? !isKeyHeld : isKeyHeld && !IsTurnedHook(currentItem);
+        }
+
+        /// <summary>
+        /// Rolls the held item by the holder's scroll <paramref name="input"/>, clockwise as seen facing the wall for a
+        /// positive one: on its surface while <see cref="WallPlacement.TurnsOnWall"/>, otherwise in the hand.
+        /// </summary>
+        public static void AddScrollInput(float input)
+        {
+            scrolledFrame = Time.frameCount;
+            float degrees = input * RollPerScrollInput;
+            float roll = -ModInput.ApplyInversion(degrees, ModConfig.InvertRoll);
+            if (WallPlacement.TurnsOnWall(currentItem))
+                WallAttachmentAdjustment.AddRoll(roll);
+            else if (!currentItem.big)
+                AddRollInput(roll);
+            else if (Camera.main != null)
+                BigItemRotation.Rotate(currentItem, Camera.main, degrees, 0f, turnsInsteadOfRolling: false);
+        }
 
         /// <summary>
         /// Starts tracking the held item. A small item that's wall-attachable when picked up starts at the roll that
@@ -155,6 +212,7 @@ namespace DeftHands.Runtime
                 return;
 
             HooksHangMoreCompat.ClearTurn(hookTurnOwner);
+            scrolledFrame = Time.frameCount;
             if (WallPlacement.TurnsItemOnWall(currentItem))
                 WallAttachmentAdjustment.AddRoll(turn);
             else

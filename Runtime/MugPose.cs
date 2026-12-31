@@ -27,7 +27,7 @@ namespace DeftHands.Runtime
         /// </summary>
         public static float GetTiltPerOffset(PickupableItem item)
         {
-            return item is ShipItemBottle bottle && IsMugOrBucket(bottle) ? TiltPerOffset : 1f;
+            return IsMugOrBucket(item) ? TiltPerOffset : 1f;
         }
 
         /// <summary>
@@ -54,8 +54,11 @@ namespace DeftHands.Runtime
             return Quaternion.Euler(0f, heading, 0f) * Quaternion.Euler(tilt, 0f, 0f);
         }
 
-        private static bool IsMugOrBucket(ShipItemBottle bottle)
+        public static bool IsMugOrBucket(PickupableItem item)
         {
+            if (!(item is ShipItemBottle bottle))
+                return false;
+
             float capacity = bottle.GetCapacity();
             return capacity < MugCapacityLimit || capacity == BucketCapacity;
         }

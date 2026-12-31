@@ -1,4 +1,5 @@
 using BepInEx.Configuration;
+using DeftHands.Compat;
 using UnityEngine;
 
 namespace DeftHands.Configuration
@@ -16,6 +17,7 @@ namespace DeftHands.Configuration
         private const string WallAttachmentConfigurationSection = "Wall Attachment Configuration";
         private const string ItemRotationConfigurationSection = "Item Rotation Configuration";
         private const string KeysSection = "Keys";
+        public const string ControllerSection = "Controller Settings";
         private const string AxisInversionSection = "Axis Inversion";
         private const string WeightSimulationSection = "Weight Simulation";
 
@@ -48,6 +50,12 @@ namespace DeftHands.Configuration
         public static ConfigEntry<bool> SecondaryRotationWithModifierKey { get; private set; }
         public static ConfigEntry<KeyboardShortcut> ResetOrientationKey { get; private set; }
         public static ConfigEntry<bool> ResetOrientationWithModifierKey { get; private set; }
+        public static ConfigEntry<bool> RightStickRotation { get; private set; }
+        public static ConfigEntry<float> ControllerRotationSensitivity { get; private set; }
+        public static ConfigEntry<ControllerButton> ControllerModifierButton { get; private set; }
+        public static ConfigEntry<ControllerButton> ControllerSecondaryButton { get; private set; }
+        public static ConfigEntry<ControllerButton> ControllerResetButton { get; private set; }
+        public static ConfigEntry<ControllerKind> ControllerType { get; private set; }
         public static ConfigEntry<bool> InvertVertical { get; private set; }
         public static ConfigEntry<bool> InvertRoll { get; private set; }
         public static ConfigEntry<bool> InvertTurn { get; private set; }
@@ -72,6 +80,7 @@ namespace DeftHands.Configuration
             BindWallAttachmentConfiguration(config);
             BindItemRotationConfiguration(config);
             BindKeys(config);
+            BindController(config);
             BindAxisInversion(config);
             BindWeightSimulation(config);
         }
@@ -332,6 +341,59 @@ namespace DeftHands.Configuration
                 false,
                 new ConfigDescription(
                     "The reset key works only while you hold the modifier key."));
+        }
+
+        private static void BindController(ConfigFile config)
+        {
+            RightStickRotation = config.Bind(
+                ControllerSection,
+                "Right stick rotation",
+                true,
+                new ConfigDescription(
+                    "Hold the modifier or the secondary rotation button and move the right stick to rotate the item " +
+                    "in your hand. When off, the game's original rotation works, and \"rotate held item\" is used " +
+                    "as the modifier button."));
+
+            ControllerRotationSensitivity = config.Bind(
+                ControllerSection,
+                "Rotation sensitivity",
+                4.0f,
+                new ConfigDescription(
+                    "How fast items rotate with the right stick. Needs \"Right stick rotation\" turned on.",
+                    new AcceptableValueRange<float>(0.5f, 10f)));
+
+            ControllerModifierButton = config.Bind(
+                ControllerSection,
+                "Modifier button",
+                ControllerButton.Default,
+                new ConfigDescription(
+                    "The button you hold to rotate the held item with the right stick and in the mod's other button " +
+                    "combinations. Default uses the game's \"scroll down\" button. Needs \"Right stick rotation\" " +
+                    "turned on."));
+
+            ControllerSecondaryButton = config.Bind(
+                ControllerSection,
+                "Secondary rotation button",
+                ControllerButton.Default,
+                new ConfigDescription(
+                    "Hold it and move the right stick to rotate items on the secondary axis. Default uses the " +
+                    "game's \"scroll up\" button. Needs \"Right stick rotation\" turned on."));
+
+            ControllerResetButton = config.Bind(
+                ControllerSection,
+                "Reset button",
+                ControllerButton.Default,
+                new ConfigDescription(
+                    "Press it while you hold the modifier button to reset the orientation of the held item. Default " +
+                    "uses the game's \"throw held item\" button."));
+
+            ControllerType = config.Bind(
+                ControllerSection,
+                "Controller type",
+                ControllerKind.Auto,
+                new ConfigDescription(
+                    "The controller whose button names the hints and these settings show."));
+            ControllerType.SettingChanged += (sender, args) => ConfigurationManagerCompat.RebuildSettingList();
         }
 
         private static void BindAxisInversion(ConfigFile config)

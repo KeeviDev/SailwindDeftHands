@@ -1,3 +1,4 @@
+using DeftHands.Patches;
 using DeftHands.Utils;
 using HarmonyLib;
 using System;
@@ -34,9 +35,9 @@ namespace DeftHands.Runtime
         {
             if (!CanShowIn(controlsText)
                 || controlsText.text.Length > 0
-                || RotationHandler.GetInstance().IsRotating
+                || RotationControlsHint.IsHeldItemMoved
                 || !IsOutOfUsualHold(item)
-                || !CompassAlignment.CanLockToCourse(item))
+                || !CanToggleLock(item))
                 return;
 
             controlsText.text = CompassAlignment.IsLockedToCourse(item) ? UnlockLine : LockLine;
@@ -82,11 +83,20 @@ namespace DeftHands.Runtime
                 return CompassAlignment.CanAlignLyingCompass(button) ? AlignLine : null;
 
             if (!FurniturePlacement.IsPlacing(heldItem)
-                || RotationHandler.GetInstance().IsRotating
-                || !CompassAlignment.CanLockToCourse(heldItem))
+                || RotationControlsHint.IsHeldItemMoved
+                || !CanToggleLock(heldItem))
                 return null;
 
             return CompassAlignment.IsLockedToCourse(heldItem) ? UnlockLine : LockLine;
+        }
+
+        /// <summary>
+        /// Returns whether the use key locks the held <paramref name="item"/> to the course or unlocks it: the item can
+        /// be locked, and its rules leave the key to Deft Hands.
+        /// </summary>
+        private static bool CanToggleLock(PickupableItem item)
+        {
+            return CompassAlignment.CanLockToCourse(item) && AltButtonDownPatch.TakesRightClick(item);
         }
 
         private static bool CanShowIn(TextMesh controlsText)

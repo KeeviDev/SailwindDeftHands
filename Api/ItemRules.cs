@@ -7,7 +7,8 @@ namespace DeftHands.Api
     /// Describes how Deft Hands treats the items a set of rules applies to. Every rule is a function of the item that
     /// Deft Hands asks whenever it needs the answer, so a rule can follow a mode of the item; a rule left null keeps
     /// Deft Hands' usual behaviour. A feature turned off for an item behaves as if Deft Hands were not installed for
-    /// that feature, so the game's own controls come back.
+    /// that feature, so the game's own controls come back. Rules about the mouse, the scroll wheel and the keys also
+    /// hold for the controller's right stick and the buttons that replace them.
     /// </summary>
     public sealed class ItemRules
     {
@@ -15,8 +16,8 @@ namespace DeftHands.Api
         public Func<PickupableItem, bool> IsPaused;
 
         /// <summary>
-        /// Makes Deft Hands' keys do nothing for the held item while it returns true: rotating, pushing and pulling,
-        /// setting the depth, the reset key and the right mouse button actions.
+        /// Makes Deft Hands' keys do nothing for the held item and hides their hints while it returns true: rotating,
+        /// pushing and pulling, setting the depth, the reset key and the right mouse button actions.
         /// </summary>
         public Func<PickupableItem, bool> UsesKeys;
 
@@ -60,8 +61,9 @@ namespace DeftHands.Api
         public Func<PickupableItem, bool> KeepsLevel;
 
         /// <summary>
-        /// Takes the frame's mouse movement for the rotated item, after axis snapping and inertia and before inversion,
-        /// and returns true when it used it, so Deft Hands does not rotate the item this frame.
+        /// Takes how far the mouse or the controller's right stick turns the item this frame, in degrees left/right and
+        /// up/down, with the player's sensitivity, axis snapping and inertia applied and before inversion, and returns
+        /// true when it used it, so Deft Hands does not rotate the item this frame.
         /// </summary>
         public Func<PickupableItem, Vector2, bool> HandleRotation;
 
@@ -101,8 +103,8 @@ namespace DeftHands.Api
         public Func<PickupableItem, bool> ExtendedRotation;
 
         /// <summary>
-        /// Gives the seconds without rotation after which the item held like a big item goes back into the hand;
-        /// <see cref="float.PositiveInfinity"/> keeps it there.
+        /// Gives the seconds without rotation after which the item held like a big item goes back into the hand, while
+        /// the player's "Keep extended state" is off; <see cref="float.PositiveInfinity"/> keeps it there.
         /// </summary>
         public Func<PickupableItem, float> IdleReturnTime;
 
@@ -222,7 +224,10 @@ namespace DeftHands.Api
         /// </summary>
         public Func<PickupableItem, float> Mass;
 
-        /// <summary>Decides whether Deft Hands adds its lines to the item's controls hint.</summary>
+        /// <summary>
+        /// Decides whether Deft Hands adds its lines, for the features the item's rules allow, to the item's controls
+        /// hint.
+        /// </summary>
         public Func<PickupableItem, bool> ControlsHints;
 
         /// <summary>
@@ -281,7 +286,10 @@ namespace DeftHands.Api
         WallDepth,
 
         /// <summary>Resetting the item with the reset key.</summary>
-        Reset
+        Reset,
+
+        /// <summary>Rotating the item in the hand with the controller's right stick ("Right stick rotation").</summary>
+        StickRotation
     }
 
     /// <summary>Names an axis left/right mouse movement drives.</summary>

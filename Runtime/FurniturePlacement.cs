@@ -147,6 +147,13 @@ namespace DeftHands.Runtime
             }
         }
 
+        /// <summary>Forgets the rotations items had on surfaces for items.</summary>
+        public static void ForgetSurfaceRotations()
+        {
+            if (instance != null)
+                instance.surfaceRotation.ForgetAll();
+        }
+
         /// <summary>
         /// Returns whether the held <paramref name="item"/> is placed on the table or other surface for items it is
         /// aimed at this frame.

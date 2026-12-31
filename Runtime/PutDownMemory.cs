@@ -54,6 +54,11 @@ namespace DeftHands.Runtime
             return IsRemembered(putDownTime);
         }
 
+        public void ForgetAll()
+        {
+            putDownTimes.Clear();
+        }
+
         private void ForgetOldPutDowns()
         {
             foreach (PickupableItem item in putDownTimes.Keys.ToList())

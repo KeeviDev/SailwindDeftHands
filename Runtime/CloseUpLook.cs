@@ -49,6 +49,12 @@ namespace DeftHands.Runtime
                 HideControls(lookUI, controlsText);
         }
 
+        /// <summary>Forgets the item whose hints are hidden.</summary>
+        public static void ForgetHiddenHints()
+        {
+            itemWithHiddenHints = null;
+        }
+
         private static bool AreHintsClose(LookUI lookUI, GoPointer pointer, ShipItem item)
         {
             return item != null

@@ -21,6 +21,13 @@ namespace DeftHands.Runtime
                 BoxedBodies.Add(body);
         }
 
+        /// <summary>Forgets every item put in a box.</summary>
+        public static void ForgetAll()
+        {
+            BoxedBodies.Clear();
+            LeftBodies.Clear();
+        }
+
         /// <summary>
         /// Fills <paramref name="riders"/> with the items that ride in a box of <paramref name="item"/> or of one of
         /// its parts.

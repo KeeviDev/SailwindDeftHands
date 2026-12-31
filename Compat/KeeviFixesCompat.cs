@@ -52,6 +52,13 @@ namespace DeftHands.Compat
             return true;
         }
 
+        /// <summary>Forgets the record <see cref="TryGetRotationCenter"/> last read.</summary>
+        public static void ForgetRotationCenter()
+        {
+            lastCentering = null;
+            lastCenteredItem = null;
+        }
+
         private static void ReadCentering(object centering)
         {
             lastCentering = centering;

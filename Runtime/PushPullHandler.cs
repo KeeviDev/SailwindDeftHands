@@ -199,6 +199,13 @@ namespace DeftHands.Runtime
             instance.ResetSmoothing();
         }
 
+        /// <summary>Forgets the hold distances items had before a push or pull in the hand.</summary>
+        public static void ForgetHandDistances()
+        {
+            if (instance != null)
+                instance.handDistancesBeforePush.Clear();
+        }
+
         /// <summary>
         /// Returns whether push and pull move the held <paramref name="item"/>: its rules allow it and don't say it
         /// uses the keys, and it is on no surface for items, neither placed there by

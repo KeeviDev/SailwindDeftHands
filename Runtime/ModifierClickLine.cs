@@ -97,6 +97,12 @@ namespace DeftHands.Runtime
                 modifierText.gameObject.SetActive(false);
         }
 
+        /// <summary>Makes the next line copy the game's pickup key again.</summary>
+        public static void ForgetCopies()
+        {
+            copiesOwner = null;
+        }
+
         /// <summary>
         /// Makes the copies of the pickup key's name and icon and the modifier key's name for
         /// <paramref name="lookUI"/>, and returns whether they exist.

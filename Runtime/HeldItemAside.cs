@@ -111,6 +111,7 @@ namespace DeftHands.Runtime
                 : Quaternion.identity;
             isMeasured = false;
             areRidersFound = false;
+            riders.Clear();
         }
 
         /// <summary>

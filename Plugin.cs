@@ -35,6 +35,7 @@ namespace DeftHands
                 RotationControlsHint.WatchSettings(Config);
                 LogSettings();
                 ApplyHarmonyPatches();
+                WorldMemory.WatchWorlds();
             }
             catch (Exception ex)
             {

@@ -120,6 +120,11 @@ namespace DeftHands.Runtime
                 placingTool = null;
         }
 
+        public static void ForgetPlacingTool()
+        {
+            placingTool = null;
+        }
+
         /// <summary>
         /// Returns whether the player started placing <paramref name="item"/> on a surface, while Neat Item Placement
         /// is on and the item's rules allow it.

@@ -52,6 +52,11 @@ namespace DeftHands.Runtime
             ModifierClickLine.TryAdd(lookUI, controlsText, Line);
         }
 
+        public static void ForgetCheckedItem()
+        {
+            checkedItem = null;
+        }
+
         /// <summary>
         /// Returns whether <paramref name="item"/>, looked at in this frame, lies on a table or other surface for items,
         /// as it was when the player started looking at it.

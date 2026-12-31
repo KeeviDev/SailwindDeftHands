@@ -69,6 +69,11 @@ namespace DeftHands.Runtime
                 eyes.rotation * Quaternion.Euler(tool.heldRotationOffset, 0f, 0f));
         }
 
+        public static void ForgetMeasuredTool()
+        {
+            measuredTool = null;
+        }
+
         /// <summary>
         /// Returns <paramref name="pivot"/> moved toward <paramref name="eyes"/>, so that it stays at the same spot on
         /// screen, until it lies <paramref name="clearance"/> metres farther out of the surface with

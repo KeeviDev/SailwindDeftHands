@@ -161,6 +161,18 @@ namespace DeftHands.Runtime
                 Forget();
         }
 
+        /// <summary>
+        /// Forgets every item: the held one, the rotations remembered, and which items were put down or picked up.
+        /// </summary>
+        public void ForgetAll()
+        {
+            Forget();
+            heldItem = null;
+            placedItems.ForgetAll();
+            itemRotations.Clear();
+            pickedUpItems.Clear();
+        }
+
         private void KeepPreviousItemRotation()
         {
             if (heldItem == null || !KeepsRotation)

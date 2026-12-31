@@ -93,6 +93,12 @@ namespace DeftHands.Utils
             return lastInitialDistance;
         }
 
+        /// <summary>Makes <see cref="GetInitialHoldDistance"/> read the next item's distance again.</summary>
+        public static void ForgetInitialHoldDistance()
+        {
+            lastInitialDistanceItem = null;
+        }
+
         /// <summary>
         /// Returns the hold distance the item's prefab gives it, or the item's current hold distance for an item that
         /// has no prefab.

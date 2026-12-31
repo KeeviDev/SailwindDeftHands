@@ -4,6 +4,7 @@
 
 - **Controller and Steam Deck support:** two ways to control the held item with the triggers and the right stick (new "Controller Settings" config section)
 - **Axis snapping:** makes it easier to rotate items on one axis only, ignoring slight movement on the other axis
+- Support for Sailwind Return to Main Menu mod
 
 ### Changed
 

@@ -97,6 +97,13 @@ namespace DeftHands.Runtime
                 instance.PutDown();
         }
 
+        /// <summary>Forgets which small items were put down while held like a big item.</summary>
+        public static void ForgetPutDowns()
+        {
+            if (instance != null)
+                instance.putDowns.ForgetAll();
+        }
+
         /// <summary>
         /// Returns whether the held small <paramref name="item"/> can be held like a big item: <see cref="IsEnabled"/>,
         /// its rules allow it and don't leave its pose to the item, and the item doesn't attach to walls, draws
@@ -140,7 +147,7 @@ namespace DeftHands.Runtime
         /// <param name="item">The item now held, or null if nothing is held.</param>
         public void SetCurrentItem(PickupableItem item)
         {
-            if (item == currentItem)
+            if (ReferenceEquals(item, currentItem))
                 return;
 
             if (isExtended)

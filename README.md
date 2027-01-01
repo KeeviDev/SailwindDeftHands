@@ -70,6 +70,17 @@ https://github.com/user-attachments/assets/135d021e-1fe7-450a-8641-7b768203f642
 
 https://github.com/user-attachments/assets/4a704c85-ac99-4b65-8965-8bd6be769b8a
 
+## Compatibility
+
+**Game version:** Sailwind 1.0.7 and newer
+
+- Xbox and PlayStation controllers
+- Steam Deck
+- Sailwind Return to Main Menu
+- NANDTweaks: its third axis rotation uses level axes too, and turns off together with "Legacy rotation control"
+
+*The listed mods have dedicated support, but most other mods should work fine alongside Deft Hands.*
+
 ## Installation
 
 **With a mod manager** (BepInEx comes along automatically):

@@ -49,6 +49,7 @@ $ProjectFile = Join-Path $Root 'DeftHands.csproj'
 $BuiltDll = Join-Path $Root 'bin\Release\DeftHands.dll'
 $BuiltDocs = Join-Path $Root 'bin\Release\DeftHands.xml'
 $ReadmeFile = Join-Path $Root 'README.md'
+$LicenseFile = Join-Path $Root 'LICENSE'
 $ApiFile = Join-Path $Root 'Api\DeftHandsApi.cs'
 $ThunderstoreReadmeFile = Join-Path $Root 'bin\Thunderstore\README.md'
 $PublishDir = Join-Path $Root 'bin\Publish'
@@ -308,6 +309,7 @@ function New-Packages {
     try {
         [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $BuiltDll, 'DeftHands/DeftHands.dll') | Out-Null
         [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $BuiltDocs, 'DeftHands/DeftHands.xml') | Out-Null
+        [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $LicenseFile, 'DeftHands/LICENSE') | Out-Null
     }
     finally {
         $zip.Dispose()

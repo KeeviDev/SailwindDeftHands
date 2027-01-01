@@ -29,6 +29,10 @@ target = "DeftHands/DeftHands.xml"
 source = "../CHANGELOG.md"
 target = "CHANGELOG.md"
 
+[[build.copy]]
+source = "../LICENSE"
+target = "LICENSE"
+
 [publish]
 repository = "https://thunderstore.io"
 communities = ["sailwind"]

@@ -161,3 +161,9 @@ Report bugs in the [Deft Hands post](https://discord.com/channels/89825803078379
 Deft Hands has an API that lets other mods adapt it to their items: see [API.md](https://github.com/KeeviDev/SailwindDeftHands/blob/master/API.md).
 
 Current API version: 2
+
+## License
+
+Deft Hands, including all earlier versions, is released under the [MIT License with a No Paid Mods condition](https://github.com/KeeviDev/SailwindDeftHands/blob/master/LICENSE). You can use, change and share the code, also in your own game, free or paid, just keep the license text. The only thing you can't do is use it in a paid mod.
+
+The Deft Hands name and logo are not covered by the license: please ask me before using them.

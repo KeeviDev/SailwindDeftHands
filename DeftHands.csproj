@@ -221,6 +221,7 @@
   <ItemGroup>
     <None Include="API.md" />
     <None Include="CHANGELOG.md" />
+    <None Include="LICENSE" />
     <None Include="packages.config" />
     <None Include="README.md" />
   </ItemGroup>

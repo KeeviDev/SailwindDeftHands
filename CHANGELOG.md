@@ -1,5 +1,7 @@
 # Changelog
 
+## [2.1.0] - 2027-01-01
+
 ### Added
 
 - **Controller and Steam Deck support:** two ways to control the held item with the triggers and the right stick (new "Controller Settings" config section)
@@ -129,6 +131,7 @@
 - Ability to disable legacy rotation control
 - Weight simulation with presets
 
+[2.1.0]: https://github.com/KeeviDev/SailwindDeftHands/releases/tag/v2.1.0
 [2.0.0]: https://github.com/KeeviDev/SailwindDeftHands/releases/tag/v2.0.0
 [1.2.1]: https://github.com/KeeviDev/SailwindDeftHands/releases/tag/v1.2.1
 [1.2.0]: https://github.com/KeeviDev/SailwindDeftHands/releases/tag/v1.2.0

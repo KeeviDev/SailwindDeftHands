@@ -52,19 +52,19 @@ The buttons follow the game's own controls, and you can pick others in the setti
 
 ### Mouse rotation
 
-https://github.com/user-attachments/assets/230cfe7f-ffb9-4aeb-b593-3914dd35fb2f
+https://github.com/user-attachments/assets/8a8e2b88-665e-4eac-9bf8-0687093ce38b
 
 ### Extended small items rotation
 
-https://github.com/user-attachments/assets/d079b92c-6274-4492-a347-4edad4d26590
+https://github.com/user-attachments/assets/d027433b-863d-4843-82c2-3b11dbc63bcb
 
 ### Reworked item placement on furniture
 
-https://github.com/user-attachments/assets/73cb908d-fbd4-43c5-a23d-714683047910
+https://github.com/user-attachments/assets/28d2deea-64f0-4a98-9a29-e2ce27f3e684
 
 ### Improved wall attachment system
 
-https://github.com/user-attachments/assets/135d021e-1fe7-450a-8641-7b768203f642
+https://github.com/user-attachments/assets/95cb774e-72c4-4675-8cfc-b8b77351ba58
 
 ### Compass course alignment
 

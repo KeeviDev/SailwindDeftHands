@@ -66,10 +66,10 @@ $ThunderstoreLinks = [ordered]@{
 
 $Attachments = 'https://github.com/user-attachments/assets/'
 $ThunderstoreVideos = [ordered]@{
-    "${Attachments}230cfe7f-ffb9-4aeb-b593-3914dd35fb2f" = @("${Attachments}8ea7e845-978b-4829-8a11-406739f5552c", 'Mouse rotation')
-    "${Attachments}d079b92c-6274-4492-a347-4edad4d26590" = @("${Attachments}bf355433-ad6c-4086-b574-567ce2ac9ffa", 'Extended small items rotation')
-    "${Attachments}73cb908d-fbd4-43c5-a23d-714683047910" = @("${Attachments}87be4d2c-c3a5-4044-bddd-47c39ab6c396", 'Reworked item placement on furniture')
-    "${Attachments}135d021e-1fe7-450a-8641-7b768203f642" = @("${Attachments}35f0a8c0-76ff-4e9d-bef0-3af15d39c006", 'Improved wall attachment system')
+    "${Attachments}8a8e2b88-665e-4eac-9bf8-0687093ce38b" = @("${Attachments}45beaf6c-327d-4d44-b98f-9a91cc4abad9", 'Mouse rotation')
+    "${Attachments}d027433b-863d-4843-82c2-3b11dbc63bcb" = @("${Attachments}d4e9baf3-70f7-47c8-9570-6cc061d9d1c1", 'Extended small items rotation')
+    "${Attachments}28d2deea-64f0-4a98-9a29-e2ce27f3e684" = @("${Attachments}199abb54-5a3b-4f51-ae25-73cae4fb0119", 'Reworked item placement on furniture')
+    "${Attachments}95cb774e-72c4-4675-8cfc-b8b77351ba58" = @("${Attachments}54aa11d8-cd3f-4e1b-978b-fc054464dfd0", 'Improved wall attachment system')
     "${Attachments}4a704c85-ac99-4b65-8965-8bd6be769b8a" = @("${Attachments}6454fc6e-a93a-45ba-af1e-3f6587d02aa3", 'Compass course alignment')
 }
 
